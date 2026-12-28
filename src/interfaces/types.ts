@@ -1,0 +1,1909 @@
+// every type of the app , one file (his rule for these projects)
+
+// api
+// the part of an axios error the app reads , nest sends one message or a list
+export type ApiError = {
+    response?:{status?:number; headers?:{[name:string]:string}; data?:{message?:string | string[]}};
+}
+
+// what every call resolves to , the interceptor returns the body itself
+export type ApiBody = {
+    success:boolean;
+    statusCode:number;
+    data:any;                   // each endpoint sends its own shape , the thunk gives it its type
+    message?:string;
+    total?:number;              // paged lists only
+    hasMore?:boolean;
+}
+
+// what the api client needs from the store , set once by store.ts
+export type AuthHandlers = {
+    getAccessToken:()=>string;
+    signOut:()=>void;
+}
+
+export type PageQuery = {
+    skip:number;
+    limit:number;
+    token:string;
+}
+
+// one page of a list under a course , a lesson , a quiz , an assignment or an exam
+export type ListQuery = {
+    id:string;
+    skip:number;
+    limit:number;
+    token:string;
+}
+
+// user and auth
+export type Role = 'super_admin' | 'admin' | 'teacher' | 'student'
+
+export type User = {
+    id:string;
+    firstName:string;
+    lastName:string;
+    email:string;
+    role:Role;
+    status:'active' | 'suspended';
+    avatarUrl:string | null;
+    isEmailVerified:boolean;
+    createdAt:string;
+}
+
+export type Auth = {
+    accessToken:string | null;
+    user:User | null;
+}
+
+export type LoginResult = {
+    accessToken:string;
+    user:User;
+}
+
+export type AuthState = {
+    loading:boolean;
+    error:string;
+    message:string;
+}
+
+export type UserState = {
+    items:User[];
+    total:number;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+// courses
+export type CourseLevel = 'beginner' | 'intermediate' | 'advanced'
+
+export type Course = {
+    id:string;
+    title:string;
+    slug:string;
+    description:string;
+    thumbnailUrl:string | null;
+    category:string;
+    level:CourseLevel;
+    price:number;
+    teacherId:string;
+    status:string;
+    reviewNote:string | null;
+    ratingAverage:number;
+    ratingCount:number;
+    publishedAt:string | null;
+    createdAt:string;
+    revisionId:string | null;
+}
+
+export type CourseBody = {
+    title:string;
+    description:string;
+    category:string;
+    level:CourseLevel;
+    price:number;
+    thumbnailUrl?:string;
+}
+
+export type CourseState = {
+    items:Course[];             // the catalogue (/courses)
+    total:number;
+    mine:Course[];              // a teacher's own courses
+    mineTotal:number;
+    pending:Course[];           // waiting for an admin
+    pendingTotal:number;
+    categories:string[];
+    totals:{courses:number; users:number} | null;
+    waiting:WaitingCounts;
+    detail:Course | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type WaitingCounts = {
+    courses:number;
+    changes:number;
+    reviews:number;
+}
+
+export type SaveCourseQuery = {
+    id?:string;                 // none = a new course
+    body:CourseBody;
+    token:string;
+}
+
+export type CourseAction = 'submit' | 'publish' | 'unpublish' | 'approve' | 'reject' | 'request-changes'
+
+export type CourseActionQuery = {
+    id:string;
+    action:CourseAction;
+    reviewNote?:string;
+    token:string;
+}
+
+export type IdQuery = {
+    id:string;
+    token:string;
+}
+
+// lessons
+export type Progress = {
+    lastPositionSeconds:number;
+    watchedSeconds:number;
+    isVideoFinished:boolean;
+    completedAt:string | null;
+}
+
+export type Lesson = {
+    id:string;
+    courseId:string;
+    title:string;
+    order:number;
+    type:'video' | 'live';
+    videoUrl:string | null;
+    durationSeconds:number | null;
+    notes:string | null;
+    isFreePreview:boolean;
+    startsAt:string | null;
+    durationMinutes:number | null;
+    meetingUrl:string | null;
+    recordingUrl:string | null;
+    cancelledAt:string | null;
+    progress:Progress | null;
+    revisionId:string | null;
+    isUnlocked?:boolean;
+}
+
+export type LessonBody = {
+    title:string;
+    order:number;
+    videoUrl:string;
+    durationSeconds:number;
+    notes?:string;
+    isFreePreview:boolean;
+}
+
+export type LiveClassBody = {
+    title:string;
+    order:number;
+    meetingUrl:string;
+    startsAt:string;
+    durationMinutes:number;
+    notes?:string;
+    recordingUrl?:string;       // a change only , after the class
+}
+
+export type LessonState = {
+    listId:string;              // the course whose lessons are in the list
+    items:Lesson[];
+    deleted:Lesson[];           // deleted live classes , they can come back
+    upcoming:UpcomingClass[];
+    detail:Lesson | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type UpcomingClass = {
+    lesson:Lesson;
+    courseTitle:string;
+}
+
+// the fields of a change , a missing field stays as it is
+export type ChangedFields = {[field:string]:unknown}
+
+export type SaveLessonQuery = {
+    courseId:string;
+    id?:string;                 // set = change this lesson
+    saved?:Lesson;                 // the item before this change
+    body:LessonBody;
+    token:string;
+}
+
+export type SaveLiveClassQuery = {
+    courseId:string;
+    id?:string;                 // set = change this class
+    body:LiveClassBody;
+    token:string;
+}
+
+// q&a under a lesson
+export type Comment = {
+    id:string;
+    lessonId:string;
+    parentId:string | null;
+    body:string;
+    authorId:string;
+    authorName:string;
+    authorRole:Role;
+    isEdited:boolean;
+    isApproved:boolean;         // false = the teacher has not answered yet
+    likesCount:number;
+    createdAt:string;
+}
+
+export type CommentState = {
+    items:Comment[];
+    total:number;
+    replies:Comment[];
+    loading:boolean;
+    error:string;
+    saving:boolean;
+}
+
+export type CommentQuery = {
+    lessonId:string;
+    body:string;
+    parentId?:string;
+    token:string;
+}
+
+// questions , shared by quizzes and exams
+export type QuestionType = 'single' | 'multiple' | 'true_false' | 'fill_blank' | 'matching' | 'ordering' | 'hotspot' | 'code' | 'essay' | 'file_upload'
+
+export type OptionContent = {
+    body:string;
+    isCorrect:boolean;
+}
+
+export type FileType = 'pdf' | 'docx' | 'zip' | 'jpg' | 'png' | 'csv'
+
+export type CodeLanguage = 'python' | 'javascript' | 'sql'
+
+// a file kept in the storage bucket , the database keeps only this
+export type StoredFile = {
+    key:string;
+    name:string;
+    type:FileType;
+    sizeBytes:number;
+}
+
+// the browser sends the file to uploadUrl , then the file goes back to the api unchanged
+export type UploadLink = {
+    file:StoredFile;
+    uploadUrl:string;
+    contentType:string;
+}
+
+export type CodeTestCase = {
+    input:string;
+    expectedOutput:string;
+    isHidden:boolean;
+}
+
+export type SqlCell = string | number | boolean | null
+
+// the settings of every question type in one shape , each type fills its own fields
+export type QuestionSettings = {
+    blanks?:string[][];                             // fill blank : the accepted answers of each blank
+    pairs?:{left:string; right:string}[];           // matching
+    items?:string[];                                // ordering , in the right order
+    image?:StoredFile;                              // hotspot
+    area?:{leftPercent:number; topPercent:number; widthPercent:number; heightPercent:number};
+    language?:CodeLanguage;                         // code
+    starterCode?:string;
+    referenceSolution?:string;
+    testCases?:CodeTestCase[];
+    sampleDatabase?:string;
+    csvFile?:StoredFile;
+    correctQuery?:string;
+    expectedRows?:SqlCell[][];
+    isOrderImportant?:boolean;
+    allowedFileTypes?:FileType[];                   // file upload
+    maxFileSizeBytes?:number;
+}
+
+export type QuestionContent = {
+    id?:string;
+    body:string;
+    type:QuestionType;
+    settings:QuestionSettings;
+    explanation:string | null;
+    options:OptionContent[];
+    marks?:number;
+}
+
+// what a student gets , nothing that gives the answer away (code keeps its tests , the browser runs them)
+export type StudentSettings = {
+    blankCount?:number;
+    lefts?:string[];
+    rights?:string[];
+    items?:string[];
+    imageUrl?:string;
+    language?:CodeLanguage;
+    starterCode?:string;
+    testCases?:CodeTestCase[];
+    sampleDatabase?:string;
+    csvUrl?:string;
+    expectedRows?:SqlCell[][];
+    isOrderImportant?:boolean;
+    allowedFileTypes?:FileType[];
+    maxFileSizeBytes?:number;
+}
+
+export type StudentQuestion = {
+    id:string;
+    type:QuestionType;
+    body:string;
+    options:{id:string; body:string}[];
+    settings:StudentSettings;
+}
+
+// one answer of any type , the api checks it against the question type
+export type AnswerValue = {
+    optionIds?:string[];
+    blanks?:string[];
+    matches?:string[];
+    items?:string[];
+    xPercent?:number;
+    yPercent?:number;
+    code?:string;
+    passedTests?:boolean[];
+    text?:string;
+    files?:StoredFile[];
+}
+
+export type AnswerResult = {
+    answerId:string;
+    question:StudentQuestion;
+    answer:AnswerValue | null;
+    points:number | null;
+    correctOptionIds:string[];
+    correctSettings:QuestionSettings;
+    explanation:string | null;
+    penaltyPoints:number | null;
+    penaltyReason:string | null;
+    maxMarks?:number;                   // exams only
+    feedback?:string | null;
+}
+
+// quizzes
+export type Quiz = {
+    id:string;
+    lessonId:string;
+    title:string;
+    type:'normal' | 'practice';
+    timeLimitSeconds:number | null;
+    passPercent:number;
+    isRequired:boolean;
+    revisionId:string | null;
+    questions?:QuestionContent[];
+}
+
+export type QuizBody = {
+    title:string;
+    type:'normal' | 'practice';
+    timeLimitSeconds:number | null;
+    passPercent:number;
+    isRequired:boolean;
+    questions:QuestionContent[];
+}
+
+export type QuizAttempt = {
+    id:string;
+    quizId:string;
+    studentId:string;
+    status:string;
+    passPercent:number;
+    scorePercent:number | null;
+    isPassed:boolean;
+    startedAt:string;
+    submittedAt:string | null;
+    questions?:StudentQuestion[];
+    results?:AnswerResult[];
+}
+
+export type QuizState = {
+    listId:string;                      // the lesson whose quizzes are in the list
+    items:Quiz[];
+    detail:Quiz | null;                 // one quiz with its questions , for editing
+    attempt:QuizAttempt | null;
+    attempts:QuizAttempt[];
+    attemptTotal:number;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type SaveQuizQuery = {
+    lessonId:string;
+    id?:string;                         // set = change this quiz
+    saved?:Quiz;                 // the item before this change
+    body:QuizBody;
+    token:string;
+}
+
+// assignments
+export type Assignment = {
+    id:string;
+    courseId:string;
+    lessonId:string | null;
+    title:string;
+    instructions:string;
+    dueAt:string;
+    cutOffAt:string | null;
+    isPublished:boolean;
+    isRequired:boolean;
+    maxMarks:number;
+    passMarks:number;
+    allowsText:boolean;
+    allowsFiles:boolean;
+    allowedFileTypes:FileType[];
+    maxFileSizeBytes:number;
+    unlockLessonId:string | null;
+    revisionId:string | null;
+}
+
+export type AssignmentBody = {
+    lessonId:string | null;
+    unlockLessonId:string | null;
+    title:string;
+    instructions:string;
+    dueAt:string;
+    cutOffAt:string | null;
+    maxMarks:number;
+    passMarks:number;
+    isPublished:boolean;
+    isRequired:boolean;
+    allowsText:boolean;
+    allowsFiles:boolean;
+    allowedFileTypes:FileType[];
+    maxFileSizeBytes:number;
+}
+
+export type Submission = {
+    id:string;
+    assignmentId:string;
+    studentId:string;
+    status:string;
+    textAnswer:string | null;
+    files:StoredFile[];
+    marks:number | null;
+    feedback:string | null;
+    isLate:boolean;
+    submittedAt:string | null;
+    gradedAt:string | null;
+}
+
+export type AssignmentState = {
+    listId:string;
+    items:Assignment[];
+    deleted:Assignment[];
+    detail:Assignment | null;
+    submissions:Submission[];
+    submissionTotal:number;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type SaveAssignmentQuery = {
+    courseId:string;
+    id?:string;                 // set = change this assignment
+    saved?:Assignment;                 // the item before this change
+    body:AssignmentBody;
+    token:string;
+}
+
+export type FileLinkQuery = {
+    id:string;                  // the submission or the exam answer
+    file:StoredFile;
+    token:string;
+}
+
+export type GradeQuery = {
+    submissionId:string;
+    marks:number;
+    feedback:string;
+    token:string;
+}
+
+// exams
+export type Exam = {
+    id:string;
+    courseId:string;
+    title:string;
+    instructions:string;
+    isPublished:boolean;
+    isMandatory:boolean;
+    mode:'self_paced' | 'batch';
+    windowDays:number | null;
+    timeLimitSeconds:number;
+    questionCount:number;
+    passPercent:number;
+    maxAttempts:number;
+    retryWaitHours:number;
+    revisionId:string | null;
+    questions?:QuestionContent[];
+    isUnlocked?:boolean;        // student only
+    opensAt?:string | null;
+    closesAt?:string | null;
+}
+
+export type ExamBody = {
+    title:string;
+    instructions:string;
+    isPublished:boolean;
+    isMandatory:boolean;
+    mode:'self_paced' | 'batch';
+    windowDays:number | null;   // a self-paced exam stays open this many days after it unlocks
+    timeLimitSeconds:number;
+    questionCount:number;       // how many of the pool each student gets
+    passPercent:number;
+    maxAttempts:number;
+    retryWaitHours:number;
+    questions:QuestionContent[];
+}
+
+export type ExamQuestion = StudentQuestion & {
+    answer:AnswerValue | null;
+}
+
+export type ExamAttempt = {
+    id:string;
+    examId:string;
+    studentId:string;
+    status:string;
+    scorePercent:number | null;
+    isPassed:boolean | null;
+    startedAt:string;
+    deadlineAt:string;
+    submittedAt:string | null;
+    passPercent:number;
+    publishedAt:string | null;
+    questions?:ExamQuestion[];
+    results?:AnswerResult[];
+    answers?:ReviewAnswer[];    // staff only
+}
+
+export type ExamState = {
+    listId:string;
+    items:Exam[];
+    deleted:Exam[];
+    detail:Exam | null;         // one exam with its pool , for editing
+    attempt:ExamAttempt | null;
+    courseIds:{[examId:string]:string};     // looked up for links without a course
+    attempts:ExamAttempt[];
+    attemptTotal:number;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type SaveExamQuery = {
+    courseId:string;
+    id?:string;                 // set = change this exam
+    saved?:Exam;                 // the item before this change
+    body:ExamBody;
+    token:string;
+}
+
+// enrollments , reviews , certificates , notifications
+export type Enrollment = {
+    id:string;
+    courseId:string;
+    status:string;
+    type:string;
+    progressPercent:number;
+    isInactive:boolean;
+    enrolledAt:string;
+    completedAt:string | null;
+}
+
+export type CourseStudent = {
+    studentId:string;
+    studentName:string;
+    status:string;
+    progressPercent:number;
+    enrolledAt:string;
+    lastAccessedAt:string | null;
+    completedAt:string | null;
+}
+
+export type EnrollmentState = {
+    students:CourseStudent[];
+    total:number;
+    names:{[studentId:string]:string};      // the lists of work know only the student id
+    loading:boolean;
+    error:string;
+}
+
+export type Review = {
+    id:string;
+    courseId:string;
+    rating:number;
+    body:string;
+    status:string;
+    studentName:string;
+    createdAt:string;
+}
+
+export type ReviewState = {
+    items:Review[];
+    total:number;
+    pending:Review[];
+    pendingTotal:number;
+    loading:boolean;
+    error:string;
+    savingId:string | null;
+}
+
+export type ReviewActionQuery = {
+    id:string;
+    action:'approve' | 'reject';
+    token:string;
+}
+
+export type Revision = {
+    id:string;
+    courseId:string;
+    courseTitle:string;
+    status:string;
+    reviewNote:string | null;
+    createdAt:string;
+}
+
+// one changed lesson , quiz , assignment or exam , only its changed fields
+export type RevisionItem = {
+    id:string;
+    isNew:boolean;
+    action:string;
+    content:{[field:string]:unknown};
+}
+
+export type RevisionDetail = Revision & {
+    course:{[field:string]:unknown};    // an empty field was not changed
+    lessons:RevisionItem[];
+    quizzes:RevisionItem[];
+    assignments:RevisionItem[];
+    exams:RevisionItem[];
+}
+
+export type RevisionState = {
+    pending:Revision[];
+    pendingTotal:number;
+    open:RevisionDetail | null;         // the teacher's open changes , or the one an admin opened
+    changeCount:number;                 // goes up on every saved change to the course , the panel reads the revision again
+    loading:boolean;
+    error:string;
+    savingId:string | null;
+}
+
+export type RevisionActionQuery = {
+    id:string;
+    action:'approve' | 'reject' | 'request-changes' | 'submit';
+    reviewNote?:string;
+    token:string;
+}
+
+export type Certificate = {
+    id:string;
+    certificateCode:string;
+    courseId:string;
+    studentName:string;
+    courseTitle:string;
+    teacherName:string;
+    issuedAt:string;
+    revokedAt:string | null;
+    revokeReason:string | null;
+}
+
+export type VerifiedCertificate = {
+    studentName:string;
+    courseTitle:string;
+    teacherName:string;
+    issuedAt:string;
+    validity:'valid' | 'revoked';
+}
+
+export type CertificateState = {
+    verified:VerifiedCertificate | null;
+    loading:boolean;
+    error:string;
+    savingId:string | null;
+}
+
+export type RevokeQuery = {
+    code:string;
+    reason:string;
+    token:string;
+}
+
+export type Notification = {
+    id:string;
+    title:string;
+    body:string;
+    event:string;
+    link:string;
+    readAt:string | null;
+    createdAt:string;
+}
+
+export type NotificationState = {
+    items:Notification[];
+    total:number;
+    unreadCount:number;
+    loading:boolean;
+    error:string;
+}
+
+export type StaffBody = {
+    firstName:string;
+    lastName:string;
+    email:string;
+    password:string;
+    role:'admin' | 'teacher';
+}
+
+export type ProfileBody = {
+    firstName:string;
+    lastName:string;
+    avatarUrl:string | null;
+}
+
+export type PasswordBody = {
+    currentPassword:string;
+    newPassword:string;
+}
+
+export type UserActionQuery = {
+    id:string;
+    action:'suspend' | 'reactivate';
+    token:string;
+}
+
+// batches , groups of students in one course
+export type Batch = {
+    id:string;
+    courseId:string;
+    name:string;
+    createdAt:string;
+}
+
+export type BatchStudent = {
+    studentId:string;
+    studentName:string;
+}
+
+export type BatchState = {
+    listId:string;
+    items:Batch[];
+    students:BatchStudent[];
+    openId:string;                      // the batch whose students are shown
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type BatchQuery = {
+    courseId:string;
+    id?:string;                         // set = rename this batch
+    name:string;
+    token:string;
+}
+
+export type BatchStudentQuery = {
+    batchId:string;
+    studentId:string;
+    token:string;
+}
+
+// exam access : batch times and per-student overrides
+export type ExamBatch = {
+    examId:string;
+    batchId:string;
+    batchName:string;
+    opensAt:string;
+    closesAt:string;
+}
+
+export type ExamBatchQuery = {
+    examId:string;
+    batchId:string;
+    opensAt:string;
+    closesAt:string;
+    token:string;
+}
+
+export type ExamOverride = {
+    id:string;
+    examId:string;
+    studentId:string;
+    extraSeconds:number;
+    extendedUntil:string | null;
+    extraAttempts:number;
+    reason:string;
+    createdById:string;
+    createdAt:string;
+}
+
+export type OverrideBody = {
+    studentId?:string;                  // only when creating
+    extraSeconds:number;
+    extendedUntil:string | null;
+    extraAttempts:number;
+    reason:string;
+}
+
+export type OverrideQuery = {
+    examId:string;
+    id?:string;                         // set = change this override
+    body:OverrideBody;
+    token:string;
+}
+
+export type ExamAccessState = {
+    batches:ExamBatch[];
+    overrides:ExamOverride[];
+    overrideTotal:number;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+// marking : what the staff sees of one answer , with the flag and the penalty
+export type ReviewAnswer = {
+    id:string;
+    attemptId:string;
+    studentId:string;
+    questionId:string;
+    questionBody:string;
+    questionType:QuestionType;
+    questionSettings:QuestionSettings;
+    answer:AnswerValue | null;
+    points:number | null;
+    isFlagged:boolean;
+    suggestedPenaltyPoints:number | null;
+    suggestedReason:string | null;
+    suggestedById:string | null;
+    penaltyPoints:number | null;
+    penaltyReason:string | null;
+    penalisedById:string | null;
+    penalisedAt:string | null;
+    maxMarks?:number;                   // exam answers only
+    feedback?:string | null;
+    rerunPassed?:boolean | null;
+    rerunAt?:string | null;
+    reviewedById?:string | null;
+    reviewedAt?:string | null;
+}
+
+export type PenaltyLog = {
+    id:string;
+    action:string;
+    penaltyPoints:number | null;
+    reason:string | null;
+    changedByName:string;
+    createdAt:string;
+}
+
+export type AnswerKind = 'quiz' | 'exam'
+
+export type CodeSelection = 'random' | 'passed_all' | 'flagged'
+
+export type MarkingState = {
+    answers:ReviewAnswer[];             // the code answers picked for a check
+    toRerun:ReviewAnswer[];
+    logs:PenaltyLog[];
+    logsId:string;                      // the answer whose history is shown
+    loading:boolean;
+    error:string;
+    savingId:string | null;
+    isRerunning:boolean;
+}
+
+export type CodeAnswerQuery = {
+    kind:AnswerKind;
+    id:string;                          // the quiz or the exam
+    selection:CodeSelection;
+    token:string;
+}
+
+export type AnswerActionQuery = {
+    kind:AnswerKind;
+    id:string;                          // the answer
+    token:string;
+}
+
+export type FlagQuery = AnswerActionQuery & {
+    isFlagged:boolean;
+}
+
+export type PenaltyQuery = AnswerActionQuery & {
+    penaltyPoints:number;
+    reason:string;
+    isSuggestion:boolean;               // a teacher suggests , an admin applies
+}
+
+export type MarkQuery = {
+    id:string;
+    points?:number;
+    feedback:string | null;
+    token:string;
+}
+
+export type RerunQuery = {
+    examId:string;
+    csvFiles:{[questionId:string]:File};    // the csv of a question , picked again by the staff
+    token:string;
+}
+
+// running code in the browser
+export type DatasetTable = {
+    name:string;
+    columns:string[];
+    rows:(string | number)[][];
+}
+
+export type TestResult = {
+    input:string;
+    expectedOutput:string;
+    output:string;
+    error:string;
+    isPassed:boolean;
+    isHidden:boolean;
+}
+
+export type CodeRun = {
+    passedTests:boolean[];
+    tests:TestResult[];                 // python and javascript
+    rows:SqlCell[][];                   // sql
+    columns:string[];
+    error:string;
+}
+
+export type CodeRunQuery = {
+    key:string;                         // where the result shows , a question or an answer id
+    language:CodeLanguage;
+    code:string;
+    testCases?:CodeTestCase[];
+    sampleDatabase?:string;
+    csvUrl?:string;
+    expectedRows?:SqlCell[][];
+    isOrderImportant?:boolean;
+}
+
+export type CodeState = {
+    samples:DatasetTable[];
+    runs:{[key:string]:CodeRun};
+    runningKey:string;
+    error:string;
+}
+
+export type QuestionUploadQuery = {
+    courseId:string;
+    file:File;
+    token:string;
+}
+
+export type CourseRevisionQuery = IdQuery & {
+    isMissingFine:boolean;              // a course with no open changes is not an error
+}
+
+// forms
+// what collectErrors returns , it fits every <Form>Errors type below
+export type FieldErrors = {[field:string]:string}
+
+export type LoginValues = {
+    email:string;
+    password:string;
+}
+
+export type LoginErrors = {
+    email?:string;
+    password?:string;
+}
+
+export type LoginField = 'email' | 'password'
+
+export type PasswordValues = {
+    currentPassword:string;
+    newPassword:string;
+}
+
+export type PasswordErrors = {
+    currentPassword?:string;
+    newPassword?:string;
+}
+
+export type PasswordField = 'currentPassword' | 'newPassword'
+
+export type ProfileValues = {
+    firstName:string;
+    lastName:string;
+    avatarUrl?:string;
+}
+
+export type ProfileErrors = {
+    firstName?:string;
+    lastName?:string;
+    avatarUrl?:string;
+}
+
+export type ProfileField = 'firstName' | 'lastName' | 'avatarUrl'
+
+export type StaffValues = {
+    firstName:string;
+    lastName:string;
+    email:string;
+    password:string;
+    role:'admin' | 'teacher';
+}
+
+export type StaffErrors = {
+    firstName?:string;
+    lastName?:string;
+    email?:string;
+    password?:string;
+    role?:string;
+}
+
+export type StaffField = 'firstName' | 'lastName' | 'email' | 'password' | 'role'
+
+export type CourseValues = {
+    title:string;
+    description:string;
+    category:string;
+    level:CourseLevel;
+    price:number;
+    thumbnailUrl?:string;
+}
+
+export type CourseErrors = {
+    title?:string;
+    description?:string;
+    category?:string;
+    level?:string;
+    price?:string;
+    thumbnailUrl?:string;
+}
+
+export type CourseField = 'title' | 'description' | 'category' | 'level' | 'price' | 'thumbnailUrl'
+
+export type LessonValues = {
+    title:string;
+    order:number;
+    videoUrl:string;
+    durationSeconds:number;
+    notes?:string;
+}
+
+export type LessonErrors = {
+    title?:string;
+    order?:string;
+    videoUrl?:string;
+    durationSeconds?:string;
+    notes?:string;
+}
+
+export type LessonField = 'title' | 'order' | 'videoUrl' | 'durationSeconds' | 'notes'
+
+export type LiveClassValues = {
+    title:string;
+    order:number;
+    meetingUrl:string;
+    durationMinutes:number;
+    notes?:string;
+    recordingUrl?:string;
+}
+
+export type LiveClassErrors = {
+    title?:string;
+    order?:string;
+    meetingUrl?:string;
+    durationMinutes?:string;
+    startsAt?:string;
+    notes?:string;
+    recordingUrl?:string;
+}
+
+export type LiveClassField = 'title' | 'order' | 'meetingUrl' | 'durationMinutes' | 'startsAt' | 'notes' | 'recordingUrl'
+
+// one question of any type , the type-specific fields are text the editor turns into settings
+export type QuestionValues = {
+    body:string;
+    marks:number;
+    explanation?:string;
+}
+
+export type QuestionErrors = {
+    body?:string;
+    marks?:string;
+    explanation?:string;
+    options?:string;
+    settings?:string;
+}
+
+export type QuestionField = 'body' | 'marks' | 'explanation' | 'options' | 'settings'
+
+export type QuizValues = {
+    title:string;
+    passPercent:number;
+    timeLimitMinutes?:number;
+}
+
+export type QuizErrors = {
+    title?:string;
+    passPercent?:string;
+    timeLimitMinutes?:string;
+    questions?:string;
+}
+
+export type QuizField = 'title' | 'passPercent' | 'timeLimitMinutes' | 'questions'
+
+export type ExamValues = {
+    title:string;
+    instructions?:string;
+    passPercent:number;
+    timeLimitMinutes:number;
+    questionCount:number;
+    maxAttempts:number;
+    retryWaitHours:number;
+    windowDays?:number;
+}
+
+export type ExamErrors = {
+    title?:string;
+    instructions?:string;
+    passPercent?:string;
+    timeLimitMinutes?:string;
+    questionCount?:string;
+    maxAttempts?:string;
+    retryWaitHours?:string;
+    windowDays?:string;
+    questions?:string;
+}
+
+export type ExamField = 'title' | 'instructions' | 'passPercent' | 'timeLimitMinutes' | 'questionCount' | 'maxAttempts' | 'retryWaitHours' | 'windowDays' | 'questions'
+
+export type PenaltyValues = {
+    penaltyPoints:number;
+    reason:string;
+}
+
+export type PenaltyErrors = {
+    penaltyPoints?:string;
+    reason?:string;
+}
+
+export type PenaltyField = 'penaltyPoints' | 'reason'
+
+export type MarkValues = {
+    points?:number;
+    feedback?:string;
+}
+
+export type MarkErrors = {
+    points?:string;
+    feedback?:string;
+}
+
+export type MarkField = 'points' | 'feedback'
+
+export type OverrideValues = {
+    extraMinutes:number;
+    extraAttempts:number;
+    reason:string;
+}
+
+export type OverrideErrors = {
+    studentId?:string;
+    extraMinutes?:string;
+    extraAttempts?:string;
+    extra?:string;                      // nothing extra was given
+    reason?:string;
+}
+
+export type OverrideField = 'studentId' | 'extra' | 'extraMinutes' | 'extraAttempts' | 'reason'
+
+export type BatchValues = {
+    name:string;
+}
+
+export type AssignmentValues = {
+    title:string;
+    instructions:string;
+    maxMb:number;
+    maxMarks:number;
+    passMarks:number;
+}
+
+export type AssignmentErrors = {
+    title?:string;
+    instructions?:string;
+    maxMarks?:string;
+    passMarks?:string;
+    maxMb?:string;
+    dueAt?:string;
+    cutOffAt?:string;
+    answers?:string;
+}
+
+export type AssignmentField = 'title' | 'instructions' | 'maxMarks' | 'passMarks' | 'maxMb' | 'dueAt' | 'cutOffAt' | 'answers'
+
+export type GradeValues = {
+    marks:number;
+    feedback?:string;
+}
+
+export type GradeErrors = {
+    marks?:string;
+    feedback?:string;
+}
+
+export type GradeField = 'marks' | 'feedback'
+
+// props
+export type ButtonProps = {
+    label:string;                       // empty = an icon button , it then needs a title
+    icon?:string;                       // font awesome classes , e.g. 'fa-solid fa-xmark'
+    variant?:string;                    // an index.css class name , never utilities
+    type?:'button' | 'submit';
+    title?:string;
+    isDisabled?:boolean;
+    isLoading?:boolean;
+    onClick?:()=>void;
+    children?:React.ReactNode;
+}
+
+export type InputProps = {
+    label:string;
+    name:string;                        // also the id , the label points at it
+    type?:string;
+    placeholder?:string;
+    defaultValue?:string | number;
+    inputMode?:'text' | 'numeric' | 'decimal' | 'email' | 'tel' | 'url';
+    autoComplete?:string;
+    isRequired?:boolean;
+    isTextarea?:boolean;
+    isDisabled?:boolean;
+    help?:string;
+    error?:string;
+    onChange?:(value:string)=>void;
+    onBlur?:()=>void;
+    children?:React.ReactNode;          // a button inside the field , on the right
+}
+
+export type PasswordInputProps = {
+    label:string;
+    name:string;
+    placeholder?:string;
+    autoComplete?:string;
+    isRequired?:boolean;
+    help?:string;
+    error?:string;
+    onChange?:()=>void;
+}
+
+export type SelectOption = {
+    value:string;
+    label:string;
+}
+
+export type SelectProps = {
+    label:string;
+    name:string;
+    options:SelectOption[];
+    defaultValue?:string;
+    placeholder?:string;
+    isAnyAllowed?:boolean;              // the first option can be picked again , for filters
+    isRequired?:boolean;
+    isDisabled?:boolean;
+    error?:string;
+    onChange?:(value:string)=>void;
+}
+
+export type CheckOptionProps = {
+    label:string;
+    name?:string;
+    type?:'checkbox' | 'radio';
+    variant?:string;
+    isChecked?:boolean;                 // controlled when onChange is given
+    defaultChecked?:boolean;
+    isDisabled?:boolean;
+    onChange?:(isChecked:boolean)=>void;
+}
+
+export type DateInputProps = {
+    label:string;
+    value:string;                       // yyyy-mm-ddThh:mm , empty when not picked
+    hasTime?:boolean;
+    isRequired?:boolean;
+    error?:string;
+    onChange:(value:string)=>void;
+}
+
+export type BadgeProps = {
+    label:string;
+    icon:string;
+    variant?:string;
+}
+
+export type EmptyStateProps = {
+    icon:string;
+    title:string;
+    text:string;
+    children?:React.ReactNode;          // one action
+}
+
+export type ModalProps = {
+    title:string;
+    isWide?:boolean;
+    onClose:()=>void;
+    children:React.ReactNode;
+}
+
+export type ConfirmModalProps = {
+    icon:string;                       // font awesome name , fa-right-from-bracket
+    title:string;
+    text:string;
+    label:string;                      // the confirm button text
+    variant?:string;                   // class for the confirm button , btn-danger for a risky action
+    action:()=>void;                   // runs when the user confirms
+    onClose:()=>void;
+}
+
+export type NoteModalProps = {
+    title:string;
+    text:string;
+    label:string;               // the send button
+    action:(note:string)=>void;
+    onClose:()=>void;
+}
+
+export type QuestionEditorProps = {
+    kind:AnswerKind;
+    courseId:string;
+    question:QuestionContent | null;    // null = a new question
+    onSave:(question:QuestionContent)=>void;
+    onCancel:()=>void;
+}
+
+export type QuestionPoolProps = {
+    kind:AnswerKind;
+    courseId:string;
+    questions:QuestionContent[];
+    onChange:(questions:QuestionContent[])=>void;
+}
+
+export type CodeEditorProps = {
+    label:string;
+    name:string;
+    value:string;
+    onChange:(value:string)=>void;
+}
+
+export type FileInputProps = {
+    label:string;
+    accept:string;                      // .pdf,.png
+    isMultiple?:boolean;
+    isDisabled?:boolean;
+    error?:string;
+    onChange:(files:File[])=>void;
+}
+
+export type AnswerViewProps = {
+    type:QuestionType;
+    answer:AnswerValue | null;
+    options?:{id:string; body:string}[];
+    pickText?:string;
+    onFile?:(file:StoredFile)=>void;     // staff download a handed in file
+}
+
+export type ReviewAnswerCardProps = {
+    kind:AnswerKind;
+    answer:ReviewAnswer;
+    name?:string;                       // the student , in a list of many
+    pickText?:string;                   // what was picked , the api names no options to the staff
+    isClosed?:boolean;                  // the result is out , only an admin's penalty can change it
+}
+
+export type PenaltyModalProps = {
+    kind:AnswerKind;
+    answer:ReviewAnswer;
+    isSuggestion:boolean;
+    onClose:()=>void;
+}
+
+export type MarkModalProps = {
+    answer:ReviewAnswer;
+    onClose:()=>void;
+}
+
+export type OverrideModalProps = {
+    examId:string;
+    override:ExamOverride | null;       // null = a new one
+    onClose:()=>void;
+}
+
+export type BatchTimeModalProps = {
+    examId:string;
+    batch:Batch;
+    time:ExamBatch | null;
+    onClose:()=>void;
+}
+
+export type TextEditModalProps = {
+    title:string;
+    label:string;
+    value:string;
+    isSaving:boolean;
+    action:(value:string)=>void;
+    onClose:()=>void;
+}
+
+export type VideoPlayerProps = {
+    url:string;
+    title:string;
+    startSeconds:number;
+    onStretch?:(fromSeconds:number , toSeconds:number)=>void;
+    onLength?:(seconds:number)=>void;
+    onBroken?:()=>void;
+}
+
+export type SidebarLink = {
+    to:string;
+    label:string;
+    icon:string;
+    group:'Work' | 'People' | 'Account';
+    minimum:Role;               // this role and every higher one sees it
+}
+
+export type NavLink = {
+    to:string;
+    label:string;
+}
+
+export type CourseModalProps = {
+    course:Course | null;               // null = a new course
+    waiting?:{[field:string]:unknown};  // values that wait for approval , they win over the live ones
+    onClose:()=>void;
+}
+
+export type PageHeadProps = {
+    title:string;
+    text?:string;
+    links?:NavLink[];
+    children?:React.ReactNode;
+}
+
+export type DataTableProps = {
+    columns:{label:string; width:string}[];
+    children:React.ReactNode;
+}
+
+export type ProtectedRouteProps = {
+    minimum?:Role;
+}
+
+export type CourseRowProps = {
+    course:Course;
+}
+
+export type ApprovalRowProps = {
+    title:string;
+    text:string;
+    note?:string;
+    isBusy:boolean;
+    canAskChanges:boolean;              // a review is only approved or rejected
+    onApprove:()=>void;
+    onDecide:(action:'reject' | 'request-changes' , note:string)=>void;
+    children?:React.ReactNode;
+}
+
+export type UserRowProps = {
+    user:User;
+}
+
+export type StaffModalProps = {
+    onClose:()=>void;
+}
+
+export type LatestNewsProps = {
+    count:number;
+}
+
+export type CourseTabProps = {
+    course:Course;
+}
+
+export type ChangesTabProps = {
+    course:Course;
+    revision:RevisionDetail;
+}
+
+export type CourseHeadProps = {
+    course:Course;
+    revision:RevisionDetail | null;     // the open changes of a live course
+}
+
+export type ContentRowProps = {
+    icon:string;
+    title:string;
+    to?:string;
+    text:string;
+    statuses:string[];
+    actions:MenuAction[];
+    children?:React.ReactNode;
+}
+
+export type DeletedListProps = {
+    items:{id:string; title:string}[];
+    waitingIds:string[];                // restored , but an admin has to approve first
+    savingId:string | null;
+    onRestore:(id:string)=>void;
+}
+
+export type ChangeCardProps = {
+    icon:string;
+    title:string;
+    status:string;
+    live:{[field:string]:unknown} | null;       // null = a new item
+    content:{[field:string]:unknown};
+}
+
+export type LiveClassModalProps = {
+    courseId:string;
+    lesson:Lesson | null;
+    nextOrder:number;
+    onClose:()=>void;
+}
+
+export type AssignmentModalProps = {
+    courseId:string;
+    assignment:Assignment | null;
+    onClose:()=>void;
+}
+
+export type BatchModalProps = {
+    courseId:string;
+    batch:Batch | null;
+    onClose:()=>void;
+}
+
+export type LessonRef = {
+    id:string;
+    title:string;
+    order:number;
+}
+
+export type QuizFormProps = {
+    courseId:string;
+    lesson:LessonRef;
+    quiz:Quiz | null;                   // null = a new one
+    onClose:()=>void;
+}
+
+export type QuizEditorProps = {
+    courseId:string;
+    lesson:LessonRef;
+    quizId:string;                      // '' = a new one
+    change?:RevisionItem;
+    onClose:()=>void;
+}
+
+export type ExamFormProps = {
+    courseId:string;
+    exam:Exam | null;
+    onClose:()=>void;
+}
+
+export type ExamEditorProps = {
+    courseId:string;
+    examId:string;
+    change?:RevisionItem;
+    onClose:()=>void;
+}
+
+export type OptionRow = OptionContent & {
+    rowId:number;
+}
+
+export type TestRow = CodeTestCase & {
+    rowId:number;
+}
+
+export type ChoiceFieldsProps = {
+    isSingle:boolean;
+    options:OptionContent[];
+    onChange:(options:OptionContent[])=>void;
+}
+
+export type SettingsFieldsProps = {
+    settings:QuestionSettings;
+    onChange:(changed:QuestionSettings)=>void;      // only the changed fields
+}
+
+export type LineFieldsProps = SettingsFieldsProps & {
+    type:QuestionType;
+}
+
+export type UploadFieldsProps = SettingsFieldsProps & {
+    courseId:string;
+}
+
+export type SqlFieldsProps = UploadFieldsProps & {
+    onCsv:(url:string)=>void;
+}
+
+export type ResultCardProps = {
+    result:AnswerResult;
+    number:number;
+    onFile?:(answerId:string , file:StoredFile)=>void;
+}
+
+export type LessonFormProps = {
+    courseId:string;
+    lesson:Lesson | null;
+    nextOrder:number;
+}
+
+export type PersonRowProps = {
+    name:string;
+    text:string;
+    status:string;
+    isOpen:boolean;
+    onOpen:()=>void;
+}
+
+export type SubmissionPanelProps = {
+    submission:Submission;
+    assignment:Assignment;
+    name:string;
+    onNext?:()=>void;                   // another one still waits
+}
+
+export type AnswerNotesProps = {
+    answer:ReviewAnswer;
+}
+
+export type CodeCheckProps = {
+    kind:AnswerKind;
+    id:string;
+}
+
+export type QuizAttemptsProps = {
+    quizId:string;
+}
+
+export type ExamProps = {
+    examId:string;
+}
+
+export type ExamTimesProps = {
+    examId:string;
+    courseId:string;
+}
+
+export type AttemptPanelProps = {
+    attempt:ExamAttempt;
+    name:string;
+}
+
+export type BatchTimeErrors = {
+    opensAt?:string;
+    closesAt?:string;
+}
+
+export type LinkKind = 'lesson' | 'submission' | 'revision' | 'examAttempt' | 'quizAttempt'
+
+export type LinkQuery = {
+    kind:LinkKind;
+    id:string;
+    token:string;
+}
+
+export type LinkState = {
+    key:string;                         // the link the path belongs to
+    path:string;
+    error:string;
+}
+
+export type OpenLinkProps = {
+    kind:LinkKind;
+}
+
+export type SideMenuProps = {
+    onPick?:()=>void;
+}
+
+// the shared ui kit
+export type StatusLook = {
+    label:string;
+    icon:string;
+    variant:string;                     // badge-green , badge-mustard , badge-slate , badge-dark , badge-sage
+}
+
+export type LinkButtonProps = {
+    to:string;
+    label:string;
+    icon?:string;
+    variant?:string;
+    isOutside?:boolean;                 // a link to another site
+}
+
+export type SearchSelectProps = {
+    label:string;
+    name:string;
+    options:SelectOption[];
+    defaultValue?:string;
+    placeholder?:string;
+    isRequired?:boolean;
+    error?:string;
+    onChange?:(value:string)=>void;
+}
+
+export type StatusBadgeProps = {
+    status:string;
+}
+
+export type AvatarProps = {
+    name:string;
+    url?:string | null;
+    isLarge?:boolean;
+}
+
+export type RatingProps = {
+    average:number;
+    count?:number;
+}
+
+export type ProgressBarProps = {
+    percent:number;
+}
+
+export type StatBlockProps = {
+    icon:string;
+    value:string | number;
+    label:string;
+}
+
+export type BreadcrumbProps = {
+    links:NavLink[];
+    current:string;
+}
+
+export type TabItem = {
+    id:string;
+    label:string;
+    icon?:string;
+    count?:number;
+}
+
+export type TabsProps = {
+    items:TabItem[];
+    activeId:string;
+    onPick:(id:string)=>void;
+}
+
+export type PaginationProps = {
+    currentPage:number;
+    pageSize:number;
+    total:number;
+    onPage:(page:number)=>void;
+}
+
+export type MenuAction = {
+    label:string;
+    icon:string;
+    onPick:()=>void;
+}
+
+export type RowMenuProps = {
+    title:string;
+    actions:MenuAction[];
+}
+
+export type CourseCoverProps = {
+    title:string;
+    category:string;
+    url?:string | null;
+    isPlain?:boolean;                   // no words on the cover , for small sizes
+}
+
+export type LoaderProps = {
+    kind:'cards' | 'rows' | 'page' | 'panel';
+    count?:number;
+}
+
+export type ErrorStateProps = {
+    message:string;
+    onRetry?:()=>void;
+    children?:React.ReactNode;
+}
+
+export type ErrorTextProps = {
+    message?:string;
+}
+
+export type SectionHeadProps = {
+    eyebrow?:string;
+    title:string;
+    text?:string;
+    children?:React.ReactNode;
+}
+
+export type AuthPanelProps = {
+    title:string;
+    text:string;
+    image:string;
+    alt:string;
+    children:React.ReactNode;
+}
+
+export type VerifyResultProps = {
+    certificate:VerifiedCertificate;
+}
+
+export type VideoControlsProps = {
+    isPlaying:boolean;
+    isMuted:boolean;
+    time:number;
+    duration:number;
+    speed:number;
+    onToggle:()=>void;
+    onSeek:(seconds:number)=>void;
+    onMute:()=>void;
+    onSpeed:()=>void;
+    onFull:()=>void;
+}
+
+export type CommentBodyProps = {
+    comment:Comment;
+}
+
+export type CommentCardProps = {
+    comment:Comment;
+    isOpen:boolean;
+    onToggle:()=>void;
+}
+
+export type NewsRowProps = {
+    notification:Notification;
+}
+
+export type CodeResultProps = {
+    run:CodeRun;
+    isSql:boolean;
+}
+
+export type FileRowProps = {
+    name:string;
+    sizeBytes:number;
+    onOpen?:()=>void;
+    onRemove?:()=>void;
+}
+
+export type LessonProps = {
+    lesson:Lesson;
+}
