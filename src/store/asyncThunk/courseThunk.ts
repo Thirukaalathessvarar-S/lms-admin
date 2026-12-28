@@ -1,7 +1,8 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
-import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , getUsers , getPublicCategories , getPendingReviews , getPendingRevisions} from '../../helpers/backend_helper.ts'
+import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , postCoverUpload , putStorageFile , getUsers , getPublicCategories , getPendingReviews , getPendingRevisions} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts} from '../../interfaces/types.ts'
+import {fileTypeOf} from '../../utils/fileCheck.ts'
+import type {PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts , CoverUploadLink} from '../../interfaces/types.ts'
 
 export const fetchCourses = createAsyncThunk<{items:Course[]; total:number} , PageQuery , {rejectValue:string}>('course/fetchCourses' , async (query , {rejectWithValue})=>{
     try{
@@ -44,8 +45,20 @@ export const fetchCourse = createAsyncThunk<Course , IdQuery , {rejectValue:stri
 })
 
 export const saveCourse = createAsyncThunk<Course , SaveCourseQuery , {rejectValue:string}>('course/saveCourse' , async (query , {rejectWithValue})=>{
+    let body = query.body;
+    if(query.coverFile){
+        try{
+            const announced = {name:query.coverFile.name , type:fileTypeOf(query.coverFile) ?? '' , sizeBytes:query.coverFile.size};
+            const link: CoverUploadLink = (await postCoverUpload(announced , query.token)).data;
+            await putStorageFile(link.uploadUrl , query.coverFile , link.contentType);
+            body = {...body , thumbnailUrl:link.coverUrl};
+        }
+        catch(err){
+            return rejectWithValue(errorMessage(err , 'could not upload the cover picture'));
+        }
+    }
     try{
-        const data = query.id ? await updateCourse(query.id , query.body , query.token) : await postCourse(query.body , query.token);
+        const data = query.id ? await updateCourse(query.id , body , query.token) : await postCourse(body , query.token);
         return data.data;
     }
     catch(err){

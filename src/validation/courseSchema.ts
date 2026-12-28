@@ -1,5 +1,5 @@
 import * as yup from 'yup'
-import {textRule , optionalText , urlRule , optionalUrl , wholeNumber , blankToUndefined} from './rules.ts'
+import {textRule , optionalText , urlRule , optionalWebAddress , wholeNumber , blankToUndefined} from './rules.ts'
 import {meetingPattern} from '../constants/patterns.ts'
 
 export const courseSchema = yup.object({
@@ -8,7 +8,7 @@ export const courseSchema = yup.object({
     category:textRule('Category' , 1 , 50),
     level:yup.string<'beginner' | 'intermediate' | 'advanced'>().required('Level is required').oneOf(['beginner' , 'intermediate' , 'advanced'] , 'Level must be one of the list'),
     price:yup.number().transform(blankToUndefined).typeError('Price must be a number').required('Price is required').min(0 , 'Price must be 0 or more'),
-    thumbnailUrl:optionalUrl('Cover picture link')
+    thumbnailUrl:optionalWebAddress('Cover picture link')
 })
 
 export const lessonSchema = yup.object({

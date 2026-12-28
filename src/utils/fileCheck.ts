@@ -1,6 +1,7 @@
 import type {FileType} from '../interfaces/types.ts'
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+export const MAX_COVER_BYTES = 2 * 1024 * 1024;
 
 // the api names a file by its extension , jpeg counts as jpg
 export function fileTypeOf(file:File): FileType | null{

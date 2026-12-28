@@ -33,6 +33,11 @@ export function urlRule(label:string){
     return yup.string().trim().required(`${label} is required`).url(`${label} must be a full link, starting with https://`).max(2048 , `${label} must be at most 2048 characters`);
 }
 
+// unlike optionalUrl it takes localhost , where uploaded covers point while developing
+export function optionalWebAddress(label:string){
+    return yup.string().trim().matches(/^(https?:\/\/\S+)?$/i , `${label} must be a full link, starting with https://`).max(2048 , `${label} must be at most 2048 characters`);
+}
+
 export function optionalUrl(label:string){
     return yup.string().trim().url(`${label} must be a full link, starting with https://`).max(2048 , `${label} must be at most 2048 characters`);
 }

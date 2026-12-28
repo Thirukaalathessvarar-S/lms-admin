@@ -133,6 +133,7 @@ export type WaitingCounts = {
 export type SaveCourseQuery = {
     id?:string;                 // none = a new course
     body:CourseBody;
+    coverFile:File | null;      // a picked picture , uploaded before the save
     token:string;
 }
 
@@ -288,6 +289,13 @@ export type UploadLink = {
     file:StoredFile;
     uploadUrl:string;
     contentType:string;
+}
+
+// coverUrl is saved as the course thumbnailUrl once the picture is uploaded
+export type CoverUploadLink = {
+    uploadUrl:string;
+    contentType:string;
+    coverUrl:string;
 }
 
 export type CodeTestCase = {
