@@ -10,6 +10,7 @@ export const otherNotice: NoticeIcon = {icon:'fa-solid fa-bell' , variant:'notic
 // a whole event name , or the word after its dot
 export const noticeIcons: {[event:string]:NoticeIcon} = {
     'penalty.removed':good,
+    'announcement.sent':{icon:'fa-solid fa-bullhorn' , variant:'notice-icon'},
     'comment.asked':message,
     'comment.followUp':message,
     'comment.replied':message,

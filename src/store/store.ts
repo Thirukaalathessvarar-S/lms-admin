@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import authReducer , {clearUser} from './slice/auth/authSlice'
 import authFormReducer from './slice/auth/authFormSlice'
 import userReducer from './slice/user/userSlice'
+import dashboardReducer from './slice/dashboard/dashboardSlice'
 import courseReducer from './slice/course/courseSlice'
 import categoryReducer from './slice/category/categorySlice'
 import lessonReducer from './slice/lesson/lessonSlice'
@@ -33,19 +34,34 @@ import studentNotificationReducer from './slice/student/studentNotificationSlice
 import studentQuizReducer from './slice/student/studentQuizSlice'
 import studentReviewReducer from './slice/student/studentReviewSlice'
 import studentUserReducer from './slice/student/studentUserSlice'
+import testimonialReducer from './slice/testimonial/testimonialSlice'
+import studentTestimonialReducer from './slice/student/studentTestimonialSlice'
+import announcementReducer from './slice/announcement/announcementSlice'
+import activityReducer from './slice/activity/activitySlice'
+import reportReducer from './slice/report/reportSlice'
 import publicReducer from './slice/public/publicSlice'
+import materialReducer from './slice/material/materialSlice'
+import studentRecordReducer from './slice/studentRecord/studentRecordSlice'
 import {setupAuthRefresh} from '../helpers/api_client'
 
 const appReducer = combineReducers({
     auth:authReducer,
     authForm:authFormReducer,
     user:userReducer,
+    dashboard:dashboardReducer,
     course:courseReducer,
     category:categoryReducer,
     lesson:lessonReducer,
     comment:commentReducer,
     enrollment:enrollmentReducer,
     review:reviewReducer,
+    testimonial:testimonialReducer,
+    announcement:announcementReducer,
+    activity:activityReducer,
+    report:reportReducer,
+    material:materialReducer,
+    studentRecord:studentRecordReducer,
+    studentTestimonial:studentTestimonialReducer,
     revision:revisionReducer,
     examAccess:examAccessReducer,
     marking:markingReducer,

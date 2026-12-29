@@ -1,5 +1,5 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
-import {fetchUsers , createStaff , setUserStatus , saveProfile} from '../../asyncThunk/userThunk.ts'
+import {fetchUsers , createStaff , setUserStatus , saveProfile , changeUserRole , removeUser , eraseUser} from '../../asyncThunk/userThunk.ts'
 import type {UserState} from '../../../interfaces/types.ts'
 
 const initialState: UserState = {
@@ -37,7 +37,12 @@ const userSlice = createSlice({
                 state.items.unshift(action.payload);
                 state.total += 1;
             })
-            .addCase(setUserStatus.fulfilled , (state , action)=>{
+            // a removed or erased account leaves the list
+            .addMatcher(isFulfilled(removeUser , eraseUser) , (state , action)=>{
+                state.items = state.items.filter((item)=>item.id!==action.payload);
+                state.total -= 1;
+            })
+            .addMatcher(isFulfilled(setUserStatus , changeUserRole) , (state , action)=>{
                 state.items = state.items.map((item)=>item.id===action.payload.id ? action.payload : item);
             })
             .addMatcher(isPending(createStaff , saveProfile) , (state)=>{
@@ -46,10 +51,10 @@ const userSlice = createSlice({
             .addMatcher(isAnyOf(isFulfilled(createStaff , saveProfile) , isRejected(createStaff , saveProfile)) , (state)=>{
                 state.saving = false;
             })
-            .addMatcher(isPending(setUserStatus) , (state , action)=>{
+            .addMatcher(isPending(setUserStatus , changeUserRole , removeUser , eraseUser) , (state , action)=>{
                 state.savingId = action.meta.arg.id;
             })
-            .addMatcher(isAnyOf(isFulfilled(setUserStatus) , isRejected(setUserStatus)) , (state)=>{
+            .addMatcher(isAnyOf(isFulfilled(setUserStatus , changeUserRole , removeUser , eraseUser) , isRejected(setUserStatus , changeUserRole , removeUser , eraseUser)) , (state)=>{
                 state.savingId = null;
             })
     },

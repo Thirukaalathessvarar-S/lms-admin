@@ -6,7 +6,7 @@ import {ConfirmModal} from '../modal/ConfirmModal.tsx'
 import {NoteModal} from '../modal/NoteModal.tsx'
 import type {ApprovalRowProps , MenuAction} from '../../interfaces/types.ts'
 
-export function ApprovalRow({title , text , note , isBusy , canAskChanges , person , onApprove , onDecide , children} : ApprovalRowProps){
+export function ApprovalRow({title , text , note , isBusy , canAskChanges , person , rejectTitle , rejectText , onApprove , onDecide , children} : ApprovalRowProps){
     const [decision , setDecision] = useState<'reject' | 'request-changes' | ''>('');
     const actions: MenuAction[] = [{label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>setDecision('reject')}];
     if(canAskChanges){
@@ -26,7 +26,7 @@ export function ApprovalRow({title , text , note , isBusy , canAskChanges , pers
                 <RowMenu title={`More for ${title}`} actions={actions}></RowMenu>
             </div>
             {decision!=='' && canAskChanges && <NoteModal title={decision==='reject' ? 'Reject This?' : 'Ask for Changes'} text="The teacher reads this note, so say what has to change." label={decision==='reject' ? 'Reject' : 'Send note'} action={(message)=>onDecide(decision , message)} onClose={()=>setDecision('')}></NoteModal>}
-            {decision==='reject' && !canAskChanges && <ConfirmModal icon="fa-circle-xmark" title="Reject This Review?" text="Nobody will see it on the course page." label="Reject" variant="btn-danger" action={()=>onDecide('reject' , '')} onClose={()=>setDecision('')}></ConfirmModal>}
+            {decision==='reject' && !canAskChanges && <ConfirmModal icon="fa-circle-xmark" title={rejectTitle ?? 'Reject This?'} text={rejectText ?? ''} label="Reject" variant="btn-danger" action={()=>onDecide('reject' , '')} onClose={()=>setDecision('')}></ConfirmModal>}
         </div>
     )
 }

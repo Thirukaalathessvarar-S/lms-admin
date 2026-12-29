@@ -1,6 +1,7 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
-import {fetchCourses , fetchMyCourses , fetchPendingCourses , fetchCourse , saveCourse , deleteCourse , setCourseStatus ,  fetchTotals , fetchWaiting} from '../../asyncThunk/courseThunk.ts'
+import {fetchCourses , fetchMyCourses , fetchPendingCourses , fetchCourse , saveCourse , deleteCourse , setCourseStatus , fetchWaiting} from '../../asyncThunk/courseThunk.ts'
 import {fetchPendingReviews , fetchPendingRevisions , setReviewStatus , setRevisionStatus} from '../../asyncThunk/reviewThunk.ts'
+import {fetchPendingTestimonials} from '../../asyncThunk/testimonialThunk.ts'
 import type {CourseState} from '../../../interfaces/types.ts'
 
 const initialState: CourseState = {
@@ -10,8 +11,7 @@ const initialState: CourseState = {
     mineTotal:0,
     pending:[],
     pendingTotal:0,
-    totals:null,
-    waiting:{courses:0 , changes:0 , reviews:0},
+    waiting:{courses:0 , changes:0 , reviews:0 , testimonials:0},
     detail:null,
     loading:true,
     error:'',
@@ -98,6 +98,9 @@ const courseSlice = createSlice({
             .addCase(fetchPendingReviews.fulfilled , (state , action)=>{
                 state.waiting.reviews = action.payload.total;
             })
+            .addCase(fetchPendingTestimonials.fulfilled , (state , action)=>{
+                state.waiting.testimonials = action.payload.total;
+            })
             .addCase(setRevisionStatus.fulfilled , (state , action)=>{
                 if(action.meta.arg.action!=='submit'){
                     state.waiting.changes = Math.max(0 , state.waiting.changes - 1);
@@ -105,9 +108,6 @@ const courseSlice = createSlice({
             })
             .addCase(setReviewStatus.fulfilled , (state)=>{
                 state.waiting.reviews = Math.max(0 , state.waiting.reviews - 1);
-            })
-            .addCase(fetchTotals.fulfilled , (state , action)=>{
-                state.totals = action.payload;
             })
             // changes of a live course come back with a revision id , the live values stay on screen until an admin approves
             .addCase(saveCourse.fulfilled , (state , action)=>{
@@ -143,9 +143,6 @@ const courseSlice = createSlice({
                 state.items = state.items.map((item)=>item.id===course.id ? course : item);
                 if(state.detail?.id===course.id){
                     state.detail = course;
-                }
-                if(state.totals && action.meta.arg.action==='approve'){
-                    state.totals.courses += 1;
                 }
             })
             .addMatcher(isPending(saveCourse) , (state)=>{

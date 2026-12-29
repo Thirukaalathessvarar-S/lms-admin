@@ -2,7 +2,7 @@ import { get, post, put, patch, del, putFile, getText } from './api_client';
 import * as url from './url_helper';
 import type { CourseBody, LessonBody, LiveClassBody, QuizBody, AssignmentBody, ChangedFields, ExamBody, StaffBody, ProfileBody, PasswordBody, OverrideBody, CodeSelection, AnswerKind } from '../interfaces/types';
 import {getFile} from './api_client'
-import type {ReviewBody , PublicCourseQuery , SubmittedAnswer , AnswerValue , StoredFile} from '../interfaces/types'
+import type {ReviewBody , PublicCourseQuery , SubmittedAnswer , AnswerValue , StoredFile , TestimonialBody , AnnouncementBody , ActivityQuery} from '../interfaces/types'
 
 const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
 
@@ -14,9 +14,16 @@ export const postForgotPassword = (email: string) => post(`/${url.AUTH}/forgot-p
 export const getMe = (token: string) => get(`/${url.USER}/me`, auth(token));
 export const updateMe = (data: ProfileBody, token: string) => patch(`/${url.USER}/me`, data, auth(token));
 export const postChangePassword = (data: PasswordBody, token: string) => post(`/${url.USER}/me/change-password`, data, auth(token));
-export const getUsers = (skip: number, limit: number, search: string | undefined, role: string | undefined, token: string) => get(`/${url.USER}`, { ...auth(token), params: { skip, limit, search, role } });
+export const getUsers = (skip: number, limit: number, search: string | undefined, role: string | undefined, status: string | undefined, token: string) => get(`/${url.USER}`, { ...auth(token), params: { skip, limit, search, role, status } });
 export const postStaffUser = (data: StaffBody, token: string) => post(`/${url.USER}`, data, auth(token));
 export const updateUserStatus = (id: string, action: string, token: string) => patch(`/${url.USER}/${id}/${action}`, undefined, auth(token));
+export const patchUserRole = (id: string, role: string, token: string) => patch(`/${url.USER}/${id}/role`, { role }, auth(token));
+export const deleteUser = (id: string, token: string) => del(`/${url.USER}/${id}`, auth(token));
+export const postEraseUser = (id: string, email: string, token: string) => post(`/${url.USER}/${id}/erase`, { email }, auth(token));
+
+// Dashboard
+export const getDashboard = (token: string) => get(`/${url.DASHBOARD}`, auth(token));
+export const getCourseCompletion = (skip: number, limit: number, token: string) => get(`/${url.DASHBOARD}/${url.COURSE}`, { ...auth(token), params: { skip, limit } });
 
 // Public
 export const getPublicCategories = () => get(`/${url.PUBLIC}/${url.COURSE}/categories`);
@@ -234,3 +241,37 @@ export const getMyBatch = (courseId: string, token: string) => get(`/${url.COURS
 export const getMyCertificates = (skip: number, limit: number, token: string) => get(`/${url.CERTIFICATE}/mine`, { ...auth(token), params: { skip, limit } });
 
 export const getCertificateFile = (id: string, token: string) => getFile(`/${url.CERTIFICATE}/${id}/download`, auth(token));
+
+// Testimonial
+export const getMyTestimonial = (token: string) => get(`/${url.TESTIMONIAL}/mine`, auth(token));
+export const postTestimonial = (data: TestimonialBody, token: string) => post(`/${url.TESTIMONIAL}`, data, auth(token));
+export const patchMyTestimonial = (data: TestimonialBody, token: string) => patch(`/${url.TESTIMONIAL}/mine`, data, auth(token));
+export const deleteMyTestimonial = (token: string) => del(`/${url.TESTIMONIAL}/mine`, auth(token));
+export const getTestimonials = (status: string, skip: number, limit: number, token: string) => get(`/${url.TESTIMONIAL}`, { ...auth(token), params: { status, skip, limit } });
+export const patchTestimonialStatus = (id: string, action: string, token: string) => patch(`/${url.TESTIMONIAL}/${id}/${action}`, undefined, auth(token));
+
+// Announcement
+export const getRecipientCount = (audience: string, token: string) => get(`/${url.ANNOUNCEMENT}/recipient-count`, { ...auth(token), params: { audience } });
+export const getAnnouncements = (skip: number, limit: number, token: string) => get(`/${url.ANNOUNCEMENT}`, { ...auth(token), params: { skip, limit } });
+export const postAnnouncement = (data: AnnouncementBody, token: string) => post(`/${url.ANNOUNCEMENT}`, data, auth(token));
+export const deleteCourseStudent = (courseId: string, studentId: string, token: string) => del(`/${url.COURSE}/${courseId}/students/${studentId}`, auth(token));
+
+// Student record
+export const getStudentAccount = (id: string, token: string) => get(`/${url.STUDENT}/${id}`, auth(token));
+export const getStudentRecords = (id: string, part: string, skip: number, limit: number, token: string) => get(`/${url.STUDENT}/${id}/${part}`, { ...auth(token), params: { skip, limit } });
+export const getStudentCertificateFile = (studentId: string, id: string, token: string) => getFile(`/${url.STUDENT}/${studentId}/certificates/${id}/download`, auth(token));
+
+// Lesson files
+export const getMaterials = (lessonId: string, token: string) => get(`/${url.LESSON}/${lessonId}/materials`, auth(token));
+export const postMaterialUpload = (lessonId: string, file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.LESSON}/${lessonId}/materials/uploads`, file, auth(token));
+export const postMaterial = (lessonId: string, file: StoredFile, token: string) => post(`/${url.LESSON}/${lessonId}/materials`, file, auth(token));
+export const getMaterialFile = (id: string, token: string) => get(`/${url.MATERIAL}/${id}/download`, auth(token));
+export const deleteMaterial = (id: string, token: string) => del(`/${url.MATERIAL}/${id}`, auth(token));
+
+// Activity log
+export const getActivity = ({token , ...params}: ActivityQuery) => get(`/${url.ACTIVITY}`, { ...auth(token), params });
+
+// Reports
+export const getEnrollmentReport = (token: string) => get(`/${url.REPORT}/enrollments`, auth(token));
+export const getCourseReport = (skip: number, limit: number, token: string) => get(`/${url.REPORT}/courses`, { ...auth(token), params: { skip, limit } });
+export const getTeacherReport = (skip: number, limit: number, token: string) => get(`/${url.REPORT}/teachers`, { ...auth(token), params: { skip, limit } });

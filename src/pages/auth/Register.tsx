@@ -70,7 +70,7 @@ export function Register(){
     }
 
     return(
-        <AuthPanel title="Start with one lesson" text="A free account opens every free course." image={signupPhoto} alt="Students learning together">
+        <AuthPanel title="Start with one lesson" text="A free account opens every course." image={signupPhoto} alt="Students learning together">
             {sentTo!=='' ?
                 <>
                     <i className="fa-solid fa-envelope-open-text teak-icon cover-icon"></i>

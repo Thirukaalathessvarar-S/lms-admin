@@ -7,7 +7,7 @@ export const MAX_COVER_BYTES = 2 * 1024 * 1024;
 export function fileTypeOf(file:File): FileType | null{
     const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
     const type = extension==='jpeg' ? 'jpg' : extension;
-    return ['pdf' , 'docx' , 'zip' , 'jpg' , 'png' , 'csv'].includes(type) ? type as FileType : null;
+    return ['pdf' , 'docx' , 'zip' , 'jpg' , 'png' , 'csv' , 'pptx' , 'xlsx'].includes(type) ? type as FileType : null;
 }
 
 // checked before any upload starts , the api checks the same again

@@ -13,7 +13,7 @@ export function SideMenu({onPick} : SideMenuProps){
     const {accessToken , user} = useSelector((state:RootState)=>state.auth);
     const waiting = useSelector((state:RootState)=>state.course.waiting);
     const isAdmin = hasRole(user?.role , 'admin');
-    const waitingCount = waiting.courses + waiting.changes + waiting.reviews;
+    const waitingCount = waiting.courses + waiting.changes + waiting.reviews + waiting.testimonials;
     const isCoursePage = ['/exams/' , '/quizzes/' , '/assignments/'].some((start)=>pathname.startsWith(start));     // work of a course , outside /courses
     const menu = user?.role==='student' ? studentSidebarLinks : sidebarLinks;
     const links = menu.filter((link)=>hasRole(user?.role , link.minimum));

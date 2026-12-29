@@ -80,7 +80,7 @@ export function MyCourses(){
                     <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={(next)=>setSearchParams({page:String(next)})}></Pagination>
                 </>
             }
-            {leaving && <ConfirmModal icon="fa-right-from-bracket" title="Leave This Course?" text="Your lessons close at once. You can join a free course again later." label="Leave course" variant="btn-danger" action={()=>handleLeave(leaving)} onClose={()=>setLeaving(null)}></ConfirmModal>}
+            {leaving && <ConfirmModal icon="fa-right-from-bracket" title="Leave This Course?" text="Your lessons close at once. You can join again later." label="Leave course" variant="btn-danger" action={()=>handleLeave(leaving)} onClose={()=>setLeaving(null)}></ConfirmModal>}
         </section>
     )
 }

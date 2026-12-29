@@ -1,8 +1,8 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
-import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , postCoverUpload , putStorageFile , getUsers ,  getPendingReviews , getPendingRevisions , getPublicCourses} from '../../helpers/backend_helper.ts'
+import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , postCoverUpload , putStorageFile , getTestimonials , getPendingReviews , getPendingRevisions} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import {fileTypeOf} from '../../utils/fileCheck.ts'
-import type {PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts , CoverUploadLink , SchoolCounts} from '../../interfaces/types.ts'
+import type {PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts , CoverUploadLink} from '../../interfaces/types.ts'
 
 export const fetchCourses = createAsyncThunk<{items:Course[]; total:number} , PageQuery , {rejectValue:string}>('course/fetchCourses' , async (query , {rejectWithValue})=>{
     try{
@@ -87,29 +87,11 @@ export const setCourseStatus = createAsyncThunk<Course , CourseActionQuery , {re
     }
 })
 
-// only the totals of the first page are used , the api has no route for counts
-export const fetchTotals = createAsyncThunk<SchoolCounts , string , {rejectValue:string}>('course/fetchTotals' , async (token , {rejectWithValue})=>{
-    try{
-        const [courses , free , paid , users , students , teachers] = await Promise.all([
-            getCourses(0 , 1 , token),
-            getPublicCourses({isFree:'true' , limit:1}),
-            getPublicCourses({isFree:'false' , limit:1}),
-            getUsers(0 , 1 , undefined , undefined , token),
-            getUsers(0 , 1 , undefined , 'student' , token),
-            getUsers(0 , 1 , undefined , 'teacher' , token)
-        ]);
-        return {courses:courses.total ?? 0 , free:free.total ?? 0 , paid:paid.total ?? 0 , users:users.total ?? 0 , students:students.total ?? 0 , teachers:teachers.total ?? 0};
-    }
-    catch(err){
-        return rejectWithValue(errorMessage(err , 'could not load the totals'));
-    }
-})
-
 // what waits for an admin , the number next to Approvals
 export const fetchWaiting = createAsyncThunk<WaitingCounts , string , {rejectValue:string}>('course/fetchWaiting' , async (token , {rejectWithValue})=>{
     try{
-        const [courses , changes , reviews] = await Promise.all([getPendingCourses(0 , 1 , token) , getPendingRevisions(0 , 1 , token) , getPendingReviews(0 , 1 , token)]);
-        return {courses:courses.total ?? 0 , changes:changes.total ?? 0 , reviews:reviews.total ?? 0};
+        const [courses , changes , reviews , testimonials] = await Promise.all([getPendingCourses(0 , 1 , token) , getPendingRevisions(0 , 1 , token) , getPendingReviews(0 , 1 , token) , getTestimonials('pending' , 0 , 1 , token)]);
+        return {courses:courses.total ?? 0 , changes:changes.total ?? 0 , reviews:reviews.total ?? 0 , testimonials:testimonials.total ?? 0};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load what waits'));

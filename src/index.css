@@ -506,6 +506,18 @@ h3 {
     max-sm:px-[14px];
 }
 
+.row-link,
+.stat-link {
+    @apply
+    cursor-pointer
+    hover:border-(color:--secondary);
+}
+
+/* cards in one row are as tall as the tallest */
+.stat-link {
+    @apply flex-1;
+}
+
 .dark-band {
     @apply
     bg-(color:--secondary)
@@ -1194,6 +1206,22 @@ body .toast {
     text-left;
 }
 
+.pick-row {
+    @apply
+    flex
+    flex-col
+    items-start
+    gap-[2px]
+    w-[100%]
+    py-[10px]
+    px-[14px]
+    rounded-[10px]
+    border
+    border-(color:--surface)
+    text-left
+    cursor-pointer;
+}
+
 .notice-row-link {
     @apply cursor-pointer;
 }
@@ -1637,13 +1665,6 @@ body .toast {
     hover:border-(color:--secondary)
     motion-reduce:transform-none;
 }
-
-/* donut chart */
-.donut-primary { stroke:var(--primary); background-color:var(--primary); }
-.donut-secondary { stroke:var(--secondary); background-color:var(--secondary); }
-.donut-accent { stroke:var(--accent); background-color:var(--accent); }
-.donut-headline { stroke:var(--headline); background-color:var(--headline); }
-.donut-surface { stroke:var(--surface); background-color:var(--surface); }
 
 /* the row that is being dragged */
 .drag-source .row-card {

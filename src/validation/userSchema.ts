@@ -20,6 +20,10 @@ export const staffSchema = yup.object({
     role:yup.string<'admin' | 'teacher'>().required('Role is required').oneOf(['admin' , 'teacher'] , 'Role must be admin or instructor')
 })
 
+export const eraseSchema = yup.object({
+    email:emailRule('Email')
+})
+
 // student side
 export const studentProfileSchema = yup.object({
     firstName:textRule('First name' , 1 , 50),

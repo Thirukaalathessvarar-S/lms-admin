@@ -134,7 +134,7 @@ export function CourseModal({course , waiting , onClose} : CourseModalProps){
                         }
                         <div className="flex justify-between items-start">
                             <div className="w-[56%]"><Select label="Level" name="level" options={levelOptions} defaultValue={start.level} isRequired={true} error={errors.level} onChange={()=>clearError('level')}></Select></div>
-                            <div className="w-[40%]"><Input label="Price in ₹" name="price" inputMode="decimal" defaultValue={start.price ?? 0} help="0 = free" isRequired={true} error={errors.price} onChange={()=>clearError('price')}></Input></div>
+                            <div className="w-[40%]"><Input label="Price in ₹" name="price" inputMode="decimal" defaultValue={start.price ?? 0} help="0 = free. Only shown, nobody pays now." isRequired={true} error={errors.price} onChange={()=>clearError('price')}></Input></div>
                         </div>
                     </div>
                 </div>

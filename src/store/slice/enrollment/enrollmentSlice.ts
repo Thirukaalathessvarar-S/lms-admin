@@ -1,11 +1,12 @@
 import {createSlice} from '@reduxjs/toolkit'
-import {fetchCourseStudents , fetchStudentNames} from '../../asyncThunk/enrollmentThunk.ts'
+import {fetchCourseStudents , fetchStudentNames , removeCourseStudent} from '../../asyncThunk/enrollmentThunk.ts'
 import type {EnrollmentState} from '../../../interfaces/types.ts'
 
 const initialState: EnrollmentState = {
     students:[],
     total:0,
     names:{},
+    savingId:null,
     loading:true,
     error:''
 }
@@ -31,6 +32,15 @@ const enrollmentSlice = createSlice({
                 }
                 state.loading = false;
                 state.error = action.payload ?? 'something went wrong';
+            })
+            .addCase(removeCourseStudent.pending , (state , action)=>{
+                state.savingId = action.meta.arg.studentId;
+            })
+            .addCase(removeCourseStudent.fulfilled , (state)=>{
+                state.savingId = null;
+            })
+            .addCase(removeCourseStudent.rejected , (state)=>{
+                state.savingId = null;
             })
             .addCase(fetchStudentNames.fulfilled , (state , action)=>{
                 state.names = {...state.names , ...action.payload};

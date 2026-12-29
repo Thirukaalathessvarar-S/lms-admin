@@ -1,12 +1,11 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
-import {fetchLessons , fetchLesson , saveLesson , saveLiveClass , cancelLiveClass , deleteLesson , deleteLiveClass , fetchDeletedLiveClasses , restoreLiveClass , fetchUpcomingClasses} from '../../asyncThunk/lessonThunk.ts'
+import {fetchLessons , fetchLesson , saveLesson , saveLiveClass , cancelLiveClass , deleteLesson , deleteLiveClass , fetchDeletedLiveClasses , restoreLiveClass} from '../../asyncThunk/lessonThunk.ts'
 import type {LessonState} from '../../../interfaces/types.ts'
 
 const initialState: LessonState = {
     listId:'',
     items:[],
     deleted:[],
-    upcoming:[],
     detail:null,
     loading:true,
     error:'',
@@ -62,9 +61,6 @@ const lessonSlice = createSlice({
             })
             .addCase(fetchDeletedLiveClasses.fulfilled , (state , action)=>{
                 state.deleted = action.payload;
-            })
-            .addCase(fetchUpcomingClasses.fulfilled , (state , action)=>{
-                state.upcoming = action.payload;
             })
             .addMatcher(isPending(saveLesson , saveLiveClass) , (state)=>{
                 state.saving = true;

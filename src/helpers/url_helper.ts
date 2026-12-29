@@ -22,6 +22,13 @@ export const EXAM_OVERRIDE = 'exam-overrides';
 export const QUIZ_ANSWER = 'quiz-answers';
 export const BATCH = 'batches';
 export const DATASET = 'datasets';
+export const DASHBOARD = 'dashboard';
 
 // student side
 export const ENROLLMENT = 'enrollments';
+export const TESTIMONIAL = 'testimonials';
+export const ANNOUNCEMENT = 'announcements';
+export const ACTIVITY = 'activity';
+export const REPORT = 'reports';
+export const STUDENT = 'students';
+export const MATERIAL = 'materials';

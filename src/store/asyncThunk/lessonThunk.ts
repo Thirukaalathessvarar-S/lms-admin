@@ -1,8 +1,8 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
-import {getLessons , getLesson , postLesson , updateLesson , updateLessonOrder , deleteLesson as deleteLessonRequest , postLiveClass , updateLiveClass , updateLiveClassStatus , deleteLiveClass as deleteLiveClassRequest , getDeletedLiveClasses , getMyCourses} from '../../helpers/backend_helper.ts'
+import {getLessons , getLesson , postLesson , updateLesson , updateLessonOrder , deleteLesson as deleteLessonRequest , postLiveClass , updateLiveClass , updateLiveClassStatus , deleteLiveClass as deleteLiveClassRequest , getDeletedLiveClasses} from '../../helpers/backend_helper.ts'
 import {changedFields} from '../../utils/changedFields.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {Lesson , SaveLessonQuery , SaveLiveClassQuery , IdQuery , Course , UpcomingClass , ReorderQuery} from '../../interfaces/types.ts'
+import type {Lesson , SaveLessonQuery , SaveLiveClassQuery , IdQuery , ReorderQuery} from '../../interfaces/types.ts'
 import {updateProgress} from '../../helpers/backend_helper.ts'
 import {fetchMyEnrollments} from './enrollmentThunk.ts'
 import {fetchMyCertificates} from './certificateThunk.ts'
@@ -123,27 +123,6 @@ export const restoreLiveClass = createAsyncThunk<string , IdQuery & {courseId:st
 })
 
 // the next live classes of the newest live courses , five courses keep it quick
-export const fetchUpcomingClasses = createAsyncThunk<UpcomingClass[] , string , {rejectValue:string}>('lesson/fetchUpcomingClasses' , async (token , {rejectWithValue})=>{
-    try{
-        const mine = await getMyCourses(0 , 50 , token);
-        const liveCourses: Course[] = mine.data.filter((course:Course)=>course.status==='approved').slice(0 , 5);
-        const lists = await Promise.all(liveCourses.map((course)=>getLessons(course.id , token)));
-        const upcoming: UpcomingClass[] = [];
-        lists.forEach((list , index)=>{
-            list.data.forEach((lesson:Lesson)=>{
-                const end = new Date(lesson.startsAt ?? 0).getTime() + (lesson.durationMinutes ?? 0) * 60 * 1000;
-                if(lesson.type==='live' && !lesson.cancelledAt && end > Date.now()){
-                    upcoming.push({lesson , courseTitle:liveCourses[index].title});
-                }
-            });
-        });
-        return upcoming.sort((a , b)=>String(a.lesson.startsAt).localeCompare(String(b.lesson.startsAt)));
-    }
-    catch(err){
-        return rejectWithValue(errorMessage(err , 'could not load the live classes'));
-    }
-})
-
 // student side
 export const studentFetchLessons = createAsyncThunk<StudentLesson[] , IdQuery , {rejectValue:string}>('student/lesson/fetchLessons' , async (query , {rejectWithValue})=>{
     try{

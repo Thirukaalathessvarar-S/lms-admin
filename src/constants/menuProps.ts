@@ -1,12 +1,15 @@
-import type {SidebarLink , SelectOption} from '../interfaces/types.ts'
+import type {SidebarLink , SelectOption , FileType} from '../interfaces/types.ts'
 
 export const sidebarLinks : SidebarLink[] = [
     {to:'/' , label:'Dashboard' , icon:'fa-solid fa-gauge' , group:'Work' , minimum:'teacher'},
     {to:'/courses' , label:'Courses' , icon:'fa-solid fa-book-open' , group:'Work' , minimum:'teacher'},
     {to:'/categories' , label:'Categories' , icon:'fa-solid fa-shapes' , group:'Work' , minimum:'admin'},
     {to:'/approvals' , label:'Approvals' , icon:'fa-solid fa-circle-check' , group:'Work' , minimum:'admin'},
+    {to:'/announcements' , label:'Announcements' , icon:'fa-solid fa-bullhorn' , group:'Work' , minimum:'admin'},
+    {to:'/reports' , label:'Reports' , icon:'fa-solid fa-chart-column' , group:'Work' , minimum:'admin'},
     {to:'/users' , label:'Users' , icon:'fa-solid fa-users' , group:'People' , minimum:'admin'},
     {to:'/certificates' , label:'Certificates' , icon:'fa-solid fa-award' , group:'People' , minimum:'admin'},
+    {to:'/activity' , label:'Activity log' , icon:'fa-solid fa-clock-rotate-left' , group:'People' , minimum:'super_admin'},
     {to:'/notifications' , label:'Notifications' , icon:'fa-solid fa-bell' , group:'Account' , minimum:'teacher'},
     {to:'/profile' , label:'Profile' , icon:'fa-solid fa-user' , group:'Account' , minimum:'teacher'}
 ]
@@ -37,6 +40,14 @@ export const staffRoleOptions : SelectOption[] = [
     {value:'teacher' , label:'Teacher'},
     {value:'admin' , label:'Admin'}
 ]
+
+export const userStatusOptions : SelectOption[] = [
+    {value:'active' , label:'Active'},
+    {value:'suspended' , label:'Suspended'}
+]
+
+// only the super admin may look at removed accounts
+export const removedStatusOption : SelectOption = {value:'removed' , label:'Removed'}
 
 export const courseStatusOptions : SelectOption[] = [
     {value:'draft' , label:'Draft'},
@@ -79,6 +90,9 @@ export const fileTypeOptions : SelectOption[] = [
     {value:'png' , label:'PNG'}
 ]
 
+// what a teacher can add to a lesson
+export const materialTypes : FileType[] = ['pdf' , 'docx' , 'pptx' , 'xlsx' , 'csv' , 'zip'];
+
 export const codeSelectionOptions : SelectOption[] = [
     {value:'random' , label:'A few at random'},
     {value:'passed_all' , label:'Passed every test'},
@@ -88,7 +102,7 @@ export const codeSelectionOptions : SelectOption[] = [
 // student side
 export const priceOptions : SelectOption[] = [
     {value:'true' , label:'Free'},
-    {value:'false' , label:'Paid'}
+    {value:'false' , label:'With a price'}
 ]
 
 export const sortOptions : SelectOption[] = [
@@ -96,3 +110,9 @@ export const sortOptions : SelectOption[] = [
     {value:'rating' , label:'Top rated'},
     {value:'price' , label:'Lowest price'}
 ]
+
+export const audienceOptions = [
+    {value:'students' , label:'Students'},
+    {value:'teachers' , label:'Teachers'},
+    {value:'everyone' , label:'Students and teachers'}
+];

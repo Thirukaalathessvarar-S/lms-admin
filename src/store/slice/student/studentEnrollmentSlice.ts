@@ -65,9 +65,10 @@ const enrollmentSlice = createSlice({
             .addCase(cancelEnrollment.pending , (state , action)=>{
                 state.savingId = action.meta.arg.id;
             })
+            // the api sends no body back , so the row is marked here
             .addCase(cancelEnrollment.fulfilled , (state , action)=>{
                 state.savingId = null;
-                state.items = state.items.map((item)=>item.id===action.payload.id ? action.payload : item);
+                state.items = state.items.map((item)=>item.id===action.meta.arg.id ? {...item , status:'cancelled'} : item);
             })
             .addCase(cancelEnrollment.rejected , (state)=>{
                 state.savingId = null;

@@ -12,6 +12,7 @@ import {Loader} from '../components/common/Loader.tsx'
 import {Tabs} from '../components/common/Tabs.tsx'
 import {LessonForm} from './lesson/LessonForm.tsx'
 import {LessonQuestions} from './lesson/LessonQuestions.tsx'
+import {LessonFiles} from './lesson/LessonFiles.tsx'
 import type {Lesson} from '../interfaces/types.ts'
 
 export function LessonEditor(){
@@ -28,7 +29,11 @@ export function LessonEditor(){
     const lesson = change?.isNew ? {...change.content , id:lessonId , courseId} as unknown as Lesson : live ? {...live , ...change?.content} : null;
     const isReady = listId===courseId && !loading && course?.id===courseId && (isNew || lesson!==null);
     const canAnswer = live!==null;
-    const tab = canAnswer && (searchParams.get('tab')==='questions' || live.type==='live') ? 'questions' : 'lesson';
+    // a live class has no lesson form , it opens with its questions
+    const firstTab = live?.type==='live' ? 'questions' : 'lesson';
+    const tabs = [...(firstTab==='lesson' ? [{id:'lesson' , label:'Lesson'}] : []) , {id:'questions' , label:'Student questions'} , {id:'files' , label:'Files'}];
+    const picked = searchParams.get('tab');
+    const tab = canAnswer && tabs.some((item)=>item.id===picked) ? picked : firstTab;
     usePageTitle(isNew ? 'New lesson' : lesson?.title ?? 'Lesson');
 
     useEffect(()=>{
@@ -54,9 +59,11 @@ export function LessonEditor(){
     return(
         <div className="flex flex-col gap-[24px]">
             <Breadcrumb links={[{to:'/courses' , label:'Courses'} , {to:`/courses/${courseId}` , label:course.title}]} current={isNew ? 'New lesson' : lesson?.title ?? ''}></Breadcrumb>
-            {canAnswer && live.type==='video' && <Tabs items={[{id:'lesson' , label:'Lesson'} , {id:'questions' , label:'Student questions'}]} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></Tabs>}
+            {canAnswer && <Tabs items={tabs} activeId={tab ?? firstTab} onPick={(id)=>setSearchParams({tab:id})}></Tabs>}
             {tab==='lesson' && <LessonForm courseId={courseId} lesson={lesson} nextOrder={Math.max(0 , ...items.map((item)=>item.order) , ...(open?.lessons ?? []).map((item)=>Number(item.content.order ?? 0))) + 1}></LessonForm>}
             {tab==='questions' && live && <LessonQuestions lesson={live}></LessonQuestions>}
+            {tab==='files' && live && <LessonFiles lessonId={live.id}></LessonFiles>}
+            {!canAnswer && <p className="small-text">You can add files once the lesson is saved and live.</p>}
         </div>
     )
 }

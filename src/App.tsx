@@ -14,7 +14,11 @@ import {ExamManage} from './pages/ExamManage.tsx'
 import {OpenLink} from './pages/OpenLink.tsx'
 import {ReviewsLink} from './pages/ReviewsLink.tsx'
 import {Approvals} from './pages/Approvals.tsx'
+import {Announcements} from './pages/Announcements.tsx'
+import {Activity} from './pages/Activity.tsx'
+import {Reports} from './pages/Reports.tsx'
 import {Users} from './pages/Users.tsx'
+import {Student} from './pages/Student.tsx'
 import {Categories} from './pages/Categories.tsx'
 import {Certificates} from './pages/Certificates.tsx'
 import {Notifications} from './pages/Notifications.tsx'
@@ -114,9 +118,15 @@ export default function App(){
                             <Route path="/profile" element={<Profile></Profile>}></Route>
                             <Route element={<ProtectedRoute minimum="admin"></ProtectedRoute>}>
                                 <Route path="/approvals" element={<Approvals></Approvals>}></Route>
+                                <Route path="/reports" element={<Reports></Reports>}></Route>
+                                <Route path="/announcements" element={<Announcements></Announcements>}></Route>
                                 <Route path="/users" element={<Users></Users>}></Route>
+                                <Route path="/students/:studentId" element={<Student></Student>}></Route>
                                 <Route path="/categories" element={<Categories></Categories>}></Route>
                                 <Route path="/certificates" element={<Certificates></Certificates>}></Route>
+                            </Route>
+                            <Route element={<ProtectedRoute minimum="super_admin"></ProtectedRoute>}>
+                                <Route path="/activity" element={<Activity></Activity>}></Route>
                             </Route>
                             <Route path="*" element={<NotFound></NotFound>}></Route>
                         </Route>

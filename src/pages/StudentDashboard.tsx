@@ -52,7 +52,7 @@ export function StudentDashboard(){
         <div className="flex flex-col gap-[40px]">
             <StudentWelcomeBanner></StudentWelcomeBanner>
             {items.length===0 ?
-                <EmptyState icon="fa-solid fa-compass" title="You Have Not Joined a Course Yet" text="Pick one that fits you. Free courses open at once."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>
+                <EmptyState icon="fa-solid fa-compass" title="You Have Not Joined a Course Yet" text="Pick one that fits you. Courses open at once."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>
                 : <>
                     <CourseStats></CourseStats>
                     <ContinueList></ContinueList>

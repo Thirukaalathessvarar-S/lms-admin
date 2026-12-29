@@ -38,7 +38,7 @@ export function VerifyEmail(){
     },[isDone])
 
     return(
-        <AuthPanel title="One last step" text="With a confirmed email you can join any free course." image={signupPhoto} alt="Students learning together">
+        <AuthPanel title="One last step" text="With a confirmed email you can join any course." image={signupPhoto} alt="Students learning together">
             {token==='' &&
                 <>
                     <h1>This Link Is Not Complete</h1>

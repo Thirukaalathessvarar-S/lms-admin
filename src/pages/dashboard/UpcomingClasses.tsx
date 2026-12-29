@@ -1,35 +1,26 @@
-import {useEffect} from 'react'
-import {useDispatch , useSelector} from 'react-redux'
-import type {AppDispatch , RootState} from '../../store/store.ts'
-import {fetchUpcomingClasses} from '../../store/asyncThunk/lessonThunk.ts'
+import {Link} from 'react-router'
+import {useSelector} from 'react-redux'
+import type {RootState} from '../../store/store.ts'
 import {formatDateTime} from '../../utils/format.ts'
 import {Panel} from '../../components/common/Panel.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 
 export function UpcomingClasses(){
-    const dispatch = useDispatch<AppDispatch>();
-    const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
-    const upcoming = useSelector((state:RootState)=>state.lesson.upcoming);
-
-    useEffect(()=>{
-        const request = dispatch(fetchUpcomingClasses(token));
-        return ()=>{
-            request.abort();
-        };
-    },[token])
+    const summary = useSelector((state:RootState)=>state.dashboard.summary);
+    const classes = summary?.upcomingClasses ?? [];
 
     return(
         <Panel id="upcoming" title="Next Live Classes">
             <div className="flex flex-col gap-[10px]">
-                {upcoming.length===0 && <p>No live class is planned. Add one inside a course.</p>}
-                {upcoming.slice(0 , 5).map((item)=>(
-                    <div key={item.lesson.id} className="row-card">
-                        <div className="w-[70%] max-sm:w-[100%]">
-                            <p className="card-title">{item.lesson.title}</p>
-                            <p className="small-text">{formatDateTime(item.lesson.startsAt)} · {item.lesson.durationMinutes} min</p>
-                            <p className="small-text">{item.courseTitle}</p>
+                {classes.length===0 && <p>No class is planned.</p>}
+                {classes.map((item)=>(
+                    <div key={item.lessonId} className="row-card">
+                        <div className="w-[64%] max-sm:w-[100%]">
+                            <Link to={`/courses/${item.courseId}?tab=live`} className="card-title link wrap-anywhere">{item.title}</Link>
+                            <p className="small-text">{formatDateTime(item.startsAt)} · {item.durationMinutes} min</p>
+                            <p className="small-text wrap-anywhere">{item.courseTitle}</p>
                         </div>
-                        <LinkButton to={item.lesson.meetingUrl ?? `/courses/${item.lesson.courseId}?tab=live`} label="Start" icon="fa-solid fa-video" variant="btn btn-small" isOutside={!!item.lesson.meetingUrl}></LinkButton>
+                        <LinkButton to={item.meetingUrl} label="Start" icon="fa-solid fa-video" variant="btn btn-small" isOutside={true}></LinkButton>
                     </div>
                 ))}
             </div>

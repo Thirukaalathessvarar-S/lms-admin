@@ -1,7 +1,7 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
-import {getCourseStudents} from '../../helpers/backend_helper.ts'
+import {getCourseStudents , deleteCourseStudent} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {ListQuery , CourseStudent , IdQuery} from '../../interfaces/types.ts'
+import type {ListQuery , CourseStudent , IdQuery , RemoveStudentQuery} from '../../interfaces/types.ts'
 import {cancelEnrollment as cancelEnrollmentRequest} from '../../helpers/backend_helper.ts'
 import {getCourse , getLessons , getAssignments , getExams , postEnrollment , getMyEnrollments} from '../../helpers/backend_helper.ts'
 import type {StudentEnrollment , EnrollmentQuery , Course , CourseOutlook , IdListQuery} from '../../interfaces/types.ts'
@@ -96,12 +96,22 @@ export const enrollCourse = createAsyncThunk<StudentEnrollment , IdQuery , {reje
     }
 })
 
-export const cancelEnrollment = createAsyncThunk<StudentEnrollment , IdQuery , {rejectValue:string}>('enrollment/cancelEnrollment' , async (query , {rejectWithValue})=>{
+export const cancelEnrollment = createAsyncThunk<void , IdQuery , {rejectValue:string}>('enrollment/cancelEnrollment' , async (query , {rejectWithValue})=>{
     try{
-        const data = await cancelEnrollmentRequest(query.id , query.token);
-        return data.data;
+        await cancelEnrollmentRequest(query.id , query.token);
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not cancel the enrollment'));
+    }
+})
+
+// the row stays with its new status , so the list is read again
+export const removeCourseStudent = createAsyncThunk<void , RemoveStudentQuery , {rejectValue:string}>('enrollment/removeCourseStudent' , async (query , {dispatch , rejectWithValue})=>{
+    try{
+        await deleteCourseStudent(query.id , query.studentId , query.token);
+        dispatch(fetchCourseStudents(query));
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not remove the student'));
     }
 })

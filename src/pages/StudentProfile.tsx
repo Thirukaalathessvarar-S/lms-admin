@@ -5,6 +5,7 @@ import {fetchMe} from '../store/asyncThunk/userThunk.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {StudentProfileForm} from './profile/StudentProfileForm.tsx'
 import {PasswordForm} from './profile/PasswordForm.tsx'
+import {TestimonialForm} from './profile/TestimonialForm.tsx'
 
 export function StudentProfile(){
     usePageTitle('Profile');
@@ -21,6 +22,7 @@ export function StudentProfile(){
     return(
         <div className="flex flex-col gap-[48px]">
             <StudentProfileForm></StudentProfileForm>
+            <TestimonialForm></TestimonialForm>
             <PasswordForm></PasswordForm>
         </div>
     )

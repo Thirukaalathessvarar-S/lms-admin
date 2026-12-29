@@ -28,6 +28,7 @@ export type UserListQuery = {
     search?:string;
     role?:string;
     token:string;
+    status?:string;
 }
 
 export type PageQuery = {
@@ -53,7 +54,7 @@ export type User = {
     lastName:string;
     email:string;
     role:Role;
-    status:'active' | 'suspended';
+    status:'active' | 'suspended' | 'removed';
     avatarUrl:string | null;
     isEmailVerified:boolean;
     createdAt:string;
@@ -122,7 +123,6 @@ export type CourseState = {
     mineTotal:number;
     pending:Course[];           // waiting for an admin
     pendingTotal:number;
-    totals:SchoolCounts | null;
     waiting:WaitingCounts;
     detail:Course | null;
     loading:boolean;
@@ -173,30 +173,11 @@ export type CategoryValues = {
     name:string;
 }
 
-export type SchoolCounts = {
-    courses:number;             // live ones
-    free:number;
-    paid:number;
-    users:number;
-    students:number;
-    teachers:number;
-}
-
-export type DonutSegment = {
-    label:string;
-    value:number;
-    tone:'primary' | 'secondary' | 'accent' | 'headline' | 'surface';
-}
-
-export type DonutChartProps = {
-    segments:DonutSegment[];
-    caption:string;             // under the total in the middle
-}
-
 export type WaitingCounts = {
     courses:number;
     changes:number;
     reviews:number;
+    testimonials:number;
 }
 
 export type SaveCourseQuery = {
@@ -283,17 +264,11 @@ export type LessonState = {
     listId:string;              // the course whose lessons are in the list
     items:Lesson[];
     deleted:Lesson[];           // deleted live classes , they can come back
-    upcoming:UpcomingClass[];
     detail:Lesson | null;
     loading:boolean;
     error:string;
     saving:boolean;
     savingId:string | null;
-}
-
-export type UpcomingClass = {
-    lesson:Lesson;
-    courseTitle:string;
 }
 
 // the fields of a change , a missing field stays as it is
@@ -353,7 +328,7 @@ export type OptionContent = {
     isCorrect:boolean;
 }
 
-export type FileType = 'pdf' | 'docx' | 'zip' | 'jpg' | 'png' | 'csv'
+export type FileType = 'pdf' | 'docx' | 'zip' | 'jpg' | 'png' | 'csv' | 'pptx' | 'xlsx'
 
 export type CodeLanguage = 'python' | 'javascript' | 'sql'
 
@@ -711,6 +686,7 @@ export type CourseStudent = {
     studentId:string;
     studentName:string;
     status:string;
+    accountStatus:User['status'];
     progressPercent:number;
     enrolledAt:string;
     lastAccessedAt:string | null;
@@ -721,6 +697,7 @@ export type EnrollmentState = {
     students:CourseStudent[];
     total:number;
     names:{[studentId:string]:string};      // the lists of work know only the student id
+    savingId:string | null;             // the student being removed
     loading:boolean;
     error:string;
 }
@@ -1626,6 +1603,8 @@ export type ApprovalRowProps = {
     isBusy:boolean;
     canAskChanges:boolean;              // a review is only approved or rejected
     person?:string;                     // shows the avatar of who wrote it
+    rejectTitle?:string;                // asked before a plain reject
+    rejectText?:string;
     onApprove:()=>void;
     onDecide:(action:'reject' | 'request-changes' , note:string)=>void;
     children?:React.ReactNode;
@@ -1907,6 +1886,8 @@ export type StatBlockProps = {
     isFilled?:boolean;
     rows?:InfoRow[];                    // splits the number into its parts
     percent?:number;                    // draws a bar under the number
+    to?:string;                         // the whole block is a link
+    change?:string;                     // how it moved since last week
 }
 
 export type PanelProps = {
@@ -2054,6 +2035,7 @@ export type CodeResultProps = {
 export type FileRowProps = {
     name:string;
     sizeBytes:number;
+    openLabel?:string;
     onOpen?:()=>void;
     onRemove?:()=>void;
 }
@@ -2810,4 +2792,401 @@ export type AccordionProps = {
     head:React.ReactNode;
     isOpenAtStart?:boolean;
     children:React.ReactNode;
+}
+
+// dashboard
+export type WeekCounts = {
+    thisWeek:number;
+    previousWeek:number;
+}
+
+export type ApprovalItem = {
+    kind:'course' | 'revision' | 'review';
+    id:string;
+    courseTitle:string;
+    personName:string;
+    waitingSince:string;
+}
+
+export type MarkingItem = {
+    kind:'exam' | 'assignment';
+    id:string;
+    title:string;
+    courseTitle:string;
+    studentName:string;
+    submittedAt:string;
+}
+
+export type AttentionCourse = {
+    courseId:string;
+    title:string;
+    reasons:('low_rated' | 'dropping_out' | 'no_enrollments')[];
+    ratingAverage:number;
+    ratingCount:number;
+    studentCount:number;
+    lostCount:number;
+    publishedAt:string;
+}
+
+export type DashboardClass = {
+    lessonId:string;
+    courseId:string;
+    title:string;
+    courseTitle:string;
+    startsAt:string;
+    durationMinutes:number;
+    meetingUrl:string;
+}
+
+export type DashboardSummary = {
+    scope:'school' | 'own';
+    totals:{
+        students:number;
+        teachers:number | null;
+        liveCourses:number;
+        enrollments:number;
+        activeStudents:number;
+        newStudents:WeekCounts | null;
+        newEnrollments:WeekCounts;
+    };
+    approvals:{courses:number; revisions:number; reviews:number; items:ApprovalItem[];} | null;
+    marking:{examAttempts:number; submissions:number; items:MarkingItem[];};
+    needsAttention:{total:number; items:AttentionCourse[];} | null;
+    upcomingClasses:DashboardClass[];
+}
+
+export type CourseCompletion = {
+    courseId:string;
+    title:string;
+    status:string;
+    studentCount:number;
+    completedCount:number;
+    completionPercent:number | null;
+}
+
+export type DashboardState = {
+    summary:DashboardSummary | null;
+    loading:boolean;
+    error:string;
+    completion:{items:CourseCompletion[]; total:number; loading:boolean; error:string;};
+}
+
+export type DashboardRowProps = {
+    to:string;
+    title:string;
+    text:string;
+}
+
+export type UserRoleQuery = {
+    id:string;
+    role:'teacher' | 'admin';
+    token:string;
+}
+
+export type RefusalModalProps = {
+    text:string;
+    onClose:()=>void;
+}
+
+export type EraseQuery = {
+    id:string;
+    email:string;
+    token:string;
+}
+
+export type EraseModalProps = {
+    user:User;
+    onRefusal:(message:string)=>void;
+    onClose:()=>void;
+}
+
+export type MyTestimonial = {
+    id:string;
+    body:string;
+    status:'pending' | 'approved' | 'rejected';
+    consentedAt:string;
+}
+
+export type MyTestimonialAnswer = {
+    testimonial:MyTestimonial | null;
+    canWrite:boolean;
+}
+
+export type Testimonial = MyTestimonial & {
+    studentName:string;
+    createdAt:string;
+}
+
+export type TestimonialBody = {
+    body:string;
+    hasConsent:boolean;
+}
+
+export type SaveTestimonialQuery = {
+    body:TestimonialBody;
+    isNew:boolean;
+    token:string;
+}
+
+export type TestimonialState = {
+    pending:Testimonial[];
+    pendingTotal:number;
+    loading:boolean;
+    error:string;
+    savingId:string | null;
+}
+
+export type StudentTestimonialState = {
+    mine:MyTestimonial | null;
+    canWrite:boolean;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+}
+
+export type TestimonialErrors = {
+    body?:string;
+    hasConsent?:string;
+}
+
+export type AnnouncementAudience = 'students' | 'teachers' | 'everyone';
+
+export type AnnouncementBody = {
+    title:string;
+    message:string;
+    audience:AnnouncementAudience;
+}
+
+export type Announcement = AnnouncementBody & {
+    id:string;
+    recipientCount:number;
+    sentByName:string;
+    createdAt:string;
+}
+
+export type AnnouncementState = {
+    items:Announcement[];
+    total:number;
+    loading:boolean;
+    error:string;
+    busy:boolean;                       // counting or sending , a second click does nothing
+    sentCount:number;                   // grows with each send , the list reads it again
+}
+
+export type AnnouncementErrors = {
+    title?:string;
+    message?:string;
+    audience?:string;
+}
+
+export type AnnouncementDraft = {
+    body:AnnouncementBody;
+    recipientCount:number;
+}
+
+export type PriceNoteProps = {
+    price:number;
+}
+
+export type RemoveStudentQuery = ListQuery & {
+    studentId:string;
+}
+
+// one student , as an admin sees them
+export type StudentAccount = {
+    account:User & {lastLoginAt:string | null};
+    erasedAt:string | null;
+    counts:{courses:number; completedCourses:number; certificates:number};
+}
+
+export type StudentCourseRow = {
+    enrollmentId:string;
+    courseId:string;
+    courseTitle:string;
+    status:string;
+    progressPercent:number;
+    isInactive:boolean;
+    enrolledAt:string;
+    lastAccessedAt:string | null;
+    completedAt:string | null;
+}
+
+export type StudentQuizRow = {
+    attemptId:string;
+    quizTitle:string;
+    courseTitle:string;
+    scorePercent:number | null;
+    isPassed:boolean;
+    submittedAt:string | null;
+}
+
+export type StudentExamRow = {
+    attemptId:string;
+    examTitle:string;
+    courseTitle:string;
+    status:string;
+    scorePercent:number | null;
+    isPassed:boolean;
+    submittedAt:string | null;
+    feedback:string[];
+}
+
+export type StudentSubmissionRow = {
+    submissionId:string;
+    assignmentTitle:string;
+    courseTitle:string;
+    status:string;
+    marks:number | null;
+    maxMarks:number;
+    isLate:boolean;
+    feedback:string | null;
+    submittedAt:string | null;
+}
+
+export type StudentPart = 'courses' | 'quiz-attempts' | 'exam-attempts' | 'submissions' | 'certificates'
+
+export type StudentRecordRow = StudentCourseRow | StudentQuizRow | StudentExamRow | StudentSubmissionRow | Certificate
+
+export type StudentList = {
+    items:StudentRecordRow[];
+    total:number;
+    loading:boolean;
+    error:string;
+}
+
+export type StudentRecordState = {
+    detail:StudentAccount | null;
+    error:string;
+    lists:{[part:string]:StudentList};
+    downloadingId:string | null;
+}
+
+export type StudentListQuery = ListQuery & {
+    part:StudentPart;
+}
+
+export type StudentFileQuery = DownloadQuery & {
+    studentId:string;
+}
+
+export type RecordListProps = {
+    studentId:string;
+    part:StudentPart;
+    columns:{label:string; width:string}[];
+    icon:string;
+    emptyTitle:string;
+    children:(row:StudentRecordRow)=>React.ReactNode;
+}
+
+export type StudentHeadProps = {
+    detail:StudentAccount;
+}
+
+export type StudentPartProps = {
+    studentId:string;
+}
+
+// a file a teacher added to a lesson
+export type LessonMaterial = {
+    id:string;
+    name:string;
+    type:FileType;
+    sizeBytes:number;
+    createdAt:string;
+}
+
+export type MaterialState = {
+    items:LessonMaterial[];
+    loading:boolean;
+    error:string;
+    saving:boolean;
+}
+
+export type MaterialUploadQuery = IdQuery & {
+    file:File;
+}
+
+export type LessonFilesProps = {
+    lessonId:string;
+}
+
+export type ActivityAction = 'user.created' | 'user.roleChanged' | 'user.suspended' | 'user.reactivated' | 'user.removed' | 'user.erased' | 'testimonial.approved' | 'testimonial.rejected' | 'announcement.sent' | 'enrollment.removed' | 'course.approved' | 'course.rejected' | 'course.changesRequested' | 'revision.approved' | 'revision.rejected' | 'revision.changesRequested' | 'review.approved' | 'review.rejected' | 'penalty.applied' | 'penalty.changed' | 'penalty.removed' | 'penalty.suggestionRejected' | 'certificate.revoked'
+
+export type Activity = {
+    id:string;
+    action:ActivityAction;
+    actor:{id:string; name:string; role:Role};
+    targetUser:{id:string; name:string} | null;
+    course:{id:string; title:string} | null;
+    details:{[key:string]:string | number};
+    createdAt:string;
+}
+
+export type ActivityQuery = PageQuery & {
+    personId?:string;
+    action?:string;
+    from?:string;
+    to?:string;
+}
+
+export type ActivityState = {
+    items:Activity[];
+    total:number;
+    loading:boolean;
+    error:string;
+    people:User[];                       // matches of the person search
+    searching:boolean;
+}
+
+export type PickedPerson = {
+    id:string;
+    name:string;
+}
+
+export type ActivityRowProps = {
+    activity:Activity;
+    onPick:(person:PickedPerson)=>void;
+}
+
+export type UserPickerProps = {
+    onPick:(person:PickedPerson)=>void;
+}
+
+export type EnrollmentReport = {
+    total:number;
+    active:number;
+    completed:number;
+    expired:number;
+    cancelled:number;
+}
+
+export type CourseReport = {
+    courseId:string;
+    title:string;
+    teacherName:string;
+    status:'approved' | 'unpublished';
+    enrollmentCount:number;
+    completedCount:number;
+}
+
+export type TeacherReport = {
+    teacherId:string;
+    name:string;
+    averageRating:number;
+    reviewCount:number;
+    courseCount:number;
+}
+
+export type ReportList<Row> = {
+    items:Row[];
+    total:number;
+    loading:boolean;
+    error:string;
+}
+
+export type ReportState = {
+    totals:EnrollmentReport | null;
+    totalsError:string;
+    courses:ReportList<CourseReport>;
+    teachers:ReportList<TeacherReport>;
 }

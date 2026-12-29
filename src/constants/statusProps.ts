@@ -10,6 +10,7 @@ const statusLooks : {[status:string]:StatusLook} = {
     unpublished:{label:'Unpublished' , icon:'fa-solid fa-eye-slash' , variant:'badge-dark'},
     active:{label:'Active' , icon:'fa-solid fa-circle-play' , variant:'badge-green'},
     suspended:{label:'Suspended' , icon:'fa-solid fa-ban' , variant:'badge-dark'},
+    removed:{label:'Removed' , icon:'fa-solid fa-user-slash' , variant:'badge-dark'},
     completed:{label:'Completed' , icon:'fa-solid fa-circle-check' , variant:'badge-green'},
     expired:{label:'Expired' , icon:'fa-solid fa-calendar-xmark' , variant:'badge-dark'},
     cancelled:{label:'Cancelled' , icon:'fa-solid fa-ban' , variant:'badge-dark'},
