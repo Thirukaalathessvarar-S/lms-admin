@@ -1,9 +1,9 @@
 import {useState} from 'react'
 import type {AvatarProps} from '../../interfaces/types.ts'
 
-export function Avatar({name , url , isLarge} : AvatarProps){
+export function Avatar({name , url , isLarge , isSmall} : AvatarProps){
     const [brokenUrl , setBrokenUrl] = useState<string>('');
-    const look = `avatar ${isLarge ? 'avatar-large' : ''}`;
+    const look = `avatar ${isLarge ? 'avatar-large' : ''} ${isSmall ? 'avatar-small' : ''}`;
     const initials = name.split(' ').filter((word)=>word!=='').map((word)=>word.charAt(0).toUpperCase());
 
     if(url && url!==brokenUrl){

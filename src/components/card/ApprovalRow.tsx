@@ -1,11 +1,12 @@
 import {useState} from 'react'
+import {Avatar} from '../common/Avatar.tsx'
 import {Button} from '../common/Button.tsx'
 import {RowMenu} from '../common/RowMenu.tsx'
 import {ConfirmModal} from '../modal/ConfirmModal.tsx'
 import {NoteModal} from '../modal/NoteModal.tsx'
 import type {ApprovalRowProps , MenuAction} from '../../interfaces/types.ts'
 
-export function ApprovalRow({title , text , note , isBusy , canAskChanges , onApprove , onDecide , children} : ApprovalRowProps){
+export function ApprovalRow({title , text , note , isBusy , canAskChanges , person , onApprove , onDecide , children} : ApprovalRowProps){
     const [decision , setDecision] = useState<'reject' | 'request-changes' | ''>('');
     const actions: MenuAction[] = [{label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>setDecision('reject')}];
     if(canAskChanges){
@@ -15,7 +16,7 @@ export function ApprovalRow({title , text , note , isBusy , canAskChanges , onAp
     return(
         <div className="row-card">
             <div className="w-[58%] max-lg:w-[100%] flex flex-col gap-[4px]">
-                <p className="card-title">{title}</p>
+                <p className="card-title flex items-center gap-[10px]">{person && <Avatar name={person} isSmall></Avatar>}{title}</p>
                 <p className="small-text wrap-anywhere">{text}</p>
                 {note && <p className="line-clamp-4 wrap-anywhere">{note}</p>}
             </div>

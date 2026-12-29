@@ -44,7 +44,7 @@ export function StudentsTab({course} : CourseTabProps){
                         <div key={student.studentId} className="data-row">
                             <div className="data-cell w-[30%] flex items-center gap-[12px]"><Avatar name={student.studentName}></Avatar><p className="card-title">{student.studentName}</p></div>
                             <div className="data-cell data-cell-wide w-[24%]"><ProgressBar percent={student.progressPercent}></ProgressBar></div>
-                            <div className="data-cell w-[16%]"><StatusBadge status={student.status}></StatusBadge></div>
+                            <div className="data-cell w-[16%]"><StatusBadge status={student.status} isDot></StatusBadge></div>
                             <div className="data-cell w-[12%]"><p className="small-text"><span className="lg:hidden">Joined </span>{formatDate(student.enrolledAt)}</p></div>
                             <div className="data-cell w-[12%]"><p className="small-text"><span className="lg:hidden">Last opened </span>{formatDate(student.lastAccessedAt)}</p></div>
                         </div>

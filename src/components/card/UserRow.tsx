@@ -40,7 +40,7 @@ export function UserRow({user} : UserRowProps){
             <div className="data-cell w-[13%]"><p className="label">{roleLabel(user.role)}</p></div>
             <div className="data-cell w-[14%]"><p className="small-text"><i className={user.isEmailVerified ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'}></i> {user.isEmailVerified ? 'Confirmed' : 'Not confirmed'}</p></div>
             <div className="data-cell w-[11%]"><p className="small-text">{formatDate(user.createdAt)}</p></div>
-            <div className="data-cell w-[12%]"><StatusBadge status={user.status}></StatusBadge></div>
+            <div className="data-cell w-[12%]"><StatusBadge status={user.status} isDot></StatusBadge></div>
             <div className="data-menu"><RowMenu title={`Actions for ${fullName(user)}`} actions={actions}></RowMenu></div>
             {isConfirming && <ConfirmModal icon={isActive ? 'fa-ban' : 'fa-rotate-left'} title={isActive ? 'Suspend This Account?' : 'Let Them Back In?'} text={isActive ? `${fullName(user)} is logged out and cannot log in until you let them back in.` : `${fullName(user)} can log in again.`} label={isActive ? 'Suspend' : 'Let back in'} variant={isActive ? 'btn-danger' : 'btn'} action={handleStatus} onClose={()=>setConfirming(false)}></ConfirmModal>}
         </div>

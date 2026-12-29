@@ -25,7 +25,7 @@ export function PreviewModal({lessonId , onClose} : PreviewModalProps){
         <Modal title={preview?.title ?? 'Free preview'} isWide={true} onClose={onClose}>
             {!preview && previewError==='' && <Loader kind="panel"></Loader>}
             {previewError!=='' && <ErrorState message={previewError} onRetry={()=>dispatch(fetchPreview(lessonId))}></ErrorState>}
-            {preview?.videoUrl && <VideoPlayer url={preview.videoUrl} title={preview.title} startSeconds={0}></VideoPlayer>}
+            {preview?.videoUrl && <VideoPlayer url={preview.videoUrl} title={preview.title} startSeconds={0} poster={preview.thumbnailUrl}></VideoPlayer>}
             {preview?.notes && <p className="whitespace-pre-line wrap-anywhere body-text">{preview.notes}</p>}
         </Modal>
     )

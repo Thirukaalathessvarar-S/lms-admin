@@ -6,7 +6,7 @@ const SEND_EVERY = 15;
 const SPEEDS = [1 , 1.25 , 1.5 , 2];
 
 // each stretch of real playback goes out as from and to , a seek ends the stretch so skipped parts never count
-export function VideoPlayer({url , title , startSeconds , onStretch , onLength , onBroken} : VideoPlayerProps){
+export function VideoPlayer({url , title , startSeconds , poster , onStretch , onLength , onBroken} : VideoPlayerProps){
     const boxRef = useRef<HTMLDivElement | null>(null);
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const startRef = useRef<number>(-1);
@@ -115,7 +115,7 @@ export function VideoPlayer({url , title , startSeconds , onStretch , onLength ,
     }
     return(
         <div ref={boxRef} className="video-box on-dark">
-            <video ref={videoRef} src={url} title={title} preload="metadata" playsInline={true} muted={isMuted} onClick={handleToggle} onError={()=>{setBroken(true);onBroken?.()}} onLoadedMetadata={(event)=>handleLoaded(event.currentTarget.duration)} onPlay={(event)=>{startRef.current = event.currentTarget.currentTime;lastRef.current = event.currentTarget.currentTime;setPlaying(true)}} onTimeUpdate={(event)=>handleTime(event.currentTarget.currentTime)} onPause={(event)=>{lastRef.current = event.currentTarget.currentTime;handleStop()}} onEnded={handleEnd}></video>
+            <video ref={videoRef} src={url} poster={poster || undefined} title={title} preload="metadata" playsInline={true} muted={isMuted} onClick={handleToggle} onError={()=>{setBroken(true);onBroken?.()}} onLoadedMetadata={(event)=>handleLoaded(event.currentTarget.duration)} onPlay={(event)=>{startRef.current = event.currentTarget.currentTime;lastRef.current = event.currentTarget.currentTime;setPlaying(true)}} onTimeUpdate={(event)=>handleTime(event.currentTarget.currentTime)} onPause={(event)=>{lastRef.current = event.currentTarget.currentTime;handleStop()}} onEnded={handleEnd}></video>
             <VideoControls isPlaying={isPlaying} isMuted={isMuted} time={time} duration={duration} speed={speed} onToggle={handleToggle} onSeek={handleSeek} onMute={()=>setMuted(!isMuted)} onSpeed={handleSpeed} onFull={handleFull}></VideoControls>
         </div>
     )

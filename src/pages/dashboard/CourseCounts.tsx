@@ -1,24 +1,23 @@
 import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {courseStatusOptions} from '../../constants/menuProps.ts'
+import {Panel} from '../../components/common/Panel.tsx'
+import {DonutChart} from '../../components/common/DonutChart.tsx'
+import type {DonutSegment} from '../../interfaces/types.ts'
 
-// how many courses are in each state , read by the list beside it
+const tones: {[status:string]:DonutSegment['tone']} = {approved:'primary' , pending:'accent' , changes_requested:'headline' , rejected:'headline' , draft:'secondary' , unpublished:'surface'};
+
+// how many courses are in each state
 export function CourseCounts(){
     const mine = useSelector((state:RootState)=>state.course.mine);
-    const bars = courseStatusOptions.map((option)=>({...option , count:mine.filter((course)=>course.status===option.value).length})).filter((bar)=>bar.count > 0);
+    const segments = courseStatusOptions.map((option)=>({label:option.label , value:mine.filter((course)=>course.status===option.value).length , tone:tones[option.value]})).filter((segment)=>segment.value > 0);
 
     if(mine.length===0){
         return null
     }
     return(
-        <section id="course-counts" className="fact-panel">
-            <h3>Your Courses</h3>
-            {bars.map((bar)=>(
-                <div key={bar.value} className="flex flex-col gap-[4px]">
-                    <div className="flex justify-between gap-[12px]"><span>{bar.label}</span><span className="label">{bar.count}</span></div>
-                    <div className="progress-track"><span className={`progress-bar w-[${Math.round(bar.count / mine.length * 100)}%]`}></span></div>
-                </div>
-            ))}
-        </section>
+        <Panel id="course-counts" title="Your Courses">
+            <DonutChart segments={segments} caption="courses"></DonutChart>
+        </Panel>
     )
 }

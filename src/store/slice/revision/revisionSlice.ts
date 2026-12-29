@@ -1,6 +1,6 @@
 import {createSlice , isFulfilled} from '@reduxjs/toolkit'
 import {fetchPendingRevisions , setRevisionStatus , fetchCourseRevision , fetchRevision , discardRevision} from '../../asyncThunk/reviewThunk.ts'
-import {saveLesson , deleteLesson} from '../../asyncThunk/lessonThunk.ts'
+import {saveLesson , deleteLesson , reorderLessons} from '../../asyncThunk/lessonThunk.ts'
 import {saveQuiz , deleteQuiz} from '../../asyncThunk/quizThunk.ts'
 import {saveAssignment , deleteAssignment , restoreAssignment} from '../../asyncThunk/assignmentThunk.ts'
 import {saveExam , deleteExam , restoreExam} from '../../asyncThunk/examThunk.ts'
@@ -93,7 +93,7 @@ const revisionSlice = createSlice({
                 state.savingId = null;
             })
             // a change to a live course lands in its revision , so the panel asks again
-            .addMatcher(isFulfilled(saveCourse , saveLesson , deleteLesson , saveQuiz , deleteQuiz , saveAssignment , deleteAssignment , restoreAssignment , saveExam , deleteExam , restoreExam) , (state)=>{
+            .addMatcher(isFulfilled(saveCourse , saveLesson , deleteLesson , reorderLessons , saveQuiz , deleteQuiz , saveAssignment , deleteAssignment , restoreAssignment , saveExam , deleteExam , restoreExam) , (state)=>{
                 state.changeCount += 1;
             })
     },

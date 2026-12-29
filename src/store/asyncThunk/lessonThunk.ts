@@ -1,8 +1,8 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
-import {getLessons , getLesson , postLesson , updateLesson , deleteLesson as deleteLessonRequest , postLiveClass , updateLiveClass , updateLiveClassStatus , deleteLiveClass as deleteLiveClassRequest , getDeletedLiveClasses , getMyCourses} from '../../helpers/backend_helper.ts'
+import {getLessons , getLesson , postLesson , updateLesson , updateLessonOrder , deleteLesson as deleteLessonRequest , postLiveClass , updateLiveClass , updateLiveClassStatus , deleteLiveClass as deleteLiveClassRequest , getDeletedLiveClasses , getMyCourses} from '../../helpers/backend_helper.ts'
 import {changedFields} from '../../utils/changedFields.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {Lesson , SaveLessonQuery , SaveLiveClassQuery , IdQuery , Course , UpcomingClass} from '../../interfaces/types.ts'
+import type {Lesson , SaveLessonQuery , SaveLiveClassQuery , IdQuery , Course , UpcomingClass , ReorderQuery} from '../../interfaces/types.ts'
 import {updateProgress} from '../../helpers/backend_helper.ts'
 import {fetchMyEnrollments} from './enrollmentThunk.ts'
 import {fetchMyCertificates} from './certificateThunk.ts'
@@ -41,6 +41,16 @@ export const saveLesson = createAsyncThunk<Lesson , SaveLessonQuery , {rejectVal
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not save the lesson'));
+    }
+})
+
+export const reorderLessons = createAsyncThunk<void , ReorderQuery , {rejectValue:string}>('lesson/reorderLessons' , async (query , {rejectWithValue , dispatch})=>{
+    try{
+        await updateLessonOrder(query.courseId , query.lessonIds , query.token);
+        await dispatch(fetchLessons({id:query.courseId , token:query.token}));
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not save the order'));
     }
 })
 

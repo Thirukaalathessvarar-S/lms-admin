@@ -13,7 +13,7 @@ export function RowMenu({title , actions} : RowMenuProps){
     }
     return(
         <div ref={boxRef} className="relative">
-            <Button label="" icon="fa-solid fa-ellipsis-vertical" title={title} variant="btn-icon" onClick={()=>setOpen(!isOpen)}></Button>
+            <Button label="" icon="fa-solid fa-ellipsis" title={title} variant="btn-icon" onClick={()=>setOpen(!isOpen)}></Button>
             {isOpen &&
                 <div className="menu-panel on-dark">
                     {actions.map((action)=>(

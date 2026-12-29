@@ -3,7 +3,7 @@ import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchUpcomingClasses} from '../../store/asyncThunk/lessonThunk.ts'
 import {formatDateTime} from '../../utils/format.ts'
-import {SectionHead} from '../../components/common/SectionHead.tsx'
+import {Panel} from '../../components/common/Panel.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 
 export function UpcomingClasses(){
@@ -19,8 +19,7 @@ export function UpcomingClasses(){
     },[token])
 
     return(
-        <section id="upcoming">
-            <SectionHead title="Next Live Classes"></SectionHead>
+        <Panel id="upcoming" title="Next Live Classes">
             <div className="flex flex-col gap-[10px]">
                 {upcoming.length===0 && <p>No live class is planned. Add one inside a course.</p>}
                 {upcoming.slice(0 , 5).map((item)=>(
@@ -34,6 +33,6 @@ export function UpcomingClasses(){
                     </div>
                 ))}
             </div>
-        </section>
+        </Panel>
     )
 }

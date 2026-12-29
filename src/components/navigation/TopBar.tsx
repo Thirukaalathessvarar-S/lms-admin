@@ -48,7 +48,7 @@ export function TopBar(){
                 </div>
             </div>
             {isOpen && createPortal(
-                <div id="menu" data-open="true" className="mobile-menu mobile-menu-dark menu-fade-in on-dark">
+                <div id="menu" data-open="true" className="mobile-menu menu-fade-in">
                     <div className="container"><SideMenu onPick={()=>setOpen(false)}></SideMenu></div>
                 </div>
             , document.body)}

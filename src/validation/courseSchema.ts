@@ -20,7 +20,10 @@ export const lessonSchema = yup.object({
     order:wholeNumber('Order' , 1 , 500),
     videoUrl:urlRule('Video link'),
     durationSeconds:wholeNumber('Length in seconds' , 1 , 86400),
-    notes:optionalText('Notes' , 50000)
+    notes:optionalText('Notes' , 50000),
+    section:optionalText('Section' , 120),
+    thumbnailUrl:optionalWebAddress('Thumbnail link'),
+    transcript:optionalText('Transcript' , 50000)
 })
 
 export const liveClassSchema = yup.object({

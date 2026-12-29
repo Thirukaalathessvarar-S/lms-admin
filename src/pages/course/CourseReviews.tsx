@@ -6,6 +6,7 @@ import {formatDate} from '../../utils/format.ts'
 import {Avatar} from '../../components/common/Avatar.tsx'
 import {Rating} from '../../components/common/Rating.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {Panel} from '../../components/common/Panel.tsx'
 
 export function CourseReviews(){
     const dispatch = useDispatch<AppDispatch>();
@@ -21,8 +22,7 @@ export function CourseReviews(){
     }
 
     return(
-        <div>
-            <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px] mb-[16px]"><h2>Reviews</h2>{detail && detail.ratingCount > 0 && <Rating average={detail.ratingAverage} count={detail.ratingCount}></Rating>}</div>
+        <Panel title="Reviews" action={detail && detail.ratingCount > 0 && <Rating average={detail.ratingAverage} count={detail.ratingCount}></Rating>}>
             {reviews.length===0 && <p>No reviews yet. Students can write one from inside the course.</p>}
             <div className="flex flex-col gap-[28px]">
                 {reviews.map((review)=>(
@@ -37,6 +37,6 @@ export function CourseReviews(){
                 ))}
             </div>
             {reviews.length < reviewTotal && <div className="mt-[20px]"><Button label="Load more reviews" variant="btn-quiet" isLoading={loadingReviews} onClick={handleMore}></Button></div>}
-        </div>
+        </Panel>
     )
 }

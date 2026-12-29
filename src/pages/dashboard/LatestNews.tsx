@@ -3,7 +3,7 @@ import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchNotifications} from '../../store/asyncThunk/notificationThunk.ts'
 import {NewsRow} from '../../components/card/NewsRow.tsx'
-import {SectionHead} from '../../components/common/SectionHead.tsx'
+import {Panel} from '../../components/common/Panel.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
 import {ErrorState} from '../../components/common/ErrorState.tsx'
@@ -23,12 +23,11 @@ export function LatestNews({count} : LatestNewsProps){
     },[token])
 
     return(
-        <section id="news">
-            <SectionHead title="News">{items.length > 0 && <LinkButton to="/notifications" label="All news" variant="btn-text"></LinkButton>}</SectionHead>
+        <Panel id="news" title="News" action={items.length > 0 && <LinkButton to="/notifications" label="All news" variant="btn-text"></LinkButton>}>
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchNotifications(query))}></ErrorState>}
             {!loading && error==='' && items.length===0 && <p>Nothing new.</p>}
             {!loading && error==='' && <div className="flex flex-col gap-[10px]">{items.slice(0 , count).map((item)=><NewsRow key={item.id} notification={item}></NewsRow>)}</div>}
-        </section>
+        </Panel>
     )
 }

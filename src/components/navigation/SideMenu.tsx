@@ -36,7 +36,7 @@ export function SideMenu({onPick} : SideMenuProps){
                 <div key={group} className="flex flex-col gap-[4px]">
                     <p className="side-group">{group}</p>
                     {links.filter((link)=>link.group===group).map((link)=>(
-                        <NavLink key={link.to} to={link.to} end={link.to==='/'} onClick={onPick} className={({isActive})=>isActive || (isCoursePage && link.to==='/courses') ? 'dark-link dark-link-active' : 'dark-link'}>
+                        <NavLink key={link.to} to={link.to} end={link.to==='/'} onClick={onPick} className={({isActive})=>isActive || (isCoursePage && link.to==='/courses') ? 'menu-link menu-link-active' : 'menu-link'}>
                             <i className={`${link.icon} fa-fw`}></i>{link.label}
                             {link.to==='/approvals' && waitingCount > 0 && <span className="badge-count ml-auto">{waitingCount}</span>}
                         </NavLink>

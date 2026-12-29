@@ -8,6 +8,7 @@ import {assignmentSchema} from '../../validation/courseSchema.ts'
 import {collectErrors} from '../../utils/collectErrors.ts'
 import {fileTypeOptions} from '../../constants/menuProps.ts'
 import {CheckOption} from '../button/CheckOption.tsx'
+import {SwitchOption} from '../button/SwitchOption.tsx'
 import {Modal} from './Modal.tsx'
 import {Input} from '../common/Input.tsx'
 import {DateInput} from '../common/DateInput.tsx'
@@ -100,8 +101,8 @@ export function AssignmentModal({courseId , assignment , onClose} : AssignmentMo
                             {allowsFiles && <div className="flex flex-wrap gap-x-[18px] gap-y-[8px]">{fileTypeOptions.map((option)=><CheckOption key={option.value} label={option.label} isChecked={fileTypes.includes(option.value as FileType)} onChange={(isChecked)=>setFileTypes(isChecked ? [...fileTypes , option.value as FileType] : fileTypes.filter((type)=>type!==option.value))}></CheckOption>)}</div>}
                             <ErrorText message={errors.answers}></ErrorText>
                         </div>
-                        <CheckOption label="Students can see it" name="isPublished" defaultChecked={assignment?.isPublished ?? true}></CheckOption>
-                        <CheckOption label="Needed to complete the course" name="isRequired" defaultChecked={assignment?.isRequired ?? false}></CheckOption>
+                        <SwitchOption label="Students can see it" help="Turn off to keep it hidden." name="isPublished" defaultChecked={assignment?.isPublished ?? true}></SwitchOption>
+                        <SwitchOption label="Needed to complete the course" help="Students must pass it to finish." name="isRequired" defaultChecked={assignment?.isRequired ?? false}></SwitchOption>
                     </div>
                 </div>
                 <div className="flex flex-wrap justify-end gap-[12px]">

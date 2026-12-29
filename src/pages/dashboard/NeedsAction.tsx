@@ -2,7 +2,7 @@ import {useEffect} from 'react'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchMyCourses} from '../../store/asyncThunk/courseThunk.ts'
-import {SectionHead} from '../../components/common/SectionHead.tsx'
+import {Panel} from '../../components/common/Panel.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {StatusBadge} from '../../components/common/StatusBadge.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
@@ -25,8 +25,7 @@ export function NeedsAction(){
     },[token])
 
     return(
-        <section id="needs-action">
-            <SectionHead title="Needs Your Action"></SectionHead>
+        <Panel id="needs-action" title="Needs Your Action">
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchMyCourses(query))}></ErrorState>}
             {!loading && error==='' && mine.length===0 && <EmptyState icon="fa-solid fa-seedling" title="Create Your First Course" text="Start with a title. Lessons, quizzes and exams come after."></EmptyState>}
@@ -45,6 +44,6 @@ export function NeedsAction(){
                     ))}
                 </div>
             }
-        </section>
+        </Panel>
     )
 }

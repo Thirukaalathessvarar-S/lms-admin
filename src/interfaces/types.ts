@@ -122,7 +122,7 @@ export type CourseState = {
     mineTotal:number;
     pending:Course[];           // waiting for an admin
     pendingTotal:number;
-    totals:{courses:number; users:number} | null;
+    totals:SchoolCounts | null;
     waiting:WaitingCounts;
     detail:Course | null;
     loading:boolean;
@@ -173,6 +173,26 @@ export type CategoryValues = {
     name:string;
 }
 
+export type SchoolCounts = {
+    courses:number;             // live ones
+    free:number;
+    paid:number;
+    users:number;
+    students:number;
+    teachers:number;
+}
+
+export type DonutSegment = {
+    label:string;
+    value:number;
+    tone:'primary' | 'secondary' | 'accent' | 'headline' | 'surface';
+}
+
+export type DonutChartProps = {
+    segments:DonutSegment[];
+    caption:string;             // under the total in the middle
+}
+
 export type WaitingCounts = {
     courses:number;
     changes:number;
@@ -218,6 +238,12 @@ export type Lesson = {
     durationSeconds:number | null;
     notes:string | null;
     isFreePreview:boolean;
+    section:string | null;
+    isDraft:boolean;                    // hidden from students
+    isRequired:boolean;                 // counts for completing the course
+    isDownloadable:boolean;
+    thumbnailUrl:string | null;
+    transcript:string | null;
     startsAt:string | null;
     durationMinutes:number | null;
     meetingUrl:string | null;
@@ -235,6 +261,12 @@ export type LessonBody = {
     durationSeconds:number;
     notes?:string;
     isFreePreview:boolean;
+    section?:string;
+    isDraft?:boolean;
+    isRequired?:boolean;
+    isDownloadable?:boolean;
+    thumbnailUrl?:string;
+    transcript?:string;
 }
 
 export type LiveClassBody = {
@@ -1153,6 +1185,9 @@ export type LessonValues = {
     videoUrl:string;
     durationSeconds:number;
     notes?:string;
+    section?:string;
+    thumbnailUrl?:string;
+    transcript?:string;
 }
 
 export type LessonErrors = {
@@ -1161,9 +1196,12 @@ export type LessonErrors = {
     videoUrl?:string;
     durationSeconds?:string;
     notes?:string;
+    section?:string;
+    thumbnailUrl?:string;
+    transcript?:string;
 }
 
-export type LessonField = 'title' | 'order' | 'videoUrl' | 'durationSeconds' | 'notes'
+export type LessonField = 'title' | 'order' | 'videoUrl' | 'durationSeconds' | 'notes' | 'section' | 'thumbnailUrl' | 'transcript'
 
 export type LiveClassValues = {
     title:string;
@@ -1523,6 +1561,7 @@ export type VideoPlayerProps = {
     url:string;
     title:string;
     startSeconds:number;
+    poster?:string | null;              // the picture before the video plays
     onStretch?:(fromSeconds:number , toSeconds:number)=>void;
     onLength?:(seconds:number)=>void;
     onBroken?:()=>void;
@@ -1563,8 +1602,21 @@ export type ProtectedRouteProps = {
     minimum?:Role;
 }
 
-export type CourseRowProps = {
+export type ManageCardProps = {
     course:Course;
+}
+
+export type CourseAsideProps = {
+    courses:Course[];                   // the loaded list
+}
+
+export type CourseTileProps = {
+    cover:React.ReactNode;
+    title:string;
+    to?:string;                         // the picture and the title open it
+    facts:{icon:string; text:string}[];
+    footer?:React.ReactNode;
+    children:React.ReactNode;
 }
 
 export type ApprovalRowProps = {
@@ -1573,6 +1625,7 @@ export type ApprovalRowProps = {
     note?:string;
     isBusy:boolean;
     canAskChanges:boolean;              // a review is only approved or rejected
+    person?:string;                     // shows the avatar of who wrote it
     onApprove:()=>void;
     onDecide:(action:'reject' | 'request-changes' , note:string)=>void;
     children?:React.ReactNode;
@@ -1822,12 +1875,14 @@ export type SearchSelectProps = {
 
 export type StatusBadgeProps = {
     status:string;
+    isDot?:boolean;                     // a dot and a word , for table rows
 }
 
 export type AvatarProps = {
     name:string;
     url?:string | null;
     isLarge?:boolean;
+    isSmall?:boolean;
 }
 
 export type RatingProps = {
@@ -1839,11 +1894,41 @@ export type ProgressBarProps = {
     percent:number;
 }
 
+export type InfoRow = {
+    label:string;
+    value:React.ReactNode;
+}
+
 export type StatBlockProps = {
     icon:string;
     value:string | number;
     label:string;
     isCompact?:boolean;                 // three in one row on a phone , the icon sits above the number
+    isFilled?:boolean;
+    rows?:InfoRow[];                    // splits the number into its parts
+    percent?:number;                    // draws a bar under the number
+}
+
+export type PanelProps = {
+    id?:string;
+    title:string;
+    text?:string;
+    action?:React.ReactNode;
+    children:React.ReactNode;
+}
+
+export type FactListProps = {
+    facts:{icon:string; text:string}[];
+}
+
+export type InfoRowsProps = {
+    rows:InfoRow[];
+}
+
+export type CountLinkProps = {
+    to:string;
+    label:string;
+    count:number;
 }
 
 export type BreadcrumbProps = {
@@ -2016,6 +2101,7 @@ export type PublicLesson = {
     type:string;
     durationSeconds:number | null;
     isFreePreview:boolean;
+    section:string | null;
 }
 
 export type PublicReview = {
@@ -2043,6 +2129,7 @@ export type LessonPreview = {
     notes:string | null;
     videoUrl:string | null;
     durationSeconds:number | null;
+    thumbnailUrl:string | null;
 }
 
 export type PublicCourseQuery = {
@@ -2095,6 +2182,12 @@ export type StudentLesson = {
     durationSeconds:number | null;
     notes:string | null;
     isFreePreview:boolean;
+    section:string | null;
+    isDraft:boolean;                    // hidden from students
+    isRequired:boolean;                 // counts for completing the course
+    isDownloadable:boolean;
+    thumbnailUrl:string | null;
+    transcript:string | null;
     startsAt:string | null;
     durationMinutes:number | null;
     meetingUrl:string | null;
@@ -2641,4 +2734,65 @@ export type AttemptResultProps = {
     exitTo:string;
     exitLabel:string;
     onClose:()=>void;
+}
+
+export type SectionGroup<Item> = {
+    key:string;
+    name:string;                        // '' = lessons without a section
+    items:Item[];
+}
+
+export type EditorHeadProps = {
+    media?:React.ReactNode;
+    title:string;
+    text?:string;
+    badges?:React.ReactNode;
+    children?:React.ReactNode;          // the buttons
+}
+
+export type LessonRowItem = {
+    id:string;
+    order:number;
+    title:string;
+    section:string;
+    isLive:boolean;
+    isNew:boolean;                      // waits for approval and is not live yet
+    isDraft:boolean;
+    isRequired:boolean;
+    isFreePreview:boolean;
+    seconds:number | null;
+    minutes:number | null;
+    change:string;
+    statuses:string[];
+}
+
+export type LessonListProps = {
+    courseId:string;
+    rows:LessonRowItem[];               // every lesson , in order
+    shown:LessonRowItem[];              // what the search and the chips leave
+    canMove:boolean;
+    onDelete:(id:string)=>void;
+}
+
+export type ReorderQuery = {
+    courseId:string;
+    lessonIds:string[];
+    token:string;
+}
+
+export type SwitchOptionProps = {
+    label:string;
+    help:string;
+    name:string;
+    defaultChecked:boolean;
+}
+
+export type LessonSettingsProps = {
+    lesson:Lesson | null;
+}
+
+export type AccordionProps = {
+    head:React.ReactNode;
+    isOpenAtStart?:boolean;
+    children:React.ReactNode;
 }

@@ -3,6 +3,8 @@ import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {countWord , formatLength} from '../../utils/format.ts'
 import {Button} from '../../components/common/Button.tsx'
+import {Panel} from '../../components/common/Panel.tsx'
+import {groupBySection} from '../../utils/sections.ts'
 import {PreviewModal} from '../../components/modal/PreviewModal.tsx'
 
 const SHORT_LIST = 8;
@@ -14,11 +16,12 @@ export function CourseOutline(){
     const shown = isLong ? lessons : lessons.slice(0 , SHORT_LIST);
 
     return(
-        <div>
-            <h2 className="mb-[16px]">What You Will Do</h2>
+        <Panel title="What You Will Do">
             {lessons.length===0 && <p>Lessons are being prepared.</p>}
-            <div className="flex flex-col gap-[10px]">
-                {shown.map((lesson)=>(
+            {groupBySection(shown , (lesson)=>lesson.section).map((group)=>(
+            <div key={group.key} className="flex flex-col gap-[10px]">
+                {group.name!=='' && <p className="eyebrow">{group.name}</p>}
+                {group.items.map((lesson)=>(
                     <div key={lesson.id} className={lesson.isFreePreview ? 'row-card' : 'row-card row-card-nowrap'}>
                         <div className="w-[62%] max-sm:w-[86%] flex items-center gap-[14px]">
                             <span className="icon-box"><i className={lesson.type==='live' ? 'fa-solid fa-video' : 'fa-solid fa-circle-play'}></i></span>
@@ -28,8 +31,9 @@ export function CourseOutline(){
                     </div>
                 ))}
             </div>
+            ))}
             {lessons.length > SHORT_LIST && <div className="mt-[16px]"><Button label={isLong ? 'Show fewer lessons' : `Show all ${countWord(lessons.length , 'lesson')}`} variant="btn-text" onClick={()=>setLong(!isLong)}></Button></div>}
             {previewId!=='' && <PreviewModal lessonId={previewId} onClose={()=>setPreviewId('')}></PreviewModal>}
-        </div>
+        </Panel>
     )
 }

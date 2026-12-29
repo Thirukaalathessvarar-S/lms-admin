@@ -27,7 +27,7 @@ export function SetupCard({course} : CourseTabProps){
     },[course.id , token])
 
     return(
-        <aside className="fact-panel w-[30%] max-lg:w-[100%]">
+        <aside className="fact-panel">
             <h3>Course Setup</h3>
             <ProgressBar percent={steps.filter((step)=>step.isDone).length / steps.length * 100}></ProgressBar>
             {steps.map((step)=>(

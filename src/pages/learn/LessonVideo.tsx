@@ -31,7 +31,8 @@ export function LessonVideo({lesson} : StudentLessonProps){
     }
     return(
         <div>
-            <VideoPlayer url={lesson.videoUrl} title={lesson.title} startSeconds={lesson.progress?.lastPositionSeconds ?? 0} onStretch={handleStretch}></VideoPlayer>
+            <VideoPlayer url={lesson.videoUrl} title={lesson.title} startSeconds={lesson.progress?.lastPositionSeconds ?? 0} poster={lesson.thumbnailUrl} onStretch={handleStretch}></VideoPlayer>
+            {lesson.isDownloadable && <a href={lesson.videoUrl} download target="_blank" rel="noreferrer" className="btn-text"><i className="fa-solid fa-download"></i>Download the video</a>}
             <p className="small-text mt-[8px]">{isDone && <><i className="fa-solid fa-circle-check green-icon"></i> You have finished this lesson.</>}{isWatched && <><i className="fa-solid fa-flag"></i> Video done. Pass the required quiz under Quizzes to finish this lesson.</>}{!isDone && !isWatched && 'The lesson counts when you have watched at least half of it and reached the end. Skipped parts do not count.'}</p>
         </div>
     )

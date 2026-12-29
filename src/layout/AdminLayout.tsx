@@ -7,7 +7,7 @@ import {VerifyBanner} from '../components/navigation/VerifyBanner.tsx'
 export function AdminLayout(){
     return(
         <div className="min-h-screen flex">
-            <aside className="w-[17%] max-xl:w-[22%] max-lg:hidden bg-(color:--headline) on-dark">
+            <aside className="w-[17%] max-xl:w-[22%] max-lg:hidden border-r-[1px] border-(color:--surface)">
                 <div className="sticky top-[0px] flex flex-col gap-[32px] py-[24px] px-[16px]">
                     <div className="px-[14px]"><Logo></Logo></div>
                     <SideMenu></SideMenu>

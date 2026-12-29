@@ -9,6 +9,7 @@ import {useNavigate} from 'react-router'
 import {hasRole} from '../../utils/roles.ts'
 import {Breadcrumb} from '../../components/common/Breadcrumb.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {EditorHead} from '../../components/common/EditorHead.tsx'
 import {CourseCover} from '../../components/common/CourseCover.tsx'
 import {RowMenu} from '../../components/common/RowMenu.tsx'
 import {StatusBadge} from '../../components/common/StatusBadge.tsx'
@@ -61,23 +62,13 @@ export function CourseHead({course , revision} : CourseHeadProps){
     return(
         <section id="course-head" className="flex flex-col gap-[16px]">
             <Breadcrumb links={[{to:'/courses' , label:'Courses'}]} current={course.title}></Breadcrumb>
-            <div className="flex max-md:flex-col justify-between items-center max-md:items-start gap-[20px]">
-                <div className="w-[70%] max-md:w-[100%] flex items-center gap-[20px]">
-                    <div className="w-[24%] max-sm:hidden"><CourseCover title={course.title} category={course.category} url={course.thumbnailUrl} isPlain={true}></CourseCover></div>
-                    <div className="w-[72%] max-sm:w-[100%] flex flex-col items-start gap-[8px]">
-                        <h1>{course.title}</h1>
-                        <p className="small-text">{course.category} · {levelWord(course.level)} · {formatPrice(course.price)}</p>
-                        <StatusBadge status={course.status}></StatusBadge>
-                    </div>
-                </div>
-                <div className="flex items-center gap-[8px]">
-                    {isOpenForEdit && <Button label="Send for approval" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={()=>handleStatus('submit')}></Button>}
-                    {course.status==='pending' && isAdmin && <Button label="Approve" icon="fa-solid fa-check" isLoading={isBusy} onClick={()=>handleStatus('approve')}></Button>}
-                    {course.status==='unpublished' && <Button label="Publish again" icon="fa-solid fa-eye" isLoading={isBusy} onClick={()=>handleStatus('publish')}></Button>}
-                    {course.status==='approved' && canSend && !isAdmin && <Button label="Send changes" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={handleSendChanges}></Button>}
-                    <RowMenu title="More actions" actions={actions}></RowMenu>
-                </div>
-            </div>
+            <EditorHead media={<CourseCover title={course.title} category={course.category} url={course.thumbnailUrl} isPlain={true}></CourseCover>} title={course.title} text={`${course.category} · ${levelWord(course.level)} · ${formatPrice(course.price)}`} badges={<StatusBadge status={course.status}></StatusBadge>}>
+                {isOpenForEdit && <Button label="Send for approval" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={()=>handleStatus('submit')}></Button>}
+                {course.status==='pending' && isAdmin && <Button label="Approve" icon="fa-solid fa-check" isLoading={isBusy} onClick={()=>handleStatus('approve')}></Button>}
+                {course.status==='unpublished' && <Button label="Publish again" icon="fa-solid fa-eye" isLoading={isBusy} onClick={()=>handleStatus('publish')}></Button>}
+                {course.status==='approved' && canSend && !isAdmin && <Button label="Send changes" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={handleSendChanges}></Button>}
+                <RowMenu title="More actions" actions={actions}></RowMenu>
+            </EditorHead>
             {note && <div className="fact-panel fact-panel-row"><span className="icon-box"><i className="fa-solid fa-comment-dots"></i></span><div className="w-[88%]"><p className="label">Note from the admin</p><p className="wrap-anywhere whitespace-pre-line">{note}</p></div></div>}
             {openModal==='edit' && <CourseModal course={course} waiting={revision?.course} onClose={()=>setOpenModal('')}></CourseModal>}
             {openModal==='unpublish' && <ConfirmModal icon="fa-eye-slash" title="Unpublish This Course?" text="New students cannot find or join it any more. Students who already joined keep their access. You can publish it again later." label="Unpublish" variant="btn-danger" action={()=>handleStatus('unpublish')} onClose={()=>setOpenModal('')}></ConfirmModal>}

@@ -42,6 +42,7 @@ export const updateCourseStatus = (id: string, action: string, reviewNote: strin
 export const getLessons = (courseId: string, token: string) => get(`/${url.COURSE}/${courseId}/${url.LESSON}`, auth(token));
 export const getLesson = (id: string, token: string) => get(`/${url.LESSON}/${id}`, auth(token));
 export const postLesson = (courseId: string, data: LessonBody, token: string) => post(`/${url.COURSE}/${courseId}/${url.LESSON}`, data, auth(token));
+export const updateLessonOrder = (courseId: string, lessonIds: string[], token: string) => patch(`/${url.COURSE}/${courseId}/${url.LESSON}/order`, { lessonIds }, auth(token));
 export const deleteLesson = (id: string, token: string) => del(`/${url.LESSON}/${id}`, auth(token));
 export const updateLesson = (id: string, data: ChangedFields, token: string) => patch(`/${url.LESSON}/${id}`, data, auth(token));
 export const postLiveClass = (courseId: string, data: LiveClassBody, token: string) => post(`/${url.COURSE}/${courseId}/${url.LIVE_CLASS}`, data, auth(token));

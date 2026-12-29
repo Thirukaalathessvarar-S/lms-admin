@@ -28,7 +28,7 @@ export function StudentNewsRow({notification} : NewsRowProps){
     }
 
     return(
-        <div className={isNew ? 'row-card' : 'row-card row-card-plain'}>
+        <div className={isNew ? 'row-card row-card-new' : 'row-card'}>
             <div className="w-[76%] max-sm:w-[100%]">
                 <p className="card-title wrap-anywhere">{notice.title} {isNew && <Badge label="New" icon="fa-solid fa-circle" variant="badge-mustard"></Badge>}</p>
                 <p className="wrap-anywhere text-[color:inherit]">{readableDates(notice.body)}</p>

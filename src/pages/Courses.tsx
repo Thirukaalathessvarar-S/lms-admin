@@ -7,9 +7,9 @@ import usePageTitle from '../hooks/UsePageTitle.ts'
 import usePager from '../hooks/UsePager.ts'
 import {courseStatusOptions} from '../constants/menuProps.ts'
 import {hasRole} from '../utils/roles.ts'
-import {CourseRow} from '../components/card/CourseRow.tsx'
+import {ManageCard} from '../components/card/ManageCard.tsx'
+import {CourseAside} from './courses/CourseAside.tsx'
 import {CourseModal} from '../components/modal/CourseModal.tsx'
-import {DataTable} from '../components/common/DataTable.tsx'
 import {PageHead} from '../components/common/PageHead.tsx'
 import {Pagination} from '../components/common/Pagination.tsx'
 import {Tabs} from '../components/common/Tabs.tsx'
@@ -21,7 +21,6 @@ import {ErrorState} from '../components/common/ErrorState.tsx'
 import {EmptyState} from '../components/common/EmptyState.tsx'
 
 const PAGE_SIZE = 20;
-const columns = [{label:'Course' , width:'w-[37%]'} , {label:'Price' , width:'w-[10%]'} , {label:'Rating' , width:'w-[14%]'} , {label:'Created' , width:'w-[11%]'} , {label:'Status' , width:'w-[17%]'}];
 
 export function Courses(){
     usePageTitle('Courses');
@@ -65,19 +64,24 @@ export function Courses(){
         <section id="courses" className="flex flex-col gap-[24px]">
             <PageHead title="Courses" text={isAdmin ? 'Every live course, what waits, and your own.' : 'Everything you teach.'}><Button label="New course" icon="fa-solid fa-plus" onClick={()=>setCreating(true)}></Button></PageHead>
             {isAdmin && <Tabs items={[{id:'live' , label:'Live'} , {id:'waiting' , label:'Waiting'} , {id:'mine' , label:'Mine'}]} activeId={tab} onPick={handleTab}></Tabs>}
-            {list.length > 0 &&
-                <div className="flex flex-wrap items-end gap-[16px]">
-                    <div className="w-[34%] max-md:w-[100%]"><Input label={count > PAGE_SIZE ? 'Search on this page' : 'Search'} name="search" placeholder="Title or category" defaultValue={search} onChange={setSearch}></Input></div>
-                    {tab==='mine' && <div className="w-[24%] max-md:w-[100%]"><Select label="Status" name="status" options={courseStatusOptions} defaultValue={status} placeholder="All" isAnyAllowed={true} onChange={setStatus}></Select></div>}
+            <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
+                <div className="w-[70%] max-lg:w-[100%] flex flex-col gap-[24px]">
+                    {list.length > 0 &&
+                        <div className="flex flex-wrap items-end gap-[16px]">
+                            <div className="w-[34%] max-md:w-[100%]"><Input label={count > PAGE_SIZE ? 'Search on this page' : 'Search'} name="search" placeholder="Title or category" defaultValue={search} onChange={setSearch}></Input></div>
+                            {tab==='mine' && <div className="w-[24%] max-md:w-[100%]"><Select label="Status" name="status" options={courseStatusOptions} defaultValue={status} placeholder="All" isAnyAllowed={true} onChange={setStatus}></Select></div>}
+                        </div>
+                    }
+                    {loading && <Loader kind="cards" count={4}></Loader>}
+                    {!loading && error!=='' && <ErrorState message={error} onRetry={loadList}></ErrorState>}
+                    {!loading && error==='' && list.length===0 && tab!=='mine' && <EmptyState icon="fa-solid fa-mug-hot" title={tab==='waiting' ? 'Nothing Waits Here' : 'No Live Courses Yet'} text={tab==='waiting' ? 'Courses that teachers send for approval show up here.' : 'A course goes live after an admin approves it.'}></EmptyState>}
+                    {!loading && error==='' && list.length===0 && tab==='mine' && <EmptyState icon="fa-solid fa-seedling" title="Create Your First Course" text="Start with a title. Lessons, quizzes and exams come after."><Button label="New course" icon="fa-solid fa-plus" onClick={()=>setCreating(true)}></Button></EmptyState>}
+                    {!loading && list.length > 0 && shown.length===0 && <p>No course here matches.</p>}
+                    {!loading && error==='' && shown.length > 0 && <div className="flex flex-wrap gap-x-[2%] gap-y-[20px]">{shown.map((course)=><ManageCard key={course.id} course={course}></ManageCard>)}</div>}
+                    {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={count} onPage={setPage}></Pagination>}
                 </div>
-            }
-            {loading && <Loader kind="rows" count={5}></Loader>}
-            {!loading && error!=='' && <ErrorState message={error} onRetry={loadList}></ErrorState>}
-            {!loading && error==='' && list.length===0 && tab!=='mine' && <EmptyState icon="fa-solid fa-mug-hot" title={tab==='waiting' ? 'Nothing Waits Here' : 'No Live Courses Yet'} text={tab==='waiting' ? 'Courses that teachers send for approval show up here.' : 'A course goes live after an admin approves it.'}></EmptyState>}
-            {!loading && error==='' && list.length===0 && tab==='mine' && <EmptyState icon="fa-solid fa-seedling" title="Create Your First Course" text="Start with a title. Lessons, quizzes and exams come after."><Button label="New course" icon="fa-solid fa-plus" onClick={()=>setCreating(true)}></Button></EmptyState>}
-            {!loading && list.length > 0 && shown.length===0 && <p>No course here matches.</p>}
-            {!loading && error==='' && shown.length > 0 && <DataTable columns={columns}>{shown.map((course)=><CourseRow key={course.id} course={course}></CourseRow>)}</DataTable>}
-            {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={count} onPage={setPage}></Pagination>}
+                <CourseAside courses={loading ? [] : list}></CourseAside>
+            </div>
             {isCreating && <CourseModal course={null} onClose={()=>setCreating(false)}></CourseModal>}
         </section>
     )

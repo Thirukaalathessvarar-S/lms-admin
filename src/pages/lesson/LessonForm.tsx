@@ -8,7 +8,10 @@ import {saveLesson} from '../../store/asyncThunk/lessonThunk.ts'
 import {lessonSchema} from '../../validation/courseSchema.ts'
 import {collectErrors} from '../../utils/collectErrors.ts'
 import {formatClock} from '../../utils/format.ts'
-import {CheckOption} from '../../components/button/CheckOption.tsx'
+import {Badge} from '../../components/common/Badge.tsx'
+import {EditorHead} from '../../components/common/EditorHead.tsx'
+import {Panel} from '../../components/common/Panel.tsx'
+import {LessonSettings} from './LessonSettings.tsx'
 import {Button} from '../../components/common/Button.tsx'
 import {Input} from '../../components/common/Input.tsx'
 import {VideoPlayer} from '../../components/common/VideoPlayer.tsx'
@@ -57,7 +60,7 @@ export function LessonForm({courseId , lesson , nextOrder} : LessonFormProps){
                 return;
             }
             setErrors({});
-            const body = {title:values.title , order:values.order , videoUrl:values.videoUrl , durationSeconds:seconds , notes:values.notes ?? '' , isFreePreview:data.isFreePreview==='true'};
+            const body = {title:values.title , order:values.order , videoUrl:values.videoUrl , durationSeconds:seconds , notes:values.notes ?? '' , section:values.section ?? '' , thumbnailUrl:values.thumbnailUrl ?? '' , transcript:values.transcript ?? '' , isFreePreview:data.isFreePreview==='true' , isRequired:data.isRequired==='true' , isDraft:data.isDraft==='true' , isDownloadable:data.isDownloadable==='true'};
             const saved = await dispatch(saveLesson({courseId , id:lesson?.id , saved:lesson ?? undefined , body , token})).unwrap();
             toast.success(saved.revisionId ? 'change saved, send it for approval when ready' : 'lesson saved');
             navigate(backPath);
@@ -76,29 +79,47 @@ export function LessonForm({courseId , lesson , nextOrder} : LessonFormProps){
         }
     }
 
+    const actions = (
+        <>
+            <Button label="Back" icon="fa-solid fa-arrow-left" variant="btn-quiet" onClick={()=>isChanged ? setLeaving(true) : navigate(backPath)}></Button>
+            <Button label="Save lesson" type="submit" isLoading={saving}></Button>
+        </>
+    );
+    let state = <Badge label="Saved" icon="fa-solid fa-circle-check" variant="badge-green"></Badge>;
+    if(isChanged || !lesson){
+        state = <Badge label={lesson ? 'Not saved yet' : 'New'} icon="fa-solid fa-pen" variant="badge-mustard"></Badge>;
+    }
+
+    // a switch changes the form too , so any change marks it
     return(
-        <form noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="flex flex-col gap-[24px]">
-            <div className="flex flex-wrap justify-between items-center gap-[16px]">
-                <h1>{lesson ? 'Edit Lesson' : 'New Lesson'}</h1>
-                <div className="flex gap-[12px]">
-                    <Button label="Back" icon="fa-solid fa-arrow-left" variant="btn-quiet" onClick={()=>isChanged ? setLeaving(true) : navigate(backPath)}></Button>
-                    <Button label="Save lesson" type="submit" isLoading={saving}></Button>
+        <form noValidate onChange={()=>setChanged(true)} onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="flex flex-col gap-[20px]">
+            <EditorHead title={lesson ? 'Edit Lesson' : 'New Lesson'} badges={state}>{actions}</EditorHead>
+            <div className="flex max-lg:flex-col justify-between items-start gap-y-[20px]">
+                <div className="w-[64%] max-lg:w-[100%] flex flex-col gap-[20px]">
+                    <Panel title="Video">
+                        {videoUrl!=='' ? <VideoPlayer key={videoUrl} url={videoUrl} title="Preview of the lesson video" startSeconds={0} onLength={(length)=>setSeconds(Math.max(1 , Math.round(length)))} onBroken={()=>setErrors((prev)=>({...prev , videoUrl:badVideo}))}></VideoPlayer>
+                            : <div className="cover cover-sage"><i className="fa-solid fa-circle-play cover-icon"></i><p className="label">The video shows here</p></div>}
+                        {seconds > 0 && <p className="small-text"><i className="fa-solid fa-clock"></i> Length {formatClock(seconds)}, read from the video</p>}
+                        <Input label="Video link" name="videoUrl" type="url" inputMode="url" placeholder="https://" help="A direct link to an mp4 or webm file. YouTube pages do not work here." defaultValue={lesson?.videoUrl ?? ''} isRequired={true} error={errors.videoUrl} onChange={(value)=>{setTypedUrl(value);clearError('videoUrl')}} onBlur={handleShow}></Input>
+                        <Input label="Thumbnail link" name="thumbnailUrl" type="url" inputMode="url" placeholder="https://" help="The picture shown before the video plays. You can leave it empty." defaultValue={lesson?.thumbnailUrl ?? ''} error={errors.thumbnailUrl} onChange={()=>clearError('thumbnailUrl')}></Input>
+                    </Panel>
+                    <Panel title="Details">
+                        <Input label="Lesson title" name="title" defaultValue={lesson?.title} isRequired={true} error={errors.title} onChange={()=>clearError('title')}></Input>
+                        <Input label="Section" name="section" help="Lessons with the same section name are shown together." defaultValue={lesson?.section ?? ''} error={errors.section} onChange={()=>clearError('section')}></Input>
+                        <Input label="Notes" name="notes" help="Shown under the video." defaultValue={lesson?.notes ?? ''} isTextarea={true} error={errors.notes} onChange={()=>clearError('notes')}></Input>
+                    </Panel>
+                    <Panel title="Transcript" text="The words of the video, for students who read along.">
+                        <Input label="Transcript" name="transcript" defaultValue={lesson?.transcript ?? ''} isTextarea={true} error={errors.transcript} onChange={()=>clearError('transcript')}></Input>
+                    </Panel>
+                </div>
+                <div className="w-[34%] max-lg:w-[100%] flex flex-col gap-[20px]">
+                    <LessonSettings lesson={lesson}></LessonSettings>
+                    <Panel title="Place in the Course">
+                        <Input label="Order" name="order" inputMode="numeric" help="You can also drag lessons in the list." defaultValue={lesson?.order ?? nextOrder} isRequired={true} error={errors.order} onChange={()=>clearError('order')}></Input>
+                    </Panel>
                 </div>
             </div>
-            <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
-                <div className="w-[64%] max-lg:w-[100%] flex flex-col gap-[18px]">
-                    <Input label="Lesson title" name="title" defaultValue={lesson?.title} isRequired={true} error={errors.title} onChange={()=>clearError('title')}></Input>
-                    <Input label="Video link" name="videoUrl" type="url" inputMode="url" placeholder="https://" help="A direct link to an mp4 or webm file. YouTube pages do not work here." defaultValue={lesson?.videoUrl ?? ''} isRequired={true} error={errors.videoUrl} onChange={(value)=>{setTypedUrl(value);clearError('videoUrl')}} onBlur={handleShow}></Input>
-                    <Input label="Notes" name="notes" help="Shown under the video." defaultValue={lesson?.notes ?? ''} isTextarea={true} error={errors.notes} onChange={()=>clearError('notes')}></Input>
-                </div>
-                <div className="w-[32%] max-lg:w-[100%] flex flex-col gap-[18px]">
-                    {videoUrl!=='' ? <VideoPlayer key={videoUrl} url={videoUrl} title="Preview of the lesson video" startSeconds={0} onLength={(length)=>setSeconds(Math.max(1 , Math.round(length)))} onBroken={()=>setErrors((prev)=>({...prev , videoUrl:badVideo}))}></VideoPlayer>
-                        : <div className="cover cover-sage"><i className="fa-solid fa-circle-play cover-icon"></i><p className="label">The video shows here</p></div>}
-                    {seconds > 0 && <p className="small-text"><i className="fa-solid fa-clock"></i> Length {formatClock(seconds)}, read from the video</p>}
-                    <div className="w-[48%]"><Input label="Order" name="order" inputMode="numeric" help="Place in the course" defaultValue={lesson?.order ?? nextOrder} isRequired={true} error={errors.order} onChange={()=>clearError('order')}></Input></div>
-                    <CheckOption label="Free preview, anyone can watch it" name="isFreePreview" defaultChecked={lesson?.isFreePreview ?? false}></CheckOption>
-                </div>
-            </div>
+            <div className="flex flex-wrap justify-end gap-[12px]">{actions}</div>
             {isLeaving && <ConfirmModal icon="fa-triangle-exclamation" title="Leave Without Saving?" text="Your changes to this lesson are lost." label="Leave" variant="btn-danger" action={()=>navigate(backPath)} onClose={()=>setLeaving(false)}></ConfirmModal>}
         </form>
     )
