@@ -2,6 +2,7 @@ import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {countWord , formatDate} from '../../utils/format.ts'
 import {Panel} from '../../components/common/Panel.tsx'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {DashboardRow} from '../../components/card/DashboardRow.tsx'
 import type {AttentionCourse} from '../../interfaces/types.ts'
 
@@ -24,7 +25,7 @@ export function NeedsAttention(){
 
     return(
         <Panel id="attention" title="Needs Attention">
-            {attention.total===0 && <p>Every live course looks fine.</p>}
+            {attention.total===0 && <EmptyState icon="fa-solid fa-circle-check" title="All Looks Fine" text="Every live course is doing well."></EmptyState>}
             {attention.total > 0 &&
                 <div className="flex flex-col gap-[10px]">
                     {attention.items.map((course)=><DashboardRow key={course.courseId} to={`/courses/${course.courseId}?tab=${course.reasons.includes('low_rated') ? 'reviews' : 'students'}`} title={course.title} text={reasonText(course)}></DashboardRow>)}

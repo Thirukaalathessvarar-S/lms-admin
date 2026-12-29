@@ -4,7 +4,7 @@ import {StatBlock} from '../../components/common/StatBlock.tsx'
 import type {WeekCounts} from '../../interfaces/types.ts'
 
 function changeText(counts:WeekCounts){
-    return `+${counts.thisWeek} this week, ${counts.previousWeek} the week before`;
+    return `+${counts.thisWeek} this week`;
 }
 
 export function Totals(){

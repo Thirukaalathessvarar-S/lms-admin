@@ -45,7 +45,7 @@ export function PendingReviews(){
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPendingReviews(query))}></ErrorState>}
             {!loading && error==='' && pending.length===0 && <EmptyState icon="fa-solid fa-star" title="Nothing Waits Here" text="New reviews from students show up here first."></EmptyState>}
             {error==='' && pending.map((review)=>(
-                <ApprovalRow key={review.id} title={`${review.rating} of 5 from ${review.studentName}`} text={formatDate(review.createdAt)} note={review.body} person={review.studentName} isBusy={savingId===review.id} canAskChanges={false} rejectTitle="Reject This Review?" rejectText="Nobody will see it on the course page." onApprove={()=>handleDecide(review.id , 'approve')} onDecide={()=>handleDecide(review.id , 'reject')}>
+                <ApprovalRow key={review.id} title={`Review from ${review.studentName}`} rating={review.rating} text={formatDate(review.createdAt)} note={review.body} person={review.studentName} isBusy={savingId===review.id} canAskChanges={false} rejectTitle="Reject This Review?" rejectText="Nobody will see it on the course page." onApprove={()=>handleDecide(review.id , 'approve')} onDecide={()=>handleDecide(review.id , 'reject')}>
                     <LinkButton to={`/courses/${review.courseId}`} label="Open the course" variant="btn-quiet btn-small"></LinkButton>
                 </ApprovalRow>
             ))}

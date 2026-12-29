@@ -50,7 +50,7 @@ export function ProfileForm(){
         <section id="profile">
             <h1 className="mb-[24px]">Profile</h1>
             <div className="flex max-md:flex-col justify-between items-start gap-y-[24px]">
-                <div className="w-[32%] max-lg:w-[38%] max-md:w-[100%] fact-panel">
+                <div className="w-[32%] max-lg:w-[38%] max-md:w-[100%] fact-panel items-center text-center">
                     <Avatar name={fullName(user)} url={photo} isLarge={true}></Avatar>
                     <p className="card-title wrap-anywhere">{fullName(user)}</p>
                     <p className="wrap-anywhere">{user.email}</p>

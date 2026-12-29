@@ -3,6 +3,7 @@ import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {countWord , formatLength} from '../../utils/format.ts'
 import {Button} from '../../components/common/Button.tsx'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {Panel} from '../../components/common/Panel.tsx'
 import {groupBySection} from '../../utils/sections.ts'
 import {PreviewModal} from '../../components/modal/PreviewModal.tsx'
@@ -17,7 +18,7 @@ export function CourseOutline(){
 
     return(
         <Panel title="What You Will Do">
-            {lessons.length===0 && <p>Lessons are being prepared.</p>}
+            {lessons.length===0 && <EmptyState icon="fa-solid fa-circle-play" title="No Lessons Yet" text="Lessons are being prepared."></EmptyState>}
             {groupBySection(shown , (lesson)=>lesson.section).map((group)=>(
             <div key={group.key} className="flex flex-col gap-[10px]">
                 {group.name!=='' && <p className="eyebrow">{group.name}</p>}

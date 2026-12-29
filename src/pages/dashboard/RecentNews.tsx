@@ -1,7 +1,7 @@
 import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
+import {NewsBoard} from '../../components/card/NewsBoard.tsx'
 import {StudentNewsRow} from '../../components/card/StudentNewsRow.tsx'
-import {Panel} from '../../components/common/Panel.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 
 export function RecentNews(){
@@ -11,8 +11,12 @@ export function RecentNews(){
         return null;
     }
     return(
-        <Panel id="news" title="News" newCount={unreadCount} action={<LinkButton to="/notifications" label="View all" variant="btn-secondary btn-small"></LinkButton>}>
-            <div className="notice-list">{items.slice(0 , 5).map((item)=><StudentNewsRow key={item.id} notification={item}></StudentNewsRow>)}</div>
-        </Panel>
+        <section id="news" className="flex flex-col gap-[16px]">
+            <NewsBoard
+                heading={<div className="flex flex-wrap items-center gap-[10px]"><h2>News</h2>{unreadCount > 0 && <span className="badge badge-mustard">{unreadCount} new</span>}</div>}
+                action={<LinkButton to="/notifications" label="View all" variant="btn-quiet"></LinkButton>}
+                rows={items.slice(0 , 5).map((item)=><StudentNewsRow key={item.id} notification={item}></StudentNewsRow>)}
+            ></NewsBoard>
+        </section>
     )
 }

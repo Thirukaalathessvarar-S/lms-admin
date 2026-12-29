@@ -1,7 +1,7 @@
 import {useSearchParams} from 'react-router'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {PageHead} from '../components/common/PageHead.tsx'
-import {Tabs} from '../components/common/Tabs.tsx'
+import {FilterSelect} from '../components/common/FilterSelect.tsx'
 import {EnrollmentTotals} from './reports/EnrollmentTotals.tsx'
 import {TopCourses} from './reports/TopCourses.tsx'
 import {TopTeachers} from './reports/TopTeachers.tsx'
@@ -16,7 +16,7 @@ export function Reports(){
         <section id="reports" className="flex flex-col gap-[24px]">
             <PageHead title="Reports" text="Enrollments , top courses and top teachers."></PageHead>
             <EnrollmentTotals></EnrollmentTotals>
-            <Tabs items={[{id:'courses' , label:'Courses'} , {id:'teachers' , label:'Teachers'}]} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></Tabs>
+            <div className="ml-auto"><FilterSelect items={[{id:'courses' , label:'Courses'} , {id:'teachers' , label:'Teachers'}]} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></FilterSelect></div>
             {tab==='courses' ? <TopCourses></TopCourses> : <TopTeachers></TopTeachers>}
         </section>
     )

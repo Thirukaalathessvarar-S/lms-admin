@@ -12,15 +12,16 @@ import {CourseAside} from './courses/CourseAside.tsx'
 import {CourseModal} from '../components/modal/CourseModal.tsx'
 import {PageHead} from '../components/common/PageHead.tsx'
 import {Pagination} from '../components/common/Pagination.tsx'
-import {Tabs} from '../components/common/Tabs.tsx'
 import {Input} from '../components/common/Input.tsx'
 import {Select} from '../components/common/Select.tsx'
+import {FilterSelect} from '../components/common/FilterSelect.tsx'
 import {Button} from '../components/common/Button.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
 import {EmptyState} from '../components/common/EmptyState.tsx'
 
 const PAGE_SIZE = 20;
+const listOptions = [{id:'live' , label:'Live'} , {id:'waiting' , label:'Waiting'} , {id:'mine' , label:'Mine'}];
 
 export function Courses(){
     usePageTitle('Courses');
@@ -63,13 +64,13 @@ export function Courses(){
     return(
         <section id="courses" className="flex flex-col gap-[24px]">
             <PageHead title="Courses" text={isAdmin ? 'Every live course, what waits, and your own.' : 'Everything you teach.'}><Button label="New course" icon="fa-solid fa-plus" onClick={()=>setCreating(true)}></Button></PageHead>
-            {isAdmin && <Tabs items={[{id:'live' , label:'Live'} , {id:'waiting' , label:'Waiting'} , {id:'mine' , label:'Mine'}]} activeId={tab} onPick={handleTab}></Tabs>}
             <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
-                <div className="w-[70%] max-lg:w-[100%] flex flex-col gap-[24px]">
-                    {list.length > 0 &&
+                <div className="course-main w-[70%] max-lg:w-[100%] flex flex-col gap-[24px]">
+                    {(isAdmin || list.length > 0) &&
                         <div className="flex flex-wrap items-end gap-[16px]">
-                            <div className="w-[34%] max-md:w-[100%]"><Input label={count > PAGE_SIZE ? 'Search on this page' : 'Search'} name="search" placeholder="Title or category" defaultValue={search} onChange={setSearch}></Input></div>
-                            {tab==='mine' && <div className="w-[24%] max-md:w-[100%]"><Select label="Status" name="status" options={courseStatusOptions} defaultValue={status} placeholder="All" isAnyAllowed={true} onChange={setStatus}></Select></div>}
+                            {list.length > 0 && <div className="w-[34%] max-md:w-[100%]"><Input label={count > PAGE_SIZE ? 'Search on this page' : 'Search'} name="search" placeholder="Title or category" defaultValue={search} onChange={setSearch}></Input></div>}
+                            {tab==='mine' && list.length > 0 && <div className="w-[24%] max-md:w-[100%]"><Select label="Status" name="status" options={courseStatusOptions} defaultValue={status} placeholder="All" isAnyAllowed={true} onChange={setStatus}></Select></div>}
+                            {isAdmin && <div className="ml-auto w-[24%] max-md:w-[100%]"><FilterSelect items={listOptions} activeId={tab} onPick={handleTab}></FilterSelect></div>}
                         </div>
                     }
                     {loading && <Loader kind="cards" count={4}></Loader>}

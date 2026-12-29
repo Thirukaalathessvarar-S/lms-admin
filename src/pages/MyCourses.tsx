@@ -7,7 +7,7 @@ import {cancelEnrollment , fetchEnrolledCourses , fetchMyEnrollments} from '../s
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {EnrolledCard} from '../components/card/EnrolledCard.tsx'
 import {ConfirmModal} from '../components/modal/ConfirmModal.tsx'
-import {Tabs} from '../components/common/Tabs.tsx'
+import {FilterSelect} from '../components/common/FilterSelect.tsx'
 import {Pagination} from '../components/common/Pagination.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
@@ -29,7 +29,7 @@ export function MyCourses(){
     const query = {skip:(page - 1) * PAGE_SIZE , limit:PAGE_SIZE , token};
     const idList = items.map((item)=>item.courseId).join(',');
 
-    // the api has no status filter , the tabs sort what is on this page
+    // the api has no status filter , the filter sorts what is on this page
     const groups: {[id:string]:StudentEnrollment[]} = {
         all:items,
         active:items.filter((item)=>item.status==='active'),
@@ -73,9 +73,9 @@ export function MyCourses(){
             {!loading && error==='' && total===0 && <EmptyState icon="fa-solid fa-book-open" title="No Course Yet" text="The courses you join show up here with your progress."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>}
             {!loading && error==='' && total > 0 &&
                 <>
-                    <Tabs items={[{id:'all' , label:'All' , count:groups.all.length} , {id:'active' , label:'Active' , count:groups.active.length} , {id:'completed' , label:'Completed' , count:groups.completed.length} , {id:'ended' , label:'Ended' , count:groups.ended.length}]} activeId={tab} onPick={setTab}></Tabs>
-                    {total > PAGE_SIZE && <p className="small-text">The tabs count the courses on this page.</p>}
-                    {shown.length===0 && <EmptyState icon="fa-solid fa-book-open" title={`No ${levelTitle(tab)} Course Here`} text="Look in another tab or find something new."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>}
+                    <div className="ml-auto"><FilterSelect items={[{id:'all' , label:'All' , count:groups.all.length} , {id:'active' , label:'Active' , count:groups.active.length} , {id:'completed' , label:'Completed' , count:groups.completed.length} , {id:'ended' , label:'Ended' , count:groups.ended.length}]} activeId={tab} onPick={setTab}></FilterSelect></div>
+                    {total > PAGE_SIZE && <p className="small-text">The filter counts the courses on this page.</p>}
+                    {shown.length===0 && <EmptyState icon="fa-solid fa-book-open" title={`No ${levelTitle(tab)} Course Here`} text="Pick another filter or find something new."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>}
                     <div className="card-row">{shown.map((enrollment)=><EnrolledCard key={enrollment.id} enrollment={enrollment} course={courses[enrollment.courseId]} onLeave={()=>setLeaving(enrollment)}></EnrolledCard>)}</div>
                     <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={(next)=>setSearchParams({page:String(next)})}></Pagination>
                 </>

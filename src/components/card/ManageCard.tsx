@@ -69,7 +69,7 @@ export function ManageCard({course} : ManageCardProps){
     );
 
     return(
-        <div className="w-[49%] max-md:w-[100%] flex">
+        <div className="manage-card w-[49%] max-md:w-[100%] flex">
             <CourseTile cover={<CourseCover title={course.title} category={course.category} url={course.thumbnailUrl} isPlain={true}></CourseCover>} title={course.title} to={`/courses/${course.id}`} facts={facts} footer={footer}>
                 <div><StatusBadge status={course.status}></StatusBadge></div>
                 <div className="flex flex-wrap items-center gap-[10px]"><p className="label">{formatPrice(course.price)}</p><Rating average={course.ratingAverage} count={course.ratingCount}></Rating></div>

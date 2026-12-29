@@ -8,6 +8,7 @@ import {commentSchema} from '../../validation/courseSchema.ts'
 import {StudentCommentCard} from '../../components/card/StudentCommentCard.tsx'
 import {Input} from '../../components/common/Input.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
 import {ErrorState} from '../../components/common/ErrorState.tsx'
 import type {StudentLessonProps} from '../../interfaces/types.ts'
@@ -53,7 +54,7 @@ export function LessonQuestions({lesson} : StudentLessonProps){
             </form>
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(studentFetchComments({id:lesson.id , token}))}></ErrorState>}
-            {!loading && error==='' && items.length===0 && <p>Ask the first question of this lesson.</p>}
+            {!loading && error==='' && items.length===0 && <EmptyState icon="fa-solid fa-comments" title="No Questions Yet" text="Ask the first question of this lesson."></EmptyState>}
             {!loading && items.map((comment)=><StudentCommentCard key={comment.id} comment={comment} isOpen={openId===comment.id} onToggle={()=>setOpenId(openId===comment.id ? '' : comment.id)}></StudentCommentCard>)}
         </div>
     )

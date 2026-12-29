@@ -69,7 +69,7 @@ export function CategoryModal({category , onClose} : CategoryModalProps){
     }
 
     return(
-        <Modal title={category ? `Cover of ${category.name}` : 'New Category'} onClose={onClose}>
+        <Modal title={category ? `Edit ${category.name}` : 'New Category'} onClose={onClose}>
             <form noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit()}} className="flex flex-col gap-[18px]">
                 {!category && <Input label="Category name" name="name" placeholder="Programming" isRequired={true} error={nameError} onChange={(value)=>{setName(value);setNameError('')}}></Input>}
                 <div className="category-cover w-[48%] mx-auto max-sm:w-[72%]"><CourseCover title={name || 'Category'} category={name} url={preview || (category?.coverUrl ?? '')} isPlain={true}></CourseCover></div>

@@ -32,7 +32,7 @@ export function MyBatch({courseId} : CoursePanelProps){
                 <>
                     <div className="fact-panel fact-panel-row"><span className="icon-box"><i className="fa-solid fa-users"></i></span><div><p className="card-title">{mine.name}</p><p className="small-text">Started {formatDate(mine.createdAt)}</p></div></div>
                     <h2>Exam Times</h2>
-                    {exams.length===0 && <p>This course has no exam with a fixed time.</p>}
+                    {exams.length===0 && <EmptyState icon="fa-solid fa-calendar" title="No Exam Times" text="This course has no exam with a fixed time."></EmptyState>}
                     {exams.map((exam)=>(
                         <div key={exam.id} className="row-card"><p className="card-title">{exam.title}</p><p className="label">{exam.opensAt ? `${formatDateTime(exam.opensAt)} to ${formatDateTime(exam.closesAt ?? null)}` : 'No time set yet'}</p></div>
                     ))}

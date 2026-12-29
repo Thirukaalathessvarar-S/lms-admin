@@ -2,7 +2,7 @@ import {Link , useSearchParams} from 'react-router'
 import {formatDate} from '../../utils/format.ts'
 import {SectionHead} from '../../components/common/SectionHead.tsx'
 import {StatusBadge} from '../../components/common/StatusBadge.tsx'
-import {Tabs} from '../../components/common/Tabs.tsx'
+import {FilterSelect} from '../../components/common/FilterSelect.tsx'
 import {RecordList} from './RecordList.tsx'
 import type {StudentExamRow , StudentPartProps , StudentQuizRow , StudentRecordRow , StudentSubmissionRow} from '../../interfaces/types.ts'
 
@@ -53,8 +53,7 @@ export function StudentMarks({studentId} : StudentPartProps){
 
     return(
         <section id="student-marks" className="flex flex-col gap-[16px]">
-            <SectionHead title="Marks"></SectionHead>
-            <Tabs items={tabs} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></Tabs>
+            <SectionHead title="Marks"><FilterSelect items={tabs} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></FilterSelect></SectionHead>
             {tab==='quizzes' && <RecordList key="quizzes" studentId={studentId} part="quiz-attempts" columns={columns} icon="fa-solid fa-list-check" emptyTitle="No Quiz Taken Yet">{renderQuiz}</RecordList>}
             {tab==='exams' && <RecordList key="exams" studentId={studentId} part="exam-attempts" columns={columns} icon="fa-solid fa-file-pen" emptyTitle="No Exam Taken Yet">{renderExam}</RecordList>}
             {tab==='assignments' && <RecordList key="assignments" studentId={studentId} part="submissions" columns={columns} icon="fa-solid fa-paperclip" emptyTitle="No Work Sent Yet">{renderSubmission}</RecordList>}

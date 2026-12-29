@@ -6,6 +6,7 @@ import {formatDate} from '../../utils/format.ts'
 import {Avatar} from '../../components/common/Avatar.tsx'
 import {Rating} from '../../components/common/Rating.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {Panel} from '../../components/common/Panel.tsx'
 
 export function CourseReviews(){
@@ -23,7 +24,7 @@ export function CourseReviews(){
 
     return(
         <Panel title="Reviews" action={detail && detail.ratingCount > 0 && <Rating average={detail.ratingAverage} count={detail.ratingCount}></Rating>}>
-            {reviews.length===0 && <p>No reviews yet. Students can write one from inside the course.</p>}
+            {reviews.length===0 && <EmptyState icon="fa-solid fa-star" title="No Reviews Yet" text="Students can write one from inside the course."></EmptyState>}
             <div className="flex flex-col gap-[28px]">
                 {reviews.map((review)=>(
                     <div key={`${review.reviewerName}-${review.createdAt}`} className="flex items-start gap-[14px]">

@@ -1603,6 +1603,7 @@ export type ApprovalRowProps = {
     isBusy:boolean;
     canAskChanges:boolean;              // a review is only approved or rejected
     person?:string;                     // shows the avatar of who wrote it
+    rating?:number;                     // stars a student gave , out of 5
     rejectTitle?:string;                // asked before a plain reject
     rejectText?:string;
     onApprove:()=>void;
@@ -1893,7 +1894,6 @@ export type StatBlockProps = {
 export type PanelProps = {
     id?:string;
     title:string;
-    newCount?:number;                   // unread items , shown beside the title
     text?:string;
     action?:React.ReactNode;
     children:React.ReactNode;
@@ -2015,6 +2015,13 @@ export type CommentCardProps = {
 
 export type NewsRowProps = {
     notification:Notification;
+}
+
+export type NewsBoardProps = {
+    heading:React.ReactNode;
+    action?:React.ReactNode;
+    rows:React.ReactNode[];                // empty while loading , so no old notice shows
+    children?:React.ReactNode;          // loader , error or empty state
 }
 
 export type NoticeRowProps = {

@@ -43,8 +43,8 @@ const notificationSlice = createSlice({
                     state.unreadCount = Math.max(0 , state.unreadCount - 1);
                 }
             })
+            // the list keeps its dots until it is loaded again , so a person sees what was new
             .addCase(readAllNotifications.fulfilled , (state)=>{
-                state.items = state.items.map((item)=>({...item , readAt:item.readAt ?? new Date().toISOString()}));
                 state.unreadCount = 0;
             })
     },

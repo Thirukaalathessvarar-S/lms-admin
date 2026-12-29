@@ -27,6 +27,7 @@
   --surface: #A7B8B3;
   --bg: #F6F1E8;
   --card: #FDFCFA;
+  --field: #DFE6E0;
   --teak: #8A5A3B;
   --headline: #1F2D3D;
   --subheadline: #4A7A26;
@@ -663,7 +664,7 @@ h3 {
     border-solid
     border-[1px]
     border-(color:--caption)
-    bg-(color:--bg)
+    bg-(color:--field)
     px-[14px]
     text-[length:var(--input-size)]
     leading-[calc(var(--input-size)+6px)]
@@ -680,13 +681,14 @@ h3 {
     file:font-bold
     file:text-[color:var(--on-dark)]
     file:cursor-pointer
-    placeholder:text-[color:var(--caption)]
+    placeholder:text-[color:var(--paragraph)]
     focus-visible:outline-none
-    focus-visible:border-(color:--headline)
+    focus-visible:border-(color:--primary)
+    focus-visible:shadow-[0px_0px_0px_1px_var(--primary)]
     disabled:cursor-not-allowed
     disabled:bg-(color:--surface)
     [&::-webkit-search-cancel-button]:appearance-none
-    [&:-webkit-autofill]:shadow-[inset_0px_0px_0px_1000px_var(--bg)]
+    [&:-webkit-autofill]:shadow-[inset_0px_0px_0px_1000px_var(--field)]
     [&:-webkit-autofill]:[-webkit-text-fill-color:var(--headline)];
 }
 
@@ -1783,14 +1785,26 @@ body .toast {
     @apply
     flex
     flex-col
-    gap-[12px]
-    w-[31%]
-    max-lg:w-[48%]
-    max-sm:w-[100%]
+    items-center
+    gap-[10px]
+    w-[23.5%]
+    max-lg:w-[32%]
+    max-sm:w-[49%]
     rounded-[16px]
     border-[1px]
     border-(color:--surface)
-    p-[16px];
+    bg-(color:--card)
+    py-[24px]
+    px-[12px]
+    text-center;
+}
+
+.category-card .category-cover {
+    @apply w-[44%];
+}
+
+.category-card .cover-photo {
+    @apply bg-(color:--card);
 }
 
 /* student side */
@@ -1802,36 +1816,6 @@ body .toast {
 .green-icon {
     @apply
     text-[color:var(--primary)];
-}
-
-.btn, .btn-secondary, .btn-cream, .btn-danger {
-    @apply
-    inline-flex
-    py-[var(--btn-py)]
-    cursor-pointer
-    items-center
-    justify-center
-    gap-[8px]
-    rounded-[10px]
-    bg-(color:--primary)
-    px-[var(--btn-px)]
-    text-[length:var(--btn-size)]
-    leading-[calc(var(--btn-size)+6px)]
-    font-bold
-    text-center
-    text-[color:var(--on-dark)]
-    hover:bg-(color:--subheadline)
-    disabled:cursor-not-allowed
-    disabled:bg-(color:--surface)
-    disabled:text-[color:var(--headline)];
-}
-
-.btn-cream {
-    @apply
-    bg-(color:--bg)
-    text-[color:var(--headline)]
-    hover:bg-(color:--headline)
-    hover:text-[color:var(--on-dark)];
 }
 
 .cover-plain {
@@ -2110,4 +2094,21 @@ body .toast {
 
 @media (prefers-reduced-motion: reduce) {
 [data-aos] { transform:none; transition:none;}
+}
+
+/* courses page without a side column : the list fills the row , three cards wide */
+@media (width >= 1024px) {
+  .course-main:only-child {
+    width: 100%;
+  }
+
+  .course-main:only-child .manage-card {
+    width: 32%;
+  }
+}
+
+/* an empty state inside a panel needs less room than on a whole page */
+.panel .empty-state {
+  padding-top: 8px;
+  padding-bottom: 8px;
 }

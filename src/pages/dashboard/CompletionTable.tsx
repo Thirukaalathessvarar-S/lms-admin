@@ -4,6 +4,7 @@ import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchCompletion} from '../../store/asyncThunk/dashboardThunk.ts'
 import usePager from '../../hooks/UsePager.ts'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {Panel} from '../../components/common/Panel.tsx'
 import {DataTable} from '../../components/common/DataTable.tsx'
 import {Pagination} from '../../components/common/Pagination.tsx'
@@ -32,7 +33,7 @@ export function CompletionTable(){
         <Panel id="completion" title="Course Completion">
             {loading && <Loader kind="rows" count={5}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchCompletion(query))}></ErrorState>}
-            {!loading && error==='' && total===0 && <p>No course is live yet.</p>}
+            {!loading && error==='' && total===0 && <EmptyState icon="fa-solid fa-chart-column" title="No Live Courses Yet" text="How students finish each course shows up here."></EmptyState>}
             {!loading && error==='' && items.length > 0 &&
                 <DataTable columns={columns}>
                     {items.map((course)=>(

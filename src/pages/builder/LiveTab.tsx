@@ -10,7 +10,8 @@ import {Badge} from '../../components/common/Badge.tsx'
 import {Button} from '../../components/common/Button.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {SectionHead} from '../../components/common/SectionHead.tsx'
-import {Tabs} from '../../components/common/Tabs.tsx'
+import {FilterSelect} from '../../components/common/FilterSelect.tsx'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
 import {ErrorState} from '../../components/common/ErrorState.tsx'
 import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
@@ -84,11 +85,11 @@ export function LiveTab({course} : CourseTabProps){
     return(
         <section id="live-classes" className="flex flex-col gap-[20px]">
             <SectionHead title="Live Classes" text="A meeting link and a time. Changes here are live at once."><Button label="Add live class" icon="fa-solid fa-plus" onClick={()=>handleOpen('edit' , null)}></Button></SectionHead>
-            <Tabs items={[{id:'upcoming' , label:'Upcoming' , count:upcoming.length} , {id:'past' , label:'Past' , count:past.length} , {id:'cancelled' , label:'Cancelled' , count:cancelled.length} , {id:'deleted' , label:'Deleted' , count:deleted.length}]} activeId={view} onPick={setView}></Tabs>
+            <div className="ml-auto"><FilterSelect items={[{id:'upcoming' , label:'Upcoming' , count:upcoming.length} , {id:'past' , label:'Past' , count:past.length} , {id:'cancelled' , label:'Cancelled' , count:cancelled.length} , {id:'deleted' , label:'Deleted' , count:deleted.length}]} activeId={view} onPick={setView}></FilterSelect></div>
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchLessons({id:course.id , token}))}></ErrorState>}
             {view==='deleted' && <DeletedList items={deleted} waitingIds={[]} savingId={savingId} onRestore={handleRestore}></DeletedList>}
-            {view!=='deleted' && !loading && error==='' && shown.length===0 && <p>{view==='upcoming' ? 'No class is planned.' : 'Nothing here.'}</p>}
+            {view!=='deleted' && !loading && error==='' && shown.length===0 && <EmptyState icon="fa-solid fa-video" title={view==='upcoming' ? 'No Class Planned' : 'Nothing Here'} text={view==='upcoming' ? 'Live classes you add show up here.' : 'Pick another filter to see the other classes.'}></EmptyState>}
             {view!=='deleted' && !loading && shown.length > 0 &&
                 <div className="flex flex-col gap-[10px]">
                     {shown.map((lesson)=>(

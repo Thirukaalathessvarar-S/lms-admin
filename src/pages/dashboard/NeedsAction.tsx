@@ -31,7 +31,7 @@ export function NeedsAction(){
             {!loading && error==='' && mine.length===0 && <EmptyState icon="fa-solid fa-seedling" title="Create Your First Course" text="Start with a title. Lessons, quizzes and exams come after."></EmptyState>}
             {!loading && error==='' && mine.length > 0 &&
                 <div className="flex flex-col gap-[10px]">
-                    {open.length===0 && <div className="row-card"><p>All done, nothing waits. New work to mark shows up in the news.</p></div>}
+                    {open.length===0 && <EmptyState icon="fa-solid fa-circle-check" title="All Done" text="New work to mark shows up in the news."></EmptyState>}
                     {open.slice(0 , 5).map((course)=>(
                         <div key={course.id} className="row-card">
                             <div className="w-[66%] max-sm:w-[100%] flex flex-col items-start gap-[6px]">
