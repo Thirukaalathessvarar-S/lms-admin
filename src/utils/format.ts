@@ -14,6 +14,23 @@ export function formatDateTime(value:string | null){
     return new Date(value).toLocaleString('en-in' , {year:'numeric' , month:'short' , day:'numeric' , hour:'2-digit' , minute:'2-digit'});
 }
 
+// 12 min ago , 3 days ago
+export function timeAgo(value:string){
+    const minutes = Math.floor((Date.now() - new Date(value).getTime()) / 60000);
+    if(minutes < 1){
+        return 'Just now';
+    }
+    if(minutes < 60){
+        return `${minutes} min ago`;
+    }
+    const hours = Math.floor(minutes / 60);
+    if(hours < 24){
+        return `${countWord(hours , 'hour')} ago`;
+    }
+    const days = Math.floor(hours / 24);
+    return days < 30 ? `${countWord(days , 'day')} ago` : `${countWord(Math.floor(days / 30) , 'month')} ago`;
+}
+
 export function formatPrice(price:number){
     return price===0 ? 'Free' : `₹${price.toLocaleString('en-in' , {minimumFractionDigits:price % 1===0 ? 0 : 2 , maximumFractionDigits:2})}`;
 }

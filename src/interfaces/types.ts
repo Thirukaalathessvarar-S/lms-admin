@@ -1912,6 +1912,7 @@ export type StatBlockProps = {
 export type PanelProps = {
     id?:string;
     title:string;
+    newCount?:number;                   // unread items , shown beside the title
     text?:string;
     action?:React.ReactNode;
     children:React.ReactNode;
@@ -2033,6 +2034,16 @@ export type CommentCardProps = {
 
 export type NewsRowProps = {
     notification:Notification;
+}
+
+export type NoticeRowProps = {
+    title:string;
+    body:string;
+    event:string;
+    createdAt:string;
+    isNew:boolean;
+    hasLink:boolean;
+    onOpen:()=>void;
 }
 
 export type CodeResultProps = {
@@ -2461,7 +2472,11 @@ export type NoticeText = {
     title:string;
     body:string;
     link:string;
-    action:string;
+}
+
+export type NoticeIcon = {
+    icon:string;
+    variant:string;                     // an index.css class name
 }
 
 export type StudentBatchState = {

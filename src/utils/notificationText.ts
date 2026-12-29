@@ -4,9 +4,9 @@ import type {Notification , NoticeText} from '../interfaces/types.ts'
 export function studentNotice(notification:Notification , studentName:string): NoticeText{
     const joinedStart = `${studentName} joined `;
     if(notification.event!=='enrollment.created' || !notification.body.startsWith(joinedStart)){
-        return {title:notification.title , body:notification.body , link:notification.link , action:'Open'};
+        return {title:notification.title , body:notification.body , link:notification.link};
     }
     const courseTitle = notification.body.slice(joinedStart.length).replace(/\.$/ , '');
     const courseId = notification.link.split('/').pop() ?? '';
-    return {title:'You joined a course' , body:`You joined ${courseTitle}. Start with lesson 1.` , link:courseId ? `/learn/${courseId}` : notification.link , action:'Open lesson'};
+    return {title:'You joined a course' , body:`You joined ${courseTitle}. Start with lesson 1.` , link:courseId ? `/learn/${courseId}` : notification.link};
 }

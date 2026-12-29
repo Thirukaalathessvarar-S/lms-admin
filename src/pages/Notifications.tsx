@@ -46,7 +46,7 @@ export function Notifications(){
             {loading && <Loader kind="rows" count={5}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchNotifications(query))}></ErrorState>}
             {!loading && error==='' && items.length===0 && <EmptyState icon="fa-solid fa-bell" title="Nothing New" text="Work to mark, questions and decisions show up here."></EmptyState>}
-            {!loading && error==='' && items.length > 0 && <div className="flex flex-col gap-[10px]">{items.map((item)=><NewsRow key={item.id} notification={item}></NewsRow>)}</div>}
+            {!loading && error==='' && items.length > 0 && <div className="panel"><div className="notice-list">{items.map((item)=><NewsRow key={item.id} notification={item}></NewsRow>)}</div></div>}
             {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={(next)=>setSearchParams({page:String(next)})}></Pagination>}
         </section>
     )

@@ -26,6 +26,7 @@
   --text: #56677A;
   --surface: #A7B8B3;
   --bg: #F6F1E8;
+  --card: #FDFCFA;
   --teak: #8A5A3B;
   --headline: #1F2D3D;
   --subheadline: #4A7A26;
@@ -433,7 +434,7 @@ h3 {
 .card {
     @apply
     rounded-[16px]
-    bg-(color:--bg);
+    bg-(color:--card);
 }
 
 .card-head {
@@ -468,7 +469,7 @@ h3 {
     rounded-[16px]
     border-[1px]
     border-(color:--surface)
-    bg-(color:--bg)
+    bg-(color:--card)
     p-[20px]
     max-sm:p-[16px]
     text-[color:var(--headline)];
@@ -499,7 +500,7 @@ h3 {
     rounded-[14px]
     border-[1px]
     border-(color:--surface)
-    bg-(color:--bg)
+    bg-(color:--card)
     py-[14px]
     px-[18px]
     max-sm:px-[14px];
@@ -1172,10 +1173,91 @@ body .toast {
 }
 
 /* news that was not opened yet */
-.row-card-new {
+.notice-list {
     @apply
-    border-[2px]
-    border-(color:--primary);
+    flex
+    flex-col
+    divide-y-[1px]
+    divide-(color:--surface);
+}
+
+.notice-row {
+    @apply
+    flex
+    items-center
+    gap-[16px]
+    max-sm:flex-wrap
+    max-sm:gap-x-[12px]
+    max-sm:gap-y-[4px]
+    w-[100%]
+    py-[14px]
+    text-left;
+}
+
+.notice-row-link {
+    @apply cursor-pointer;
+}
+
+.notice-row-link:hover .card-title {
+    @apply text-[color:var(--link)];
+}
+
+.notice-icon {
+    @apply
+    inline-flex
+    items-center
+    justify-center
+    shrink-0
+    min-w-[44px]
+    min-h-[44px]
+    rounded-full
+    bg-(color:--surface)
+    text-[length:var(--icon-size)]
+    leading-[calc(var(--icon-size)+4px)]
+    text-[color:var(--headline)];
+}
+
+.notice-icon-good {
+    @apply
+    bg-(color:--primary)
+    text-[color:var(--on-dark)];
+}
+
+.notice-icon-bad {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.notice-text {
+    @apply
+    flex
+    flex-1
+    flex-col
+    gap-[2px]
+    overflow-hidden;
+}
+
+.notice-dot {
+    @apply
+    shrink-0
+    p-[5px]
+    rounded-full
+    bg-(color:--accent);
+}
+
+/* on a phone the time sits under the text , past the icon */
+.notice-time {
+    @apply
+    flex
+    flex-col
+    items-end
+    shrink-0
+    max-sm:flex-row
+    max-sm:flex-wrap
+    max-sm:gap-x-[8px]
+    max-sm:w-[100%]
+    max-sm:pl-[56px];
 }
 
 .row-card-nowrap {
@@ -1484,7 +1566,7 @@ body .toast {
     rounded-[16px]
     border-[1px]
     border-(color:--surface)
-    bg-(color:--bg)
+    bg-(color:--card)
     p-[20px]
     max-sm:p-[14px];
 }
@@ -1548,7 +1630,7 @@ body .toast {
     rounded-[18px]
     border-[1px]
     border-(color:--surface)
-    bg-(color:--bg)
+    bg-(color:--card)
     p-[12px]
     transition
     hover:-translate-y-[4px]

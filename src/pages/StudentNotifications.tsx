@@ -46,7 +46,7 @@ export function StudentNotifications(){
             {loading && <Loader kind="rows" count={5}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(studentFetchNotifications(query))}></ErrorState>}
             {!loading && error==='' && items.length===0 && <EmptyState icon="fa-solid fa-bell" title="Nothing New" text="Answers, marks and class times show up here."></EmptyState>}
-            {!loading && error==='' && items.length > 0 && <div className="flex flex-col gap-[10px]">{items.map((item)=><StudentNewsRow key={item.id} notification={item}></StudentNewsRow>)}</div>}
+            {!loading && error==='' && items.length > 0 && <div className="panel"><div className="notice-list">{items.map((item)=><StudentNewsRow key={item.id} notification={item}></StudentNewsRow>)}</div></div>}
             {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={(next)=>setSearchParams({page:String(next)})}></Pagination>}
         </section>
     )

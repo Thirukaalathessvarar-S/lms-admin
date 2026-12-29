@@ -12,7 +12,7 @@ import type {LatestNewsProps} from '../../interfaces/types.ts'
 export function LatestNews({count} : LatestNewsProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
-    const {items , loading , error} = useSelector((state:RootState)=>state.notification);
+    const {items , unreadCount , loading , error} = useSelector((state:RootState)=>state.notification);
     const query = {skip:0 , limit:count , token};
 
     useEffect(()=>{
@@ -23,11 +23,11 @@ export function LatestNews({count} : LatestNewsProps){
     },[token])
 
     return(
-        <Panel id="news" title="News" action={items.length > 0 && <LinkButton to="/notifications" label="All news" variant="btn-text"></LinkButton>}>
+        <Panel id="news" title="News" newCount={unreadCount} action={items.length > 0 && <LinkButton to="/notifications" label="View all" variant="btn-secondary btn-small"></LinkButton>}>
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchNotifications(query))}></ErrorState>}
             {!loading && error==='' && items.length===0 && <p>Nothing new.</p>}
-            {!loading && error==='' && <div className="flex flex-col gap-[10px]">{items.slice(0 , count).map((item)=><NewsRow key={item.id} notification={item}></NewsRow>)}</div>}
+            {!loading && error==='' && items.length > 0 && <div className="notice-list">{items.slice(0 , count).map((item)=><NewsRow key={item.id} notification={item}></NewsRow>)}</div>}
         </Panel>
     )
 }

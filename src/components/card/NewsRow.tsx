@@ -2,9 +2,7 @@ import {useNavigate} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {readNotification} from '../../store/asyncThunk/notificationThunk.ts'
-import {formatDateTime , readableDates} from '../../utils/format.ts'
-import {Badge} from '../common/Badge.tsx'
-import {Button} from '../common/Button.tsx'
+import {NoticeRow} from './NoticeRow.tsx'
 import type {NewsRowProps} from '../../interfaces/types.ts'
 
 export function NewsRow({notification} : NewsRowProps){
@@ -24,13 +22,6 @@ export function NewsRow({notification} : NewsRowProps){
     }
 
     return(
-        <div className={isNew ? 'row-card row-card-new' : 'row-card'}>
-            <div className="w-[76%] max-sm:w-[100%]">
-                <p className="card-title wrap-anywhere">{notification.title} {isNew && <Badge label="New" icon="fa-solid fa-circle" variant="badge-mustard"></Badge>}</p>
-                <p className="wrap-anywhere text-[color:inherit]">{readableDates(notification.body)}</p>
-                <p className="small-text">{formatDateTime(notification.createdAt)}</p>
-            </div>
-            {(isNew || notification.link) && <Button label={notification.link ? 'Open' : 'Mark as read'} variant="btn-quiet btn-small" onClick={handleOpen}></Button>}
-        </div>
+        <NoticeRow title={notification.title} body={notification.body} event={notification.event} createdAt={notification.createdAt} isNew={isNew} hasLink={!!notification.link} onOpen={handleOpen}></NoticeRow>
     )
 }
