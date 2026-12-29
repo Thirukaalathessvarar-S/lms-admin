@@ -1,7 +1,7 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getMe , updateMe , postChangePassword , getUsers , postStaffUser , updateUserStatus} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {User , ProfileBody , PasswordBody , StaffBody , UserActionQuery , PageQuery} from '../../interfaces/types.ts'
+import type {User , ProfileBody , PasswordBody , StaffBody , UserActionQuery , UserListQuery} from '../../interfaces/types.ts'
 
 export const fetchMe = createAsyncThunk<User , string , {rejectValue:string}>('user/fetchMe' , async (token , {rejectWithValue})=>{
     try{
@@ -33,9 +33,9 @@ export const changePassword = createAsyncThunk<string , {body:PasswordBody; toke
     }
 })
 
-export const fetchUsers = createAsyncThunk<{items:User[]; total:number} , PageQuery , {rejectValue:string}>('user/fetchUsers' , async (query , {rejectWithValue})=>{
+export const fetchUsers = createAsyncThunk<{items:User[]; total:number} , UserListQuery , {rejectValue:string}>('user/fetchUsers' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getUsers(query.skip , query.limit , query.token);
+        const data = await getUsers(query.skip , query.limit , query.search , query.role , query.token);
         return {items:data.data , total:data.total ?? 0};
     }
     catch(err){

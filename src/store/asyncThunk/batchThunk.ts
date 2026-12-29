@@ -2,6 +2,8 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getBatches , postBatch , postBatchSplit , getBatch , updateBatch , deleteBatch as deleteBatchRequest , getBatchStudents , putBatchStudent , deleteBatchStudent} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import type {Batch , BatchStudent , BatchQuery , BatchStudentQuery , IdQuery} from '../../interfaces/types.ts'
+import {getMyBatch} from '../../helpers/backend_helper.ts'
+import type {ApiError} from '../../interfaces/types.ts'
 
 export const fetchBatches = createAsyncThunk<Batch[] , IdQuery , {rejectValue:string}>('batch/fetchBatches' , async (query , {rejectWithValue})=>{
     try{
@@ -77,5 +79,19 @@ export const removeBatchStudent = createAsyncThunk<string , BatchStudentQuery , 
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not remove the student'));
+    }
+})
+
+// student side
+export const fetchMyBatch = createAsyncThunk<Batch | null , IdQuery , {rejectValue:string}>('batch/fetchMyBatch' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await getMyBatch(query.id , query.token);
+        return data.data ?? null;
+    }
+    catch(err){
+        if((err as ApiError).response?.status===404){
+            return null;      // not in a batch yet , that is not an error
+        }
+        return rejectWithValue(errorMessage(err , 'could not load your batch'));
     }
 })

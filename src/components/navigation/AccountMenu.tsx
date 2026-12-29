@@ -33,7 +33,7 @@ export function AccountMenu(){
             {isOpen &&
                 <div className="menu-panel on-dark">
                     <Link to="/profile" onClick={()=>setOpen(false)} className="menu-item"><i className="fa-solid fa-user fa-fw"></i>Profile</Link>
-                    <a href={PUBLIC_URL} target="_blank" rel="noreferrer" className="menu-item"><i className="fa-solid fa-arrow-up-right-from-square fa-fw"></i>Student site</a>
+                    <a href={PUBLIC_URL} target="_blank" rel="noreferrer" className="menu-item"><i className="fa-solid fa-arrow-up-right-from-square fa-fw"></i>Public site</a>
                     <Button label="Log out" icon="fa-solid fa-right-from-bracket fa-fw" variant="menu-item" onClick={handleLogout}></Button>
                 </div>
             }

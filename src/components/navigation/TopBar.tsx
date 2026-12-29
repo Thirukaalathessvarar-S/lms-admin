@@ -1,4 +1,6 @@
 import {useEffect , useState} from 'react'
+import {useSelector} from 'react-redux'
+import type {RootState} from '../../store/store.ts'
 import {createPortal} from 'react-dom'
 import {Logo} from './Logo.tsx'
 import {SideMenu} from './SideMenu.tsx'
@@ -10,6 +12,7 @@ const MENU_WIDTH = 1024;     // the same width as max-lg in the classes
 
 export function TopBar(){
     const [isOpen , setOpen] = useState<boolean>(false);
+    const isStudent = useSelector((state:RootState)=>state.auth.user?.role==='student');
 
     useEffect(()=>{
         if(!isOpen){
@@ -37,7 +40,7 @@ export function TopBar(){
         <header className="site-header">
             <div className="admin-width flex justify-between items-center gap-[16px] py-[14px]">
                 <div className="lg:hidden"><Logo></Logo></div>
-                <p className="label max-lg:hidden">Staff site</p>
+                <p className="label max-lg:hidden">{isStudent ? 'My learning' : 'Staff site'}</p>
                 <div className="flex items-center gap-[8px]">
                     <BellLink></BellLink>
                     <AccountMenu></AccountMenu>

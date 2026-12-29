@@ -22,6 +22,14 @@ export type AuthHandlers = {
     signOut:()=>void;
 }
 
+export type UserListQuery = {
+    skip:number;
+    limit:number;
+    search?:string;
+    role?:string;
+    token:string;
+}
+
 export type PageQuery = {
     skip:number;
     limit:number;
@@ -114,7 +122,6 @@ export type CourseState = {
     mineTotal:number;
     pending:Course[];           // waiting for an admin
     pendingTotal:number;
-    categories:string[];
     totals:{courses:number; users:number} | null;
     waiting:WaitingCounts;
     detail:Course | null;
@@ -122,6 +129,48 @@ export type CourseState = {
     error:string;
     saving:boolean;
     savingId:string | null;
+}
+
+export type Category = {
+    id:string;
+    name:string;
+    coverUrl:string | null;
+}
+
+// what a visitor or student sees , only categories with a live course
+export type PublicCategory = {
+    name:string;
+    coverUrl:string | null;
+    courseCount:number;
+}
+
+export type CategoryState = {
+    items:Category[];
+    loading:boolean;
+    error:string;
+    saving:boolean;
+}
+
+export type SaveCategoryQuery = {
+    id?:string;                 // none = a new category
+    name:string;
+    coverFile:File | null;
+    token:string;
+}
+
+export type CategoryCardProps = {
+    category:Category;
+    onEdit:()=>void;
+    onDelete:()=>void;
+}
+
+export type CategoryModalProps = {
+    category:Category | null;   // null = a new category
+    onClose:()=>void;
+}
+
+export type CategoryValues = {
+    name:string;
 }
 
 export type WaitingCounts = {
@@ -1483,7 +1532,7 @@ export type SidebarLink = {
     to:string;
     label:string;
     icon:string;
-    group:'Work' | 'People' | 'Account';
+    group:'Work' | 'Learn' | 'People' | 'Account';
     minimum:Role;               // this role and every higher one sees it
 }
 
@@ -1794,6 +1843,7 @@ export type StatBlockProps = {
     icon:string;
     value:string | number;
     label:string;
+    isCompact?:boolean;                 // three in one row on a phone , the icon sits above the number
 }
 
 export type BreadcrumbProps = {
@@ -1914,4 +1964,681 @@ export type FileRowProps = {
 
 export type LessonProps = {
     lesson:Lesson;
+}
+
+// student side
+export type StudentUserState = {
+    me:User | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type StudentCourseState = {
+    detail:Course | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+// public
+export type PublicTeacherSummary = {
+    id:string;
+    name:string;
+    avatarUrl:string | null;
+    bio?:string | null;                 // optional : an older api leaves them out
+    yearsOfExperience?:number | null;
+}
+
+export type PublicCourse = {
+    id:string;
+    title:string;
+    slug:string;
+    description:string;
+    thumbnailUrl:string | null;
+    category:string;
+    level:CourseLevel;
+    price:number;
+    ratingAverage:number;
+    ratingCount:number;
+    publishedAt:string | null;
+    lessonCount:number;
+    totalDurationSeconds:number;
+    teacher:PublicTeacherSummary;
+}
+
+export type PublicLesson = {
+    id:string;
+    title:string;
+    order:number;
+    type:string;
+    durationSeconds:number | null;
+    isFreePreview:boolean;
+}
+
+export type PublicReview = {
+    rating:number;
+    body:string;
+    reviewerName:string;
+    createdAt:string;
+}
+
+export type PublicTeacher = {
+    courseCount?:number;                // optional : an older api leaves it out
+    id:string;
+    name:string;
+    avatarUrl:string | null;
+    bio?:string | null;
+    yearsOfExperience?:number | null;
+    studentsTaught?:number;
+    ratingAverage?:number;
+    ratingCount?:number;
+    courses:PublicCourse[];
+}
+
+export type LessonPreview = {
+    title:string;
+    notes:string | null;
+    videoUrl:string | null;
+    durationSeconds:number | null;
+}
+
+export type PublicCourseQuery = {
+    search?:string;
+    category?:string;
+    level?:string;
+    isFree?:string;             // 'true' or 'false' , left out = both
+    sort?:string;
+    skip?:number;
+    limit?:number;
+}
+
+export type PublicReviewQuery = {
+    slug:string;
+    skip:number;
+}
+
+// a review on the home page , with the course it is about
+export type HomeReview = PublicReview & {
+    courseTitle:string;
+    courseSlug:string;
+}
+
+export type PublicState = {
+    courses:PublicCourse[];
+    total:number;
+    categories:string[];
+    detail:PublicCourse | null;
+    lessons:PublicLesson[];
+    reviews:PublicReview[];
+    reviewTotal:number;
+    homeReviews:HomeReview[];
+    suggested:PublicCourse[];           // shown under a search with no match
+    teacher:PublicTeacher | null;
+    preview:LessonPreview | null;
+    previewError:string;
+    categoryError:string;
+    loadingReviews:boolean;
+    loading:boolean;
+    error:string;
+}
+
+export type StudentLesson = {
+    id:string;
+    courseId:string;
+    title:string;
+    order:number;
+    type:'video' | 'live';
+    videoUrl:string | null;
+    durationSeconds:number | null;
+    notes:string | null;
+    isFreePreview:boolean;
+    startsAt:string | null;
+    durationMinutes:number | null;
+    meetingUrl:string | null;
+    recordingUrl:string | null;
+    cancelledAt:string | null;
+    progress:Progress | null;
+    isLocked?:boolean;          // the lesson list only
+    isCompleted?:boolean;
+}
+
+export type StudentLessonState = {
+    items:StudentLesson[];
+    detail:StudentLesson | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type ProgressQuery = {
+    lessonId:string;
+    courseId:string;
+    fromSeconds:number;
+    toSeconds:number;
+    token:string;
+}
+
+export type ProgressResult = {
+    lessonId:string;
+    progress:Progress;
+}
+
+export type StudentCommentState = {
+    items:Comment[];
+    replies:Comment[];
+    loading:boolean;
+    error:string;
+    saving:boolean;
+}
+
+export type SubmittedAnswer = {
+    questionId:string;
+    answer:AnswerValue | null;
+}
+
+// quizzes
+export type StudentQuiz = {
+    id:string;
+    lessonId:string;
+    title:string;
+    type:'normal' | 'practice';
+    timeLimitSeconds:number | null;
+    passPercent:number;
+    isRequired:boolean;
+    questions?:QuestionContent[];
+}
+
+// answers per attempt , then per question
+export type QuizDrafts = {
+    [attemptId:string]:{[questionId:string]:AnswerValue | null};
+}
+
+export type DraftAnswer = {
+    attemptId:string;
+    questionId:string;
+    answer:AnswerValue | null;
+}
+
+export type StudentQuizState = {
+    drafts:QuizDrafts;
+    items:StudentQuiz[];
+    detail:StudentQuiz | null;                 // one quiz with its questions , for editing
+    attempt:QuizAttempt | null;
+    attempts:QuizAttempt[];
+    loading:boolean;
+    error:string;
+    saving:boolean;
+}
+
+export type SubmitQuizQuery = {
+    attemptId:string;
+    answers:SubmittedAnswer[];
+    token:string;
+}
+
+// assignments
+export type StudentAssignment = {
+    id:string;
+    courseId:string;
+    lessonId:string | null;
+    title:string;
+    instructions:string;
+    dueAt:string;
+    cutOffAt:string | null;
+    isPublished:boolean;
+    isRequired:boolean;
+    maxMarks:number;
+    passMarks:number;
+    allowsText:boolean;
+    allowsFiles:boolean;
+    allowedFileTypes:FileType[];
+    maxFileSizeBytes:number;
+    unlockLessonId:string | null;
+    deletedAt?:string | null;
+}
+
+export type StudentAssignmentState = {
+    items:StudentAssignment[];
+    detail:StudentAssignment | null;
+    submission:Submission | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type SaveSubmissionQuery = {
+    assignmentId:string;
+    textAnswer:string;
+    files:StoredFile[];         // already uploaded and kept
+    newFiles:File[];            // uploaded by the thunk before the save
+    isSubmit:boolean;           // false = save a draft only
+    token:string;
+}
+
+// exams
+export type StudentExam = {
+    id:string;
+    title:string;
+    instructions:string;
+    isPublished:boolean;
+    isMandatory:boolean;
+    mode:'self_paced' | 'batch';
+    windowDays:number | null;
+    timeLimitSeconds:number;
+    questionCount:number;
+    passPercent:number;
+    maxAttempts:number;
+    retryWaitHours:number;
+    revisionId:string | null;
+    questions?:QuestionContent[];
+    isUnlocked?:boolean;        // student only
+    opensAt?:string | null;
+    closesAt?:string | null;
+}
+
+export type ChecklistItem = {
+    id:string;
+    title:string;
+    note:string;
+    to:string;
+}
+
+export type ExamChecklist = {
+    courseId:string;
+    items:ChecklistItem[];
+}
+
+export type StudentExamState = {
+    checklist:ExamChecklist | null;     // what is still open before a locked exam
+    items:StudentExam[];
+    detail:StudentExam | null;         // one exam with its pool , for editing
+    attempt:ExamAttempt | null;
+    attempts:ExamAttempt[];
+    courseId:string;            // the course of the open exam , the api does not send it with the exam
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingIds:string[];         // the questions whose answer is on its way
+    failedIds:string[];         // the questions whose last save failed
+}
+
+export type ExamAnswerQuery = {
+    attemptId:string;
+    questionId:string;
+    answer:AnswerValue | null;
+    token:string;
+}
+
+export type ExamFileQuery = {
+    attemptId:string;
+    questionId:string;
+    files:StoredFile[];         // kept
+    newFiles:File[];            // uploaded first
+    token:string;
+}
+
+// enrollments , reviews , certificates , notifications
+export type StudentEnrollment = {
+    id:string;
+    courseId:string;
+    status:string;
+    type:string;
+    progressPercent:number;
+    isInactive:boolean;
+    enrolledAt:string;
+    expiresAt:string | null;
+    lastAccessedAt:string | null;
+    completedAt:string | null;
+}
+
+// what comes next in one course , for the student home
+export type CourseOutlook = {
+    courseId:string;
+    lessons:StudentLesson[];
+    assignments:StudentAssignment[];
+    exams:StudentExam[];
+}
+
+export type IdListQuery = {
+    ids:string[];
+    token:string;
+}
+
+export type EnrollmentQuery = {
+    skip:number;
+    limit:number;
+    token:string;
+}
+
+export type StudentEnrollmentState = {
+    items:StudentEnrollment[];
+    total:number;
+    courses:{[courseId:string]:Course | null};      // null = the course no longer opens
+    outlooks:CourseOutlook[];
+    outlookError:string;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type StudentReview = {
+    id:string;
+    courseId:string;
+    status:string;
+    rating:number | null;       // the api hides both until an admin approves the review
+    body:string | null;
+}
+
+export type ReviewBody = {
+    courseId:string;
+    rating:number;
+    body:string;
+}
+
+export type StudentReviewState = {
+    mine:StudentReview | null;
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type StudentCertificateState = {
+    items:Certificate[];
+    total:number;
+    verified:VerifiedCertificate | null;
+    loading:boolean;
+    error:string;
+    savingId:string | null;
+}
+
+export type DownloadQuery = {
+    id:string;
+    code:string;
+    token:string;
+}
+
+export type NoticeText = {
+    title:string;
+    body:string;
+    link:string;
+    action:string;
+}
+
+export type StudentBatchState = {
+    mine:Batch | null;                  // the student's own batch
+    loading:boolean;
+    error:string;
+    saving:boolean;
+    savingId:string | null;
+}
+
+export type RegisterValues = {
+    firstName:string;
+    lastName:string;
+    email:string;
+    password:string;
+}
+
+export type SocialLink = {
+    label:string;
+    icon:string;
+    url:string;
+}
+
+export type FeatureItem = {
+    icon:string;
+    title:string;
+    text:string;
+}
+
+export type StudentLink = {
+    to:string;
+    label:string;
+    icon:string;
+}
+
+export type RegisterErrors = {
+    firstName?:string;
+    lastName?:string;
+    email?:string;
+    password?:string;
+}
+
+export type RegisterField = 'firstName' | 'lastName' | 'email' | 'password'
+
+export type ResetValues = {
+    newPassword:string;
+    confirmPassword:string;
+}
+
+export type ResetErrors = {
+    newPassword?:string;
+    confirmPassword?:string;
+}
+
+export type ResetField = 'newPassword' | 'confirmPassword'
+
+export type ReviewValues = {
+    rating:number;
+    body:string;
+}
+
+export type ReviewErrors = {
+    rating?:string;
+    body?:string;
+}
+
+export type ReviewField = 'rating' | 'body'
+
+export type SearchBoxProps = {
+    name:string;
+    placeholder:string;
+    defaultValue?:string;
+    onSearch:(text:string)=>void;
+}
+
+export type StudentStatBlockProps = {
+    icon:string;
+    value:string | number;
+    label:string;
+    isCompact?:boolean;                 // three in one row on a phone , the icon sits above the number
+}
+
+export type StudentSectionHeadProps = {
+    eyebrow?:string;
+    title:string;
+    text?:string;
+}
+
+export type CourseCardProps = {
+    course:PublicCourse;
+    aos?:string;
+}
+
+export type EnrolledCardProps = {
+    enrollment:StudentEnrollment;
+    course:Course | null | undefined;   // undefined = still loading
+    onLeave:()=>void;
+}
+
+export type FeatureCardProps = {
+    item:FeatureItem;
+    step?:number;
+    aos:string;
+}
+
+export type EnrollCardProps = {
+    course:PublicCourse;
+}
+
+export type PreviewModalProps = {
+    lessonId:string;
+    onClose:()=>void;
+}
+
+export type ComingItem = {
+    id:string;
+    icon:string;
+    title:string;
+    courseTitle:string;
+    at:string;
+    word:string;                        // Starts , Due , Closes
+    to:string;
+}
+
+export type CertificateCardProps = {
+    certificate:Certificate;
+    isOpen:boolean;
+}
+
+export type StudentLessonProps = {
+    lesson:StudentLesson;
+}
+
+export type LessonOutlineProps = {
+    lessonId:string;                    // the open lesson , empty when a panel is open
+    onPick:(lessonId:string)=>void;
+}
+
+export type StudentVideoPlayerProps = {
+    url:string;
+    title:string;
+    startSeconds:number;
+    onStretch?:(fromSeconds:number , toSeconds:number)=>void;
+}
+
+export type CoursePanelProps = {
+    courseId:string;
+}
+
+export type StarInputProps = {
+    name:string;
+    defaultValue:number;
+    error?:string;
+    onChange:()=>void;
+}
+
+export type AnswerFieldProps = {
+    question:StudentQuestion;
+    answer:AnswerValue | null;
+    onAnswer:(answer:AnswerValue | null)=>void;
+    onFiles?:(files:File[])=>void;
+}
+
+export type QuizRunProps = {
+    attempt:QuizAttempt;
+    courseId:string;
+}
+
+export type ExamRunProps = {
+    attempt:ExamAttempt;
+    exitTo:string;
+}
+
+export type ResultSummaryProps = {
+    percent:number | null;
+    passPercent:number;
+    isPassed:boolean | null;
+    text:string;
+    children?:React.ReactNode;
+}
+
+export type AttemptListProps = {
+    attempts:{id:string; status:string; scorePercent:number | null; isPassed:boolean | null; startedAt:string}[];
+    onOpen:(attemptId:string)=>void;
+}
+
+export type StudentAnswerViewProps = {
+    type:QuestionType;
+    answer:AnswerValue | null;
+    options?:{id:string; body:string}[];
+    onFile?:(file:StoredFile)=>void;
+}
+
+export type QuestionStageProps = {
+    questions:StudentQuestion[];
+    answers:{[questionId:string]:AnswerValue | null};
+    note:string;                        // where the answers are kept
+    isSubmitting:boolean;
+    onAnswer:(questionId:string , answer:AnswerValue | null)=>void;
+    onFiles?:(questionId:string , files:File[])=>void;
+    onSubmit:()=>void;
+    stateOf?:(questionId:string)=>string;       // '' , 'saving' , 'saved' , 'failed'
+    onRetry?:(questionId:string)=>void;
+}
+
+export type QuestionNavigatorProps = {
+    questions:StudentQuestion[];
+    answers:{[questionId:string]:AnswerValue | null};
+    current:number;
+    onPick:(index:number)=>void;
+}
+
+export type FocusHeadProps = {
+    title:string;
+    exitTo:string;
+    exitLabel:string;
+    endsAt?:string;                     // shows the clock
+    onEnd?:()=>void;
+}
+
+export type ExamIntroProps = {
+    exam:StudentExam;
+    courseId:string;
+    exitTo:string;
+    onOpen:(attemptId:string)=>void;
+}
+
+export type AssignmentHeadProps = {
+    assignment:StudentAssignment;
+}
+
+export type SubmissionStateProps = {
+    isClosed:boolean;
+    canWrite:boolean;
+}
+
+export type QuizIntroProps = {
+    quiz:StudentQuiz;
+    onOpen:(attemptId:string)=>void;
+}
+
+export type AnswerFormProps = {
+    assignment:StudentAssignment;
+    submission:Submission | null;
+}
+
+export type MobileMenuProps = {
+    onClose:()=>void;
+}
+
+export type ResendButtonProps = {
+    email:string;
+    variant?:string;
+}
+
+export type CertificateDownloadProps = {
+    certificate:Certificate;
+}
+
+export type CopyButtonProps = {
+    text:string;
+    title:string;
+}
+
+export type LinkResolverProps = {
+    kind:'lesson' | 'exam' | 'quiz';
+}
+
+export type AttemptResultProps = {
+    exitTo:string;
+    exitLabel:string;
+    onClose:()=>void;
 }

@@ -2,6 +2,8 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getCourseReviews , getPendingReviews , deleteReview as deleteReviewRequest , updateReviewStatus , getPendingRevisions , updateRevisionStatus , getCourseRevision , getRevision , deleteRevision} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import type {PageQuery , ListQuery , Review , ReviewActionQuery , Revision , RevisionDetail , RevisionActionQuery , CourseRevisionQuery , IdQuery , ApiError} from '../../interfaces/types.ts'
+import {getMyReview , postReview , updateReview} from '../../helpers/backend_helper.ts'
+import type {StudentReview , ReviewBody} from '../../interfaces/types.ts'
 
 export const fetchCourseReviews = createAsyncThunk<{items:Review[]; total:number} , ListQuery , {rejectValue:string}>('review/fetchCourseReviews' , async (query , {rejectWithValue})=>{
     try{
@@ -95,5 +97,40 @@ export const discardRevision = createAsyncThunk<string , IdQuery , {rejectValue:
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not discard the changes'));
+    }
+})
+
+// student side
+export const fetchMyReview = createAsyncThunk<StudentReview | null , IdQuery , {rejectValue:string}>('review/fetchMyReview' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await getMyReview(query.id , query.token);
+        return data.data ?? null;
+    }
+    catch(err){
+        if((err as ApiError).response?.status===404){
+            return null;      // no review yet , that is not an error
+        }
+        return rejectWithValue(errorMessage(err , 'could not load your review'));
+    }
+})
+
+export const addReview = createAsyncThunk<StudentReview , {body:ReviewBody; token:string} , {rejectValue:string}>('review/addReview' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await postReview(query.body , query.token);
+        return data.data;
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not send the review'));
+    }
+})
+
+// a changed review waits for an admin again
+export const editReview = createAsyncThunk<StudentReview , IdQuery & {rating:number; body:string} , {rejectValue:string}>('review/editReview' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await updateReview(query.id , {rating:query.rating , body:query.body} , query.token);
+        return data.data;
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not change the review'));
     }
 })

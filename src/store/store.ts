@@ -4,6 +4,7 @@ import authReducer , {clearUser} from './slice/auth/authSlice'
 import authFormReducer from './slice/auth/authFormSlice'
 import userReducer from './slice/user/userSlice'
 import courseReducer from './slice/course/courseSlice'
+import categoryReducer from './slice/category/categorySlice'
 import lessonReducer from './slice/lesson/lessonSlice'
 import commentReducer from './slice/comment/commentSlice'
 import enrollmentReducer from './slice/enrollment/enrollmentSlice'
@@ -19,6 +20,20 @@ import notificationReducer from './slice/notification/notificationSlice'
 import batchReducer from './slice/batch/batchSlice'
 import codeReducer from './slice/code/codeSlice'
 import linkReducer from './slice/link/linkSlice'
+import studentAssignmentReducer from './slice/student/studentAssignmentSlice'
+import studentAuthFormReducer from './slice/student/studentAuthFormSlice'
+import studentBatchReducer from './slice/student/studentBatchSlice'
+import studentCertificateReducer from './slice/student/studentCertificateSlice'
+import studentCommentReducer from './slice/student/studentCommentSlice'
+import studentCourseReducer from './slice/student/studentCourseSlice'
+import studentEnrollmentReducer from './slice/student/studentEnrollmentSlice'
+import studentExamReducer from './slice/student/studentExamSlice'
+import studentLessonReducer from './slice/student/studentLessonSlice'
+import studentNotificationReducer from './slice/student/studentNotificationSlice'
+import studentQuizReducer from './slice/student/studentQuizSlice'
+import studentReviewReducer from './slice/student/studentReviewSlice'
+import studentUserReducer from './slice/student/studentUserSlice'
+import publicReducer from './slice/public/publicSlice'
 import {setupAuthRefresh} from '../helpers/api_client'
 
 const appReducer = combineReducers({
@@ -26,6 +41,7 @@ const appReducer = combineReducers({
     authForm:authFormReducer,
     user:userReducer,
     course:courseReducer,
+    category:categoryReducer,
     lesson:lessonReducer,
     comment:commentReducer,
     enrollment:enrollmentReducer,
@@ -40,7 +56,21 @@ const appReducer = combineReducers({
     notification:notificationReducer,
     batch:batchReducer,
     code:codeReducer,
-    link:linkReducer
+    link:linkReducer,
+    studentAssignment:studentAssignmentReducer,
+    studentAuthForm:studentAuthFormReducer,
+    studentBatch:studentBatchReducer,
+    studentCertificate:studentCertificateReducer,
+    studentComment:studentCommentReducer,
+    studentCourse:studentCourseReducer,
+    studentEnrollment:studentEnrollmentReducer,
+    studentExam:studentExamReducer,
+    studentLesson:studentLessonReducer,
+    studentNotification:studentNotificationReducer,
+    studentQuiz:studentQuizReducer,
+    studentReview:studentReviewReducer,
+    studentUser:studentUserReducer,
+    public:publicReducer
 })
 
 // a logout forgets everything of the person who was here
@@ -64,8 +94,19 @@ setupAuthRefresh({
 })
 
 let lastUser = store.getState().auth;
+let lastDrafts = store.getState().studentQuiz.drafts;
 store.subscribe(()=>{
-  const {auth} = store.getState();
+  const {auth , studentQuiz} = store.getState();
+
+  if(studentQuiz.drafts!==lastDrafts){
+    lastDrafts = studentQuiz.drafts;
+    try{
+      localStorage.setItem('lms-admin-quiz' , JSON.stringify(lastDrafts));
+    }
+    catch{
+
+    }
+  }
 
   if(auth!==lastUser){
     lastUser = auth;

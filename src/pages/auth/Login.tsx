@@ -7,14 +7,12 @@ import {clearAuthMessage} from '../../store/slice/auth/authFormSlice.ts'
 import {loginUser} from '../../store/asyncThunk/authThunk.ts'
 import {loginSchema} from '../../validation/authSchema.ts'
 import {collectErrors} from '../../utils/collectErrors.ts'
-import {publicLink , safeNext} from '../../utils/links.ts'
-import {STUDENT_ACCOUNT} from '../../constants/brand.ts'
+import {registerPath , safeNext} from '../../utils/links.ts'
 import usePageTitle from '../../hooks/UsePageTitle.ts'
 import {AuthPanel} from '../../components/common/AuthPanel.tsx'
 import {Input} from '../../components/common/Input.tsx'
 import {PasswordInput} from '../../components/common/PasswordInput.tsx'
 import {Button} from '../../components/common/Button.tsx'
-import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {ErrorText} from '../../components/common/ErrorText.tsx'
 import signinPhoto from '../../assets/images/auth-side-signin.jpg'
 import type {LoginErrors , LoginField , LoginValues} from '../../interfaces/types.ts'
@@ -58,21 +56,15 @@ export function Login(){
     }
 
     return(
-        <AuthPanel title="Welcome back" text="Your courses and your students are waiting." image={signinPhoto} alt="A student working at a desk">
+        <AuthPanel title="Welcome back" text="Your courses are where you left them." image={signinPhoto} alt="A student working at a desk">
             <div>
                 <h1>Log In</h1>
-                <p className="mt-[8px]">For teachers and admins. A super admin makes the accounts.</p>
+                <p className="mt-[8px]">New here? <Link to={next ? registerPath(safeNext(next)) : '/register'} className="link">Create a student account</Link></p>
             </div>
             <form noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="flex flex-col gap-[20px]">
                 <Input label="Email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" isRequired={true} error={errors.email} onChange={()=>clearError('email')}></Input>
                 <PasswordInput label="Password" name="password" autoComplete="current-password" placeholder="Your password" isRequired={true} error={errors.password} onChange={()=>clearError('password')}></PasswordInput>
-                {error===STUDENT_ACCOUNT ?
-                    <div className="fact-panel">
-                        <p className="label">{STUDENT_ACCOUNT}. Lessons and exams are on the student site.</p>
-                        <div><LinkButton to={publicLink('/login')} label="Open the student site" icon="fa-solid fa-arrow-up-right-from-square" variant="btn-secondary" isOutside={true}></LinkButton></div>
-                    </div>
-                    : <ErrorText message={error}></ErrorText>
-                }
+                <ErrorText message={error}></ErrorText>
                 <div className="flex flex-wrap justify-between items-center gap-[16px]">
                     <Link to="/forgot-password" className="link">Forgot your password?</Link>
                     <Button label="Log in" type="submit" isLoading={loading}></Button>

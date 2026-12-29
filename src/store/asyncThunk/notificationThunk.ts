@@ -2,6 +2,7 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getNotifications , getUnreadCount , updateNotificationRead , updateReadAll} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import type {PageQuery , Notification , IdQuery} from '../../interfaces/types.ts'
+import type {EnrollmentQuery} from '../../interfaces/types.ts'
 
 export const fetchNotifications = createAsyncThunk<{items:Notification[]; total:number} , PageQuery , {rejectValue:string}>('notification/fetchNotifications' , async (query , {rejectWithValue})=>{
     try{
@@ -40,5 +41,16 @@ export const readAllNotifications = createAsyncThunk<boolean , string , {rejectV
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not mark them read'));
+    }
+})
+
+// student side
+export const studentFetchNotifications = createAsyncThunk<{items:Notification[]; total:number} , EnrollmentQuery , {rejectValue:string}>('student/notification/fetchNotifications' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await getNotifications(query.skip , query.limit , query.token);
+        return {items:data.data , total:data.total ?? 0};
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not load the notifications'));
     }
 })

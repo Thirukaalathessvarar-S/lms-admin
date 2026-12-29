@@ -20,7 +20,7 @@ export function WelcomeBanner(){
             </div>
             <div className="flex flex-wrap gap-[12px]">
                 {isAdmin ? <LinkButton to="/approvals" label="Open approvals" variant="btn-cream"></LinkButton> : <Button label="Create course" icon="fa-solid fa-plus" variant="btn-cream" onClick={()=>setOpenModal('course')}></Button>}
-                {user?.role==='super_admin' && <Button label="Add staff" icon="fa-solid fa-user-plus" variant="btn-cream" onClick={()=>setOpenModal('staff')}></Button>}
+                {hasRole(user?.role , 'admin') && <Button label="Add staff" icon="fa-solid fa-user-plus" variant="btn-cream" onClick={()=>setOpenModal('staff')}></Button>}
             </div>
             {openModal==='course' && <CourseModal course={null} onClose={()=>setOpenModal('')}></CourseModal>}
             {openModal==='staff' && <StaffModal onClose={()=>setOpenModal('')}></StaffModal>}

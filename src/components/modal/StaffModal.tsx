@@ -18,6 +18,9 @@ export function StaffModal({onClose} : StaffModalProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const saving = useSelector((state:RootState)=>state.user.saving);
+    // only the super admin can add an admin
+    const role = useSelector((state:RootState)=>state.auth.user?.role);
+    const options = role==='super_admin' ? staffRoleOptions : staffRoleOptions.filter((option)=>option.value==='teacher');
     const [errors , setErrors] = useState<StaffErrors>({});
 
     function clearError(field:StaffField){
@@ -58,7 +61,7 @@ export function StaffModal({onClose} : StaffModalProps){
                 <Input label="Email" name="email" type="email" inputMode="email" autoComplete="off" isRequired={true} error={errors.email} onChange={()=>clearError('email')}></Input>
                 <div className="flex max-sm:flex-col justify-between gap-y-[18px]">
                     <div className="w-[56%] max-sm:w-[100%]"><PasswordInput label="Password" name="password" autoComplete="new-password" help="At least 8 characters" isRequired={true} error={errors.password} onChange={()=>clearError('password')}></PasswordInput></div>
-                    <div className="w-[40%] max-sm:w-[100%]"><Select label="Role" name="role" options={staffRoleOptions} isRequired={true} error={errors.role} onChange={()=>clearError('role')}></Select></div>
+                    <div className="w-[40%] max-sm:w-[100%]"><Select label="Role" name="role" options={options} isRequired={true} error={errors.role} onChange={()=>clearError('role')}></Select></div>
                 </div>
                 <div className="flex flex-wrap justify-end gap-[12px]">
                     <Button label="Cancel" variant="btn-quiet" onClick={onClose}></Button>

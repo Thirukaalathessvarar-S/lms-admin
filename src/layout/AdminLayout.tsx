@@ -2,6 +2,7 @@ import {Outlet} from 'react-router'
 import {Logo} from '../components/navigation/Logo.tsx'
 import {SideMenu} from '../components/navigation/SideMenu.tsx'
 import {TopBar} from '../components/navigation/TopBar.tsx'
+import {VerifyBanner} from '../components/navigation/VerifyBanner.tsx'
 
 export function AdminLayout(){
     return(
@@ -14,6 +15,7 @@ export function AdminLayout(){
             </aside>
             <div className="w-[83%] max-xl:w-[78%] max-lg:w-[100%]">
                 <TopBar></TopBar>
+                <VerifyBanner></VerifyBanner>
                 <main className="overflow-x-clip"><div className="admin-width pt-[16px] pb-[64px]"><Outlet></Outlet></div></main>
             </div>
         </div>

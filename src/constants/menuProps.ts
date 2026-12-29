@@ -3,6 +3,7 @@ import type {SidebarLink , SelectOption} from '../interfaces/types.ts'
 export const sidebarLinks : SidebarLink[] = [
     {to:'/' , label:'Dashboard' , icon:'fa-solid fa-gauge' , group:'Work' , minimum:'teacher'},
     {to:'/courses' , label:'Courses' , icon:'fa-solid fa-book-open' , group:'Work' , minimum:'teacher'},
+    {to:'/categories' , label:'Categories' , icon:'fa-solid fa-shapes' , group:'Work' , minimum:'admin'},
     {to:'/approvals' , label:'Approvals' , icon:'fa-solid fa-circle-check' , group:'Work' , minimum:'admin'},
     {to:'/users' , label:'Users' , icon:'fa-solid fa-users' , group:'People' , minimum:'admin'},
     {to:'/certificates' , label:'Certificates' , icon:'fa-solid fa-award' , group:'People' , minimum:'admin'},
@@ -10,10 +11,26 @@ export const sidebarLinks : SidebarLink[] = [
     {to:'/profile' , label:'Profile' , icon:'fa-solid fa-user' , group:'Account' , minimum:'teacher'}
 ]
 
+export const studentSidebarLinks : SidebarLink[] = [
+    {to:'/' , label:'Home' , icon:'fa-solid fa-house' , group:'Learn' , minimum:'student'},
+    {to:'/courses' , label:'Courses' , icon:'fa-solid fa-magnifying-glass' , group:'Learn' , minimum:'student'},
+    {to:'/my-courses' , label:'My courses' , icon:'fa-solid fa-book-open' , group:'Learn' , minimum:'student'},
+    {to:'/certificates' , label:'Certificates' , icon:'fa-solid fa-award' , group:'Learn' , minimum:'student'},
+    {to:'/notifications' , label:'Notifications' , icon:'fa-solid fa-bell' , group:'Account' , minimum:'student'},
+    {to:'/profile' , label:'Profile' , icon:'fa-solid fa-user' , group:'Account' , minimum:'student'}
+]
+
 export const levelOptions : SelectOption[] = [
     {value:'beginner' , label:'Beginner'},
     {value:'intermediate' , label:'Intermediate'},
     {value:'advanced' , label:'Advanced'}
+]
+
+export const userRoleOptions : SelectOption[] = [
+    {value:'' , label:'Everyone'},
+    {value:'student' , label:'Students'},
+    {value:'teacher' , label:'Teachers'},
+    {value:'admin' , label:'Admins'}
 ]
 
 export const staffRoleOptions : SelectOption[] = [
@@ -66,4 +83,16 @@ export const codeSelectionOptions : SelectOption[] = [
     {value:'random' , label:'A few at random'},
     {value:'passed_all' , label:'Passed every test'},
     {value:'flagged' , label:'Flagged'}
+]
+
+// student side
+export const priceOptions : SelectOption[] = [
+    {value:'true' , label:'Free'},
+    {value:'false' , label:'Paid'}
+]
+
+export const sortOptions : SelectOption[] = [
+    {value:'newest' , label:'Newest'},
+    {value:'rating' , label:'Top rated'},
+    {value:'price' , label:'Lowest price'}
 ]

@@ -3,7 +3,7 @@ import {NavLink , useLocation} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchWaiting} from '../../store/asyncThunk/courseThunk.ts'
-import {sidebarLinks} from '../../constants/menuProps.ts'
+import {sidebarLinks , studentSidebarLinks} from '../../constants/menuProps.ts'
 import {hasRole} from '../../utils/roles.ts'
 import type {SideMenuProps} from '../../interfaces/types.ts'
 
@@ -15,8 +15,9 @@ export function SideMenu({onPick} : SideMenuProps){
     const isAdmin = hasRole(user?.role , 'admin');
     const waitingCount = waiting.courses + waiting.changes + waiting.reviews;
     const isCoursePage = ['/exams/' , '/quizzes/' , '/assignments/'].some((start)=>pathname.startsWith(start));     // work of a course , outside /courses
-    const links = sidebarLinks.filter((link)=>hasRole(user?.role , link.minimum));
-    const groups = ['Work' , 'People' , 'Account'].filter((group)=>links.some((link)=>link.group===group));
+    const menu = user?.role==='student' ? studentSidebarLinks : sidebarLinks;
+    const links = menu.filter((link)=>hasRole(user?.role , link.minimum));
+    const groups = ['Work' , 'Learn' , 'People' , 'Account'].filter((group)=>links.some((link)=>link.group===group));
 
     // a teacher can send something in at any time , so the number is read again on every page
     useEffect(()=>{

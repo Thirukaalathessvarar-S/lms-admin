@@ -2,6 +2,7 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getComments , getReplies , postComment , updateComment , deleteComment as deleteCommentRequest , postCommentLike} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import type {ListQuery , Comment , CommentQuery , IdQuery} from '../../interfaces/types.ts'
+import {studentGetComments , studentGetReplies} from '../../helpers/backend_helper.ts'
 
 export const fetchComments = createAsyncThunk<{items:Comment[]; total:number} , ListQuery , {rejectValue:string}>('comment/fetchComments' , async (query , {rejectWithValue})=>{
     try{
@@ -61,5 +62,26 @@ export const editComment = createAsyncThunk<Comment , IdQuery & {body:string} , 
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not change the comment'));
+    }
+})
+
+// student side
+export const studentFetchComments = createAsyncThunk<Comment[] , IdQuery , {rejectValue:string}>('student/comment/fetchComments' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await studentGetComments(query.id , query.token);
+        return data.data;
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not load the questions'));
+    }
+})
+
+export const studentFetchReplies = createAsyncThunk<Comment[] , IdQuery , {rejectValue:string}>('student/comment/fetchReplies' , async (query , {rejectWithValue})=>{
+    try{
+        const data = await studentGetReplies(query.id , query.token);
+        return data.data;
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not load the replies'));
     }
 })

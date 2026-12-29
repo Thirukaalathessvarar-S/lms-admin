@@ -4,7 +4,8 @@ import toast from 'react-hot-toast'
 import {useNavigate} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
-import {fetchCategories , saveCourse} from '../../store/asyncThunk/courseThunk.ts'
+import {saveCourse} from '../../store/asyncThunk/courseThunk.ts'
+import {fetchCategories} from '../../store/asyncThunk/categoryThunk.ts'
 import {courseSchema} from '../../validation/courseSchema.ts'
 import {collectErrors} from '../../utils/collectErrors.ts'
 import {checkFiles , MAX_COVER_BYTES} from '../../utils/fileCheck.ts'
@@ -12,29 +13,35 @@ import {levelOptions} from '../../constants/menuProps.ts'
 import {Modal} from './Modal.tsx'
 import {Input} from '../common/Input.tsx'
 import {Select} from '../common/Select.tsx'
+import {SearchSelect} from '../common/SearchSelect.tsx'
 import {Button} from '../common/Button.tsx'
 import {FileInput} from '../common/FileInput.tsx'
 import {CourseCover} from '../common/CourseCover.tsx'
 import type {CourseErrors , CourseField , CourseModalProps , CourseValues} from '../../interfaces/types.ts'
 
+const LONG_LIST = 15;
+
 export function CourseModal({course , waiting , onClose} : CourseModalProps){
     const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();
     const {accessToken , user} = useSelector((state:RootState)=>state.auth);
-    const {categories , saving} = useSelector((state:RootState)=>state.course);
+    const saving = useSelector((state:RootState)=>state.course.saving);
+    const {items:categories , loading:categoriesLoading} = useSelector((state:RootState)=>state.category);
     const start = {...course , ...Object.fromEntries(Object.entries(waiting ?? {}).filter((entry)=>entry[1]!==null))};
     const [errors , setErrors] = useState<CourseErrors>({});
     const [title , setTitle] = useState<string>(start.title ?? '');
     const [category , setCategory] = useState<string>(start.category ?? '');
     const [cover , setCover] = useState<string>(start.thumbnailUrl ?? '');
-    const [pickCount , setPickCount] = useState<number>(0);
     const [coverFile , setCoverFile] = useState<File | null>(null);
     const [preview , setPreview] = useState<string>('');
     const [fileError , setFileError] = useState<string>('');
+    const categoryOptions = categories.map((item)=>({value:item.name , label:item.name}));
+    // an older course may spell its category with other capitals
+    const listedCategory = categories.find((item)=>item.name.toLowerCase()===category.toLowerCase())?.name ?? '';
     const needsApproval = user?.role==='teacher' && (course?.status==='approved' || course?.status==='unpublished');
 
     useEffect(()=>{
-        const request = dispatch(fetchCategories());
+        const request = dispatch(fetchCategories(accessToken ?? ''));
         return ()=>{
             request.abort();
         };
@@ -69,10 +76,8 @@ export function CourseModal({course , waiting , onClose} : CourseModalProps){
         setErrors((prev)=>({...prev , [field]:''}));
     }
 
-    // a new key makes the field show the picked word
     function handlePickCategory(name:string){
         setCategory(name);
-        setPickCount(pickCount + 1);
         clearError('category');
     }
 
@@ -83,7 +88,7 @@ export function CourseModal({course , waiting , onClose} : CourseModalProps){
             setErrors({});
             const thumbnailUrl = values.thumbnailUrl ?? '';
             const body = {title:values.title , description:values.description , category:values.category , level:values.level , price:values.price};
-            const saved = await dispatch(saveCourse({id:course?.id , body:thumbnailUrl==='' && !course ? body : {...body , thumbnailUrl} , coverFile , token:accessToken ?? ''})).unwrap();
+            const saved = await dispatch(saveCourse({id:course?.id , body:thumbnailUrl==='' && (!course || course.status!=='draft') ? body : {...body , thumbnailUrl} , coverFile , token:accessToken ?? ''})).unwrap();
             toast.success(saved.revisionId ? 'change saved, send it for approval when ready' : 'course saved');
             onClose();
             if(!course){
@@ -112,9 +117,12 @@ export function CourseModal({course , waiting , onClose} : CourseModalProps){
                     <div className="w-[60%] max-md:w-[100%] flex flex-col gap-[18px]">
                         <Input label="Title" name="title" defaultValue={title} isRequired={true} error={errors.title} onChange={(value)=>{setTitle(value);clearError('title')}}></Input>
                         <Input label="Description" name="description" defaultValue={start.description} isTextarea={true} isRequired={true} error={errors.description} onChange={()=>clearError('description')}></Input>
-                        <div className="flex flex-col gap-[8px]">
-                            <Input key={pickCount} label="Category" name="category" defaultValue={category} isRequired={true} error={errors.category} onChange={(value)=>{setCategory(value);clearError('category')}}></Input>
-                            {categories.length > 0 && <div className="flex flex-wrap gap-[8px]">{categories.slice(0 , 8).map((name)=><Button key={name} label={name} variant={name===category ? 'chip-active' : 'chip'} onClick={()=>handlePickCategory(name)}></Button>)}</div>}
+                        <div key={`category-${categories.length}`} className="flex flex-col gap-[8px]">
+                            {categories.length > LONG_LIST ?
+                                <SearchSelect label="Category" name="category" options={categoryOptions} defaultValue={listedCategory} isRequired={true} error={errors.category} onChange={handlePickCategory}></SearchSelect>
+                                : <Select label="Category" name="category" options={categoryOptions} defaultValue={listedCategory} isRequired={true} error={errors.category} onChange={handlePickCategory}></Select>
+                            }
+                            {!categoriesLoading && categories.length===0 && <p className="small-text">No categories yet. An admin adds them on the Categories page.</p>}
                         </div>
                     </div>
                     <div className="w-[36%] max-md:w-[100%] flex flex-col gap-[18px]">

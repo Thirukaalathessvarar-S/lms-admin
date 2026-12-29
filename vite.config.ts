@@ -34,6 +34,7 @@ function pyodideFiles(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react() , tailwindcss() , pyodideFiles()],
-  server: { port: 5174 , strictPort: true },
+  // 5174 is tried first , a taken port moves to the next free one
+  server: { port: 5174 },
   optimizeDeps: { exclude: ['pyodide'] },
 })

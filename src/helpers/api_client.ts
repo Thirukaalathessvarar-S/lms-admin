@@ -84,3 +84,9 @@ export const getText = async (
   const response = await uploadClient.get(url, { responseType: 'text' });
   return response.data as string;
 };
+
+// FILE (a pdf download , the interceptor gives back the blob)
+export const getFile = (
+  url: string,
+  config: AxiosRequestConfig = {}
+) => apiClient.get(url, { ...config, responseType: 'blob' }) as unknown as Promise<Blob>;

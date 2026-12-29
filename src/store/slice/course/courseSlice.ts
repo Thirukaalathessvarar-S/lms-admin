@@ -1,5 +1,5 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
-import {fetchCourses , fetchMyCourses , fetchPendingCourses , fetchCourse , saveCourse , deleteCourse , setCourseStatus , fetchCategories , fetchTotals , fetchWaiting} from '../../asyncThunk/courseThunk.ts'
+import {fetchCourses , fetchMyCourses , fetchPendingCourses , fetchCourse , saveCourse , deleteCourse , setCourseStatus ,  fetchTotals , fetchWaiting} from '../../asyncThunk/courseThunk.ts'
 import {fetchPendingReviews , fetchPendingRevisions , setReviewStatus , setRevisionStatus} from '../../asyncThunk/reviewThunk.ts'
 import type {CourseState} from '../../../interfaces/types.ts'
 
@@ -10,7 +10,6 @@ const initialState: CourseState = {
     mineTotal:0,
     pending:[],
     pendingTotal:0,
-    categories:[],
     totals:null,
     waiting:{courses:0 , changes:0 , reviews:0},
     detail:null,
@@ -89,9 +88,6 @@ const courseSlice = createSlice({
                     return;
                 }
                 state.error = action.payload ?? 'something went wrong';
-            })
-            .addCase(fetchCategories.fulfilled , (state , action)=>{
-                state.categories = action.payload;
             })
             .addCase(fetchWaiting.fulfilled , (state , action)=>{
                 state.waiting = action.payload;

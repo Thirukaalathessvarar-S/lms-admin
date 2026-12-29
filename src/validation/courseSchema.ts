@@ -11,6 +11,10 @@ export const courseSchema = yup.object({
     thumbnailUrl:optionalWebAddress('Cover picture link')
 })
 
+export const categorySchema = yup.object({
+    name:textRule('Category name' , 1 , 50)
+})
+
 export const lessonSchema = yup.object({
     title:textRule('Lesson title' , 1 , 120),
     order:wholeNumber('Order' , 1 , 500),
@@ -46,3 +50,12 @@ export const noteSchema = textRule('Note' , 1 , 2000);
 export const commentSchema = textRule('Question' , 1 , 2000);
 
 export const codeSchema = textRule('Certificate code' , 1 , 100);
+
+// student side
+export const reviewSchema = yup.object({
+    rating:wholeNumber('Rating' , 1 , 5),
+    body:textRule('Review' , 1 , 2000)
+})
+
+// a certificate code , like 3f9a-1c07-b2de (older ones are 40 letters and digits)
+export const studentCodeSchema = yup.string().trim().lowercase().required('Certificate code is required').matches(/^([0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}|[0-9a-f]{40})$/ , 'Certificate code looks like 3f9a-1c07-b2de , check for a missing part');

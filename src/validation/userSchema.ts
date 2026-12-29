@@ -19,3 +19,10 @@ export const staffSchema = yup.object({
     password:passwordRule('Password'),
     role:yup.string<'admin' | 'teacher'>().required('Role is required').oneOf(['admin' , 'teacher'] , 'Role must be admin or instructor')
 })
+
+// student side
+export const studentProfileSchema = yup.object({
+    firstName:textRule('First name' , 1 , 50),
+    lastName:textRule('Last name' , 1 , 50),
+    avatarUrl:yup.string().trim().url('Photo link must be a full link, starting with https://').max(2048 , 'Photo link must be at most 2048 characters')
+})

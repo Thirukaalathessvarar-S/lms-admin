@@ -3,6 +3,7 @@ export const AUTH = 'auth';
 export const USER = 'users';
 export const PUBLIC = 'public';
 export const COURSE = 'courses';
+export const CATEGORY = 'categories';
 export const LESSON = 'lessons';
 export const LESSON_COMMENT = 'lesson-comments';
 export const LIVE_CLASS = 'live-classes';
@@ -21,3 +22,6 @@ export const EXAM_OVERRIDE = 'exam-overrides';
 export const QUIZ_ANSWER = 'quiz-answers';
 export const BATCH = 'batches';
 export const DATASET = 'datasets';
+
+// student side
+export const ENROLLMENT = 'enrollments';

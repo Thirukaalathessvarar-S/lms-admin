@@ -4,13 +4,15 @@ import type {AppDispatch , RootState} from '../store/store.ts'
 import {fetchUsers} from '../store/asyncThunk/userThunk.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import usePager from '../hooks/UsePager.ts'
-import {fullName} from '../utils/names.ts'
+import {hasRole} from '../utils/roles.ts'
+import {userRoleOptions} from '../constants/menuProps.ts'
 import {UserRow} from '../components/card/UserRow.tsx'
 import {StaffModal} from '../components/modal/StaffModal.tsx'
 import {DataTable} from '../components/common/DataTable.tsx'
 import {PageHead} from '../components/common/PageHead.tsx'
 import {Pagination} from '../components/common/Pagination.tsx'
 import {Input} from '../components/common/Input.tsx'
+import {Select} from '../components/common/Select.tsx'
 import {Button} from '../components/common/Button.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
@@ -25,25 +27,39 @@ export function Users(){
     const {items , total , loading , error} = useSelector((state:RootState)=>state.user);
     const {page , skip , setPage} = usePager(PAGE_SIZE , total , loading);
     const [search , setSearch] = useState<string>('');
+    const [role , setRole] = useState<string>('');
     const [isAdding , setAdding] = useState<boolean>(false);
-    const query = {skip , limit:PAGE_SIZE , token:accessToken ?? ''};
-    const shown = items.filter((item)=>`${fullName(item)} ${item.email}`.toLowerCase().includes(search.trim().toLowerCase()));
+    const query = {skip , limit:PAGE_SIZE , search:search.trim() || undefined , role:role || undefined , token:accessToken ?? ''};
 
+    // waits for a short pause , so typing does not send one request per letter
     useEffect(()=>{
-        const request = dispatch(fetchUsers(query));
+        let request : {abort:()=>void} | null = null;
+        const timer = setTimeout(()=>{
+            request = dispatch(fetchUsers(query));
+        },300);
         return ()=>{
-            request.abort();
+            clearTimeout(timer);
+            request?.abort();
         };
-    },[page , accessToken])
+    },[page , search , role , accessToken])
+
+    // a new search starts on the first page
+    function handleFilter(setValue:(value:string)=>void , value:string){
+        setValue(value);
+        setPage(1);
+    }
 
     return(
         <section id="users" className="flex flex-col gap-[24px]">
-            <PageHead title="Users" text="Students, teachers and admins.">{user?.role==='super_admin' && <Button label="Add staff" icon="fa-solid fa-user-plus" onClick={()=>setAdding(true)}></Button>}</PageHead>
-            <div className="w-[36%] max-lg:w-[60%] max-sm:w-[100%]"><Input label={total > PAGE_SIZE ? 'Search on this page' : 'Search'} name="search" placeholder="Name or email" onChange={setSearch}></Input></div>
+            <PageHead title="Users" text="Students, teachers and admins.">{hasRole(user?.role , 'admin') && <Button label="Add staff" icon="fa-solid fa-user-plus" onClick={()=>setAdding(true)}></Button>}</PageHead>
+            <div className="flex flex-wrap gap-[16px]">
+                <div className="w-[36%] max-lg:w-[60%] max-sm:w-[100%]"><Input label="Search" name="search" placeholder="Name or email" onChange={(value)=>handleFilter(setSearch , value)}></Input></div>
+                <div className="w-[20%] max-lg:w-[36%] max-sm:w-[100%]"><Select label="Show" name="role" options={userRoleOptions.slice(1)} isAnyAllowed={true} placeholder="Everyone" onChange={(value)=>handleFilter(setRole , value)}></Select></div>
+            </div>
             {loading && <Loader kind="rows" count={6}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchUsers(query))}></ErrorState>}
-            {!loading && error==='' && shown.length===0 && <p>Nobody here matches.</p>}
-            {!loading && error==='' && shown.length > 0 && <DataTable columns={columns}>{shown.map((item)=><UserRow key={item.id} user={item}></UserRow>)}</DataTable>}
+            {!loading && error==='' && items.length===0 && <p>Nobody here matches.</p>}
+            {!loading && error==='' && items.length > 0 && <DataTable columns={columns}>{items.map((item)=><UserRow key={item.id} user={item}></UserRow>)}</DataTable>}
             {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={setPage}></Pagination>}
             {isAdding && <StaffModal onClose={()=>setAdding(false)}></StaffModal>}
         </section>

@@ -13,3 +13,11 @@ export function safeNext(next:string | null){
 export function publicLink(path:string){
     return `${PUBLIC_URL}${path}`;
 }
+
+export function registerPath(path:string){
+    return `/register?next=${encodeURIComponent(path)}`;
+}
+
+export function isId(text:string){
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text);
+}

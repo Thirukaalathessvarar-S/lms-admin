@@ -1,5 +1,5 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
-import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , postCoverUpload , putStorageFile , getUsers , getPublicCategories , getPendingReviews , getPendingRevisions} from '../../helpers/backend_helper.ts'
+import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , postCoverUpload , putStorageFile , getUsers ,  getPendingReviews , getPendingRevisions} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import {fileTypeOf} from '../../utils/fileCheck.ts'
 import type {PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts , CoverUploadLink} from '../../interfaces/types.ts'
@@ -87,20 +87,10 @@ export const setCourseStatus = createAsyncThunk<Course , CourseActionQuery , {re
     }
 })
 
-export const fetchCategories = createAsyncThunk<string[] , void , {rejectValue:string}>('course/fetchCategories' , async (_ , {rejectWithValue})=>{
-    try{
-        const data = await getPublicCategories();
-        return data.data;
-    }
-    catch(err){
-        return rejectWithValue(errorMessage(err , 'could not load the categories'));
-    }
-})
-
 // only the totals of the first page are used , the api has no route for counts
 export const fetchTotals = createAsyncThunk<{courses:number; users:number} , string , {rejectValue:string}>('course/fetchTotals' , async (token , {rejectWithValue})=>{
     try{
-        const [courses , users] = await Promise.all([getCourses(0 , 1 , token) , getUsers(0 , 1 , token)]);
+        const [courses , users] = await Promise.all([getCourses(0 , 1 , token) , getUsers(0 , 1 , undefined , undefined , token)]);
         return {courses:courses.total ?? 0 , users:users.total ?? 0};
     }
     catch(err){

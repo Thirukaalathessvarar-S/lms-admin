@@ -1,6 +1,8 @@
 import { get, post, put, patch, del, putFile, getText } from './api_client';
 import * as url from './url_helper';
 import type { CourseBody, LessonBody, LiveClassBody, QuizBody, AssignmentBody, ChangedFields, ExamBody, StaffBody, ProfileBody, PasswordBody, OverrideBody, CodeSelection, AnswerKind } from '../interfaces/types';
+import {getFile} from './api_client'
+import type {ReviewBody , PublicCourseQuery , SubmittedAnswer , AnswerValue , StoredFile} from '../interfaces/types'
 
 const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
 
@@ -12,12 +14,19 @@ export const postForgotPassword = (email: string) => post(`/${url.AUTH}/forgot-p
 export const getMe = (token: string) => get(`/${url.USER}/me`, auth(token));
 export const updateMe = (data: ProfileBody, token: string) => patch(`/${url.USER}/me`, data, auth(token));
 export const postChangePassword = (data: PasswordBody, token: string) => post(`/${url.USER}/me/change-password`, data, auth(token));
-export const getUsers = (skip: number, limit: number, token: string) => get(`/${url.USER}`, { ...auth(token), params: { skip, limit } });
+export const getUsers = (skip: number, limit: number, search: string | undefined, role: string | undefined, token: string) => get(`/${url.USER}`, { ...auth(token), params: { skip, limit, search, role } });
 export const postStaffUser = (data: StaffBody, token: string) => post(`/${url.USER}`, data, auth(token));
 export const updateUserStatus = (id: string, action: string, token: string) => patch(`/${url.USER}/${id}/${action}`, undefined, auth(token));
 
 // Public
 export const getPublicCategories = () => get(`/${url.PUBLIC}/${url.COURSE}/categories`);
+
+// Category
+export const getCategories = (token: string) => get(`/${url.CATEGORY}`, auth(token));
+export const postCategory = (data: { name: string; coverUrl?: string }, token: string) => post(`/${url.CATEGORY}`, data, auth(token));
+export const updateCategory = (id: string, data: { coverUrl?: string }, token: string) => patch(`/${url.CATEGORY}/${id}`, data, auth(token));
+export const deleteCategory = (id: string, token: string) => del(`/${url.CATEGORY}/${id}`, auth(token));
+export const postCategoryCoverUpload = (file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.CATEGORY}/cover-uploads`, file, auth(token));
 
 // Course
 export const getCourses = (skip: number, limit: number, token: string) => get(`/${url.COURSE}`, { ...auth(token), params: { skip, limit } });
@@ -147,3 +156,80 @@ export const getNotifications = (skip: number, limit: number, token: string) => 
 export const getUnreadCount = (token: string) => get(`/${url.NOTIFICATION}/unread-count`, auth(token));
 export const updateNotificationRead = (id: string, token: string) => patch(`/${url.NOTIFICATION}/${id}/read`, undefined, auth(token));
 export const updateReadAll = (token: string) => patch(`/${url.NOTIFICATION}/read-all`, undefined, auth(token));
+
+// student side
+export const postRegister = (data: { firstName: string; lastName: string; email: string; password: string }) => post(`/${url.AUTH}/register`, data);
+
+export const postResetPassword = (token: string, newPassword: string) => post(`/${url.AUTH}/reset-password`, { token, newPassword });
+
+export const postVerifyEmail = (token: string) => post(`/${url.AUTH}/verify-email`, { token });
+
+export const postResendVerification = (email: string) => post(`/${url.AUTH}/resend-verification`, { email });
+
+// Public
+export const getPublicCourses = (query: PublicCourseQuery) => get(`/${url.PUBLIC}/${url.COURSE}`, { params: query });
+
+export const getPublicCourse = (slug: string) => get(`/${url.PUBLIC}/${url.COURSE}/${slug}`);
+
+export const getPublicLessons = (slug: string) => get(`/${url.PUBLIC}/${url.COURSE}/${slug}/lessons`);
+
+export const getPublicReviews = (slug: string, skip: number, limit: number) => get(`/${url.PUBLIC}/${url.COURSE}/${slug}/reviews`, { params: { skip, limit } });
+
+export const getLessonPreview = (lessonId: string) => get(`/${url.PUBLIC}/${url.LESSON}/${lessonId}/preview`);
+
+export const getPublicTeacher = (teacherId: string) => get(`/${url.PUBLIC}/teachers/${teacherId}`);
+
+export const updateProgress = (id: string, fromSeconds: number, toSeconds: number, token: string) => patch(`/${url.LESSON}/${id}/progress`, { fromSeconds, toSeconds }, auth(token));
+
+// Lesson comments (q&a)
+export const studentGetComments = (lessonId: string, token: string) => get(`/${url.LESSON}/${lessonId}/comments`, { ...auth(token), params: { limit: 50 } });
+
+export const studentGetReplies = (commentId: string, token: string) => get(`/${url.LESSON_COMMENT}/${commentId}/replies`, { ...auth(token), params: { limit: 50 } });
+
+// Enrollment
+export const postEnrollment = (courseId: string, token: string) => post(`/${url.ENROLLMENT}`, { courseId }, auth(token));
+
+export const getMyEnrollments = (skip: number, limit: number, token: string) => get(`/${url.ENROLLMENT}/mine`, { ...auth(token), params: { skip, limit } });
+
+export const cancelEnrollment = (id: string, token: string) => patch(`/${url.ENROLLMENT}/${id}/cancel`, undefined, auth(token));
+
+// Review
+export const getMyReview = (courseId: string, token: string) => get(`/${url.COURSE}/${courseId}/${url.REVIEW}/mine`, auth(token));
+
+export const postReview = (data: ReviewBody, token: string) => post(`/${url.REVIEW}`, data, auth(token));
+
+export const updateReview = (id: string, data: { rating: number; body: string }, token: string) => patch(`/${url.REVIEW}/${id}`, data, auth(token));
+
+export const postQuizAttempt = (quizId: string, token: string) => post(`/${url.QUIZ}/${quizId}/attempts`, undefined, auth(token));
+
+export const getMyQuizAttempts = (quizId: string, token: string) => get(`/${url.QUIZ}/${quizId}/attempts/mine`, auth(token));
+
+export const postQuizSubmit = (attemptId: string, answers: SubmittedAnswer[], token: string) => post(`/${url.QUIZ_ATTEMPT}/${attemptId}/submit`, { answers }, auth(token));
+
+export const getMySubmission = (assignmentId: string, token: string) => get(`/${url.ASSIGNMENT}/${assignmentId}/submission`, auth(token));
+
+export const putSubmission = (assignmentId: string, textAnswer: string, files: StoredFile[], token: string) => put(`/${url.ASSIGNMENT}/${assignmentId}/submission`, { textAnswer, files }, auth(token));
+
+export const postSubmissionUpload = (assignmentId: string, file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.ASSIGNMENT}/${assignmentId}/submission/uploads`, file, auth(token));
+
+export const postSubmissionSubmit = (assignmentId: string, token: string) => post(`/${url.ASSIGNMENT}/${assignmentId}/submission/submit`, undefined, auth(token));
+
+export const postExamAttempt = (examId: string, token: string) => post(`/${url.EXAM}/${examId}/attempts`, undefined, auth(token));
+
+export const getMyExamAttempts = (examId: string, token: string) => get(`/${url.EXAM}/${examId}/attempts/mine`, auth(token));
+
+export const putExamAnswer = (attemptId: string, questionId: string, answer: AnswerValue | null, token: string) => put(`/${url.EXAM_ATTEMPT}/${attemptId}/answers/${questionId}`, { answer }, auth(token));
+
+export const studentGetExamAnswerFile = (id: string, key: string, token: string) => get(`/${url.EXAM_ANSWER}/${id}/file`, { ...auth(token), params: { key } });
+
+export const postExamAnswerUpload = (attemptId: string, questionId: string, file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.EXAM_ATTEMPT}/${attemptId}/answers/${questionId}/uploads`, file, auth(token));
+
+export const postExamSubmit = (attemptId: string, token: string) => post(`/${url.EXAM_ATTEMPT}/${attemptId}/submit`, undefined, auth(token));
+
+// Batches
+export const getMyBatch = (courseId: string, token: string) => get(`/${url.COURSE}/${courseId}/${url.BATCH}/mine`, auth(token));
+
+// Certificate
+export const getMyCertificates = (skip: number, limit: number, token: string) => get(`/${url.CERTIFICATE}/mine`, { ...auth(token), params: { skip, limit } });
+
+export const getCertificateFile = (id: string, token: string) => getFile(`/${url.CERTIFICATE}/${id}/download`, auth(token));

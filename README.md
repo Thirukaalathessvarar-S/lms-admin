@@ -1,6 +1,6 @@
 # lms-admin
 
-The staff site of the LMS, for teachers, admins and the super admin. It only shows data and sends actions: all rules, rights and the database live in `lms-backend`.
+The signed-in app of the LMS, for students, teachers, admins and the super admin. Each role sees its own menu and pages. It only shows data and sends actions: all rules, rights and the database live in `lms-backend`.
 
 ## Start
 

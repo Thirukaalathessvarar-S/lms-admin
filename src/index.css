@@ -1312,6 +1312,11 @@ body .toast {
     mx-auto;
 }
 
+/* student pages bring their own page width , inside the frame they fill the space beside the menu */
+.admin-width .container:not(.join-bar) {
+    @apply w-[100%];
+}
+
 .side-group {
     @apply
     px-[14px]
@@ -1460,4 +1465,357 @@ body .toast {
 .row-card button:disabled {
     @apply
     bg-(color:--bg);
+}
+
+/* categories */
+/* a category picture is square and shown whole , whatever its shape */
+.category-cover .cover {
+    @apply
+    aspect-square;
+}
+
+.category-cover .cover-photo {
+    @apply
+    object-contain
+    bg-(color:--bg);
+}
+
+.category-card {
+    @apply
+    flex
+    flex-col
+    gap-[12px]
+    w-[31%]
+    max-lg:w-[48%]
+    max-sm:w-[100%]
+    rounded-[16px]
+    border-[1px]
+    border-(color:--surface)
+    p-[16px];
+}
+
+/* student side */
+
+#root {
+    overflow-x: clip;
+}
+
+.green-icon {
+    @apply
+    text-[color:var(--primary)];
+}
+
+.btn, .btn-secondary, .btn-cream, .btn-danger {
+    @apply
+    inline-flex
+    py-[var(--btn-py)]
+    cursor-pointer
+    items-center
+    justify-center
+    gap-[8px]
+    rounded-[10px]
+    bg-(color:--primary)
+    px-[var(--btn-px)]
+    text-[length:var(--btn-size)]
+    leading-[calc(var(--btn-size)+6px)]
+    font-bold
+    text-center
+    text-[color:var(--on-dark)]
+    hover:bg-(color:--subheadline)
+    disabled:cursor-not-allowed
+    disabled:bg-(color:--surface)
+    disabled:text-[color:var(--headline)];
+}
+
+.fact-panel .btn-quiet, .sage .btn-quiet {
+    @apply
+    text-[color:var(--headline)];
+}
+
+.btn-cream {
+    @apply
+    bg-(color:--bg)
+    text-[color:var(--headline)]
+    hover:bg-(color:--headline)
+    hover:text-[color:var(--on-dark)];
+}
+
+.cover-plain {
+    @apply
+    bg-(color:--bg)
+    text-[color:var(--headline)];
+}
+
+.cover-plain .cover-icon {
+    @apply
+    text-[color:var(--teak)];
+}
+
+.fact-panel .progress-track, .sage .progress-track {
+    @apply
+    bg-(color:--bg);
+}
+
+.input-icon {
+    @apply
+    pl-[44px];
+}
+
+.nav-link {
+    @apply
+    inline-flex
+    items-center
+    gap-[8px]
+    py-[10px]
+    cursor-pointer
+    text-[length:var(--input-size)]
+    leading-[calc(var(--input-size)+6px)]
+    font-semibold
+    whitespace-nowrap
+    text-[color:var(--headline)]
+    underline
+    decoration-transparent
+    decoration-2
+    underline-offset-8
+    hover:decoration-(--primary);
+}
+
+.nav-link-active {
+    @apply
+    text-[color:var(--subheadline)]
+    decoration-(--primary);
+}
+
+.side-link {
+    @apply
+    flex
+    items-center
+    gap-[12px]
+    shrink-0
+    py-[11px]
+    max-sm:py-[8px]
+    px-[14px]
+    max-sm:px-[10px]
+    cursor-pointer
+    rounded-[10px]
+    text-[length:var(--input-size)]
+    leading-[calc(var(--input-size)+6px)]
+    font-semibold
+    whitespace-nowrap
+    text-[color:var(--headline)]
+    hover:bg-(color:--surface);
+}
+
+.side-link-active {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)]
+    hover:bg-(color:--secondary);
+}
+
+.hotspot-dot {
+    @apply
+    absolute
+    p-[8px]
+    -translate-x-1/2
+    -translate-y-1/2
+    rounded-full
+    border-[3px]
+    border-(color:--on-dark)
+    bg-(color:--primary);
+}
+
+.search-icon {
+    @apply
+    absolute
+    left-[14px]
+    top-[50%]
+    -translate-y-1/2
+    z-[1]
+    text-[color:var(--headline)];
+}
+
+.search-input {
+    @apply pr-[56px];
+}
+
+.search-button {
+    @apply
+    absolute
+    right-[6px]
+    top-[50%]
+    -translate-y-1/2;
+}
+
+.menu-panel-left {
+    @apply
+    left-[0px]
+    right-auto;
+}
+
+.feature-icon {
+    @apply
+    text-[length:var(--cover-icon-size)]
+    leading-[calc(var(--cover-icon-size)+4px)]
+    text-[color:var(--teak)];
+}
+
+.section-tight {
+    padding-top:0px;
+}
+
+.section-first {
+    padding-bottom:0px;
+}
+
+.card-picked .card-head {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.card-picked .card-head .card-title, .card-picked .card-head .small-text {
+    color:var(--on-dark);
+}
+
+.lesson-row {
+    @apply
+    flex
+    items-start
+    gap-[10px]
+    w-[100%]
+    py-[10px]
+    px-[12px]
+    cursor-pointer
+    rounded-[10px]
+    text-left
+    text-[color:var(--headline)]
+    hover:bg-(color:--surface);
+}
+
+.lesson-row:hover .small-text {
+    color:var(--headline);
+}
+
+.lesson-row-active, .lesson-row-active:hover {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.lesson-row-active .label, .lesson-row-active .small-text, .lesson-row-active:hover .small-text {
+    color:var(--on-dark);
+}
+
+.star-button {
+    @apply
+    p-[4px]
+    cursor-pointer
+    text-[length:var(--h2-size)]
+    leading-[var(--h2-size)]
+    text-[color:var(--accent)];
+}
+
+.number-chip {
+    @apply
+    inline-flex
+    justify-center
+    items-center
+    gap-[6px]
+    py-[8px]
+    px-[12px]
+    cursor-pointer
+    rounded-[10px]
+    bg-(color:--bg)
+    text-[length:var(--small-size)]
+    leading-[calc(var(--small-size)+4px)]
+    font-bold
+    text-[color:var(--headline)];
+}
+
+.number-chip-active {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.side-link i {
+    color:var(--teak);
+}
+
+.side-link-active i {
+    color:var(--on-dark);
+}
+
+.meta-icon {
+    @apply
+    text-[color:var(--teak)];
+}
+
+.rating-number {
+    @apply
+    font-bold;
+}
+
+.body-text {
+    @apply
+    text-[color:var(--headline)];
+}
+
+.review-card {
+    @apply
+    flex
+    flex-col
+    gap-[12px]
+    rounded-[16px]
+    bg-(color:--secondary)
+    p-[20px]
+    max-sm:p-[16px]
+    text-[color:var(--on-dark)];
+}
+
+.review-card .label, .review-card .small-text {
+    color:var(--on-dark);
+}
+
+.review-card .avatar {
+    @apply
+    bg-(color:--bg)
+    text-[color:var(--headline)];
+}
+
+.stat-compact {
+    @apply
+    max-sm:flex-col
+    max-sm:items-start
+    max-sm:gap-[6px]
+    max-sm:p-[12px];
+}
+
+.join-bar {
+    @apply
+    hidden
+    max-sm:flex
+    sticky
+    bottom-[0px]
+    z-[45]
+    justify-between
+    items-center
+    gap-[12px]
+    mt-[24px]
+    rounded-[16px]
+    bg-(color:--bg)
+    shadow-[0px_-6px_20px_0px_rgb(31_45_61_/_0.14)]
+    py-[12px]
+    px-[16px];
+}
+
+.fact-panel .link, .sage .link {
+    @apply
+    text-[color:var(--headline)]
+    underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+[data-aos] { transform:none; transition:none;}
 }
