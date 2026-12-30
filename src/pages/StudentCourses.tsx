@@ -2,7 +2,7 @@ import {useEffect} from 'react'
 import {useSearchParams} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../store/store.ts'
-import {fetchPublicCourses , fetchSuggestedCourses} from '../store/asyncThunk/publicThunk.ts'
+import {fetchCategories , fetchPublicCourses , fetchSuggestedCourses} from '../store/asyncThunk/publicThunk.ts'
 import {countWord} from '../utils/format.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {CourseFilter} from '../components/form/CourseFilter.tsx'
@@ -40,6 +40,15 @@ export function StudentCourses(){
         };
     },[searchParams])
 
+    // the names in the category filter
+    useEffect(()=>{
+        const request = dispatch(fetchCategories());
+        return ()=>{
+            request.abort();
+        };
+    },[])
+
+    const countText = loading ? 'Loading courses' : error==='' ? countWord(total , 'course') : '';
     const isNoMatch = !loading && error==='' && courses.length===0 && hasFilter;
 
     useEffect(()=>{
@@ -62,11 +71,7 @@ export function StudentCourses(){
     return(
         <section id="course-list" className="page">
             <div className="container flex flex-col gap-[24px]">
-                <div className="flex flex-wrap justify-between items-end gap-[12px]">
-                    <h1>{query.category ? `${query.category} Courses` : 'All Courses'}</h1>
-                    {!loading && error==='' && <p className="label">{countWord(total , 'course')}</p>}
-                </div>
-                <CourseFilter></CourseFilter>
+                <CourseFilter title={query.category ? `${query.category} Courses` : 'All Courses'} text={countText}></CourseFilter>
                 {loading && <Loader kind="cards" count={PAGE_SIZE}></Loader>}
                 {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPublicCourses(query))}></ErrorState>}
                 {isNoMatch &&
@@ -76,7 +81,7 @@ export function StudentCourses(){
                     </>
                 }
                 {!loading && error==='' && courses.length===0 && !hasFilter && <EmptyState icon="fa-solid fa-seedling" title="New Courses Are on the Way" text="There is no open course right now. Look again soon."><LinkButton to="/" label="Back to home"></LinkButton></EmptyState>}
-                {!loading && error==='' && courses.length > 0 && <div className="card-row">{courses.map((course)=><CourseCard key={course.id} course={course}></CourseCard>)}</div>}
+                {!loading && error==='' && courses.length > 0 && <div className="card-row">{courses.map((course)=><CourseCard key={course.id} course={course} aos="fade-up"></CourseCard>)}</div>}
                 {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={handlePage}></Pagination>}
             </div>
         </section>

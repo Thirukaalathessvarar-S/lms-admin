@@ -33,6 +33,7 @@ import studentLessonReducer from './slice/student/studentLessonSlice'
 import studentNotificationReducer from './slice/student/studentNotificationSlice'
 import studentQuizReducer from './slice/student/studentQuizSlice'
 import studentReviewReducer from './slice/student/studentReviewSlice'
+import studentSummaryReducer from './slice/student/studentSummarySlice'
 import studentUserReducer from './slice/student/studentUserSlice'
 import testimonialReducer from './slice/testimonial/testimonialSlice'
 import studentTestimonialReducer from './slice/student/studentTestimonialSlice'
@@ -85,6 +86,7 @@ const appReducer = combineReducers({
     studentNotification:studentNotificationReducer,
     studentQuiz:studentQuizReducer,
     studentReview:studentReviewReducer,
+    studentSummary:studentSummaryReducer,
     studentUser:studentUserReducer,
     public:publicReducer
 })

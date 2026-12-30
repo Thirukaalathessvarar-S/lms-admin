@@ -3,7 +3,7 @@ import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {countWord} from '../../utils/format.ts'
 import {ProgressBar} from '../../components/common/ProgressBar.tsx'
-import {Button} from '../../components/common/Button.tsx'
+import {Tabs} from '../../components/common/Tabs.tsx'
 import {CertificateDownload} from '../../components/button/CertificateDownload.tsx'
 import {LessonOutline} from './LessonOutline.tsx'
 import type {LessonOutlineProps} from '../../interfaces/types.ts'
@@ -36,9 +36,7 @@ export function LearnSide({lessonId , onPick} : LessonOutlineProps){
                     <div><CertificateDownload certificate={certificate}></CertificateDownload></div>
                 </div>
             }
-            <div className="flex flex-wrap gap-[8px]">
-                {panels.map((item)=><Button key={item.id} label={item.label} icon={item.icon} variant={item.id===panel ? 'chip-active' : 'chip'} onClick={()=>setSearchParams({panel:item.id})}></Button>)}
-            </div>
+            <Tabs items={panels} activeId={panel} onPick={(id)=>setSearchParams({panel:id})}></Tabs>
             <LessonOutline lessonId={lessonId} onPick={onPick}></LessonOutline>
         </aside>
     )

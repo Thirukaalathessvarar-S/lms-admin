@@ -63,7 +63,7 @@ export function QuizReview(){
     return(
         <div className="flex flex-col gap-[28px]">
             <PageHead title={quiz.title} text={`${lesson?.id===lessonId ? `${lesson.title} · ` : ''}pass at ${quiz.passPercent}%`} links={[{to:'/courses' , label:'Courses'} , ...(courseId==='' ? [] : [{to:`/courses/${courseId}?tab=quizzes` , label:'Quizzes'}])]}></PageHead>
-            <Tabs items={[{id:'attempts' , label:'Attempts'} , {id:'code' , label:'Code answers'}]} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></Tabs>
+            <Tabs items={[{id:'attempts' , label:'Attempts' , icon:'fa-solid fa-clipboard-list'} , {id:'code' , label:'Code answers' , icon:'fa-solid fa-code'}]} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></Tabs>
             {tab==='attempts' ? <QuizAttempts quizId={quizId}></QuizAttempts> : <CodeCheck kind="quiz" id={quizId}></CodeCheck>}
         </div>
     )

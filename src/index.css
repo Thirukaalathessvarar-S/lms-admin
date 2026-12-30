@@ -13,6 +13,7 @@
   --btn-size: 16px;
   --input-size: 16px;
   --stat-size: 30px;
+  --ring-size: 24px;
   --code-size: 14px;
   --icon-size: 20px;
   --cover-icon-size: 40px;
@@ -283,6 +284,25 @@ h3 {
     px-[14px];
 }
 
+/* every add button : a plus and words , no box */
+.btn-add {
+    @apply
+    inline-flex
+    items-center
+    gap-[10px]
+    shrink-0
+    py-[var(--btn-py)]
+    cursor-pointer
+    text-[length:var(--btn-size)]
+    leading-[calc(var(--btn-size)+6px)]
+    font-bold
+    whitespace-nowrap
+    text-[color:var(--link)]
+    hover:underline
+    underline-offset-4
+    disabled:cursor-not-allowed;
+}
+
 .btn-text {
     @apply
     inline-flex
@@ -363,6 +383,93 @@ h3 {
     @apply
     bg-(color:--secondary)
     text-[color:var(--on-dark)];
+}
+
+/* tabs with an icon and a line under the picked one */
+.line-tabs {
+    @apply
+    flex
+    overflow-x-auto
+    [scrollbar-width:none];
+}
+
+/* tabs in a column : the picked one is filled , with a bar on its left */
+.side-tab {
+    @apply
+    relative
+    flex
+    items-center
+    gap-[14px]
+    w-[100%]
+    py-[12px]
+    px-[18px]
+    cursor-pointer
+    overflow-hidden
+    rounded-[10px]
+    text-left
+    font-semibold
+    wrap-anywhere
+    text-[color:var(--text)]
+    hover:text-[color:var(--headline)]
+    hover:bg-(color:--card);
+}
+
+.side-tab-active {
+    @apply
+    bg-(color:--field)
+    text-[color:var(--headline)]
+    hover:bg-(color:--field);
+}
+
+.side-tab-active::before {
+    @apply
+    absolute
+    left-[0px]
+    top-[10px]
+    bottom-[10px]
+    w-[4px]
+    rounded-r-[4px]
+    bg-(color:--headline)
+    content-[''];
+}
+
+/* the line under the tabs , with room for one action at the right end */
+.line-bar {
+    @apply
+    flex
+    flex-wrap
+    items-center
+    justify-between
+    gap-x-[8px]
+    border-b
+    border-(color:--surface);
+}
+
+.line-tab {
+    @apply
+    inline-flex
+    items-center
+    gap-[8px]
+    shrink-0
+    py-[10px]
+    px-[16px]
+    border-b-[3px]
+    border-transparent
+    rounded-t-[10px]
+    cursor-pointer
+    text-[length:var(--small-size)]
+    leading-[calc(var(--small-size)+6px)]
+    font-bold
+    whitespace-nowrap
+    text-[color:var(--text)]
+    hover:text-[color:var(--headline)];
+}
+
+.line-tab-active {
+    @apply
+    border-b-(color:--headline)
+    bg-(color:--card)
+    text-[color:var(--headline)];
 }
 
 /* badges : always an icon and a word */
@@ -519,6 +626,14 @@ h3 {
     @apply flex-1;
 }
 
+/* a number without a card around it */
+.stat-plain {
+    @apply
+    flex
+    flex-col
+    text-[color:var(--headline)];
+}
+
 .dark-band {
     @apply
     bg-(color:--secondary)
@@ -652,6 +767,74 @@ h3 {
     py-[4px]
     rounded-full
     bg-(color:--primary);
+}
+
+/* the round version of the progress bar */
+.ring-track,
+.ring-bar {
+    @apply
+    fill-none
+    stroke-[14px]
+    stroke-(color:--surface);
+}
+
+.ring-bar {
+    @apply
+    stroke-(color:--primary);
+}
+
+.ring-number {
+    @apply
+    text-[length:var(--ring-size)]
+    leading-[calc(var(--ring-size)+4px)]
+    font-extrabold
+    font-manrope
+    text-[color:var(--headline)];
+}
+
+.welcome-progress {
+    @apply
+    flex
+    max-xl:flex-col
+    max-md:flex-row
+    justify-between
+    max-xl:justify-center
+    max-md:justify-start
+    max-sm:justify-between
+    items-center
+    max-xl:items-start
+    max-md:items-center
+    gap-[20px]
+    max-md:gap-[40px]
+    max-sm:gap-[20px]
+    w-[36%]
+    max-xl:w-[34%]
+    max-md:w-[100%];
+}
+
+/* a line beside the numbers , above them on a small screen */
+.welcome-line {
+    @apply
+    pl-[32px]
+    max-lg:pl-[24px]
+    max-md:pl-[0px]
+    max-md:pt-[24px]
+    border-l-[1px]
+    max-md:border-l-[0px]
+    max-md:border-t-[1px]
+    border-(color:--surface);
+}
+
+.welcome-ring {
+    @apply
+    flex
+    justify-end
+    max-xl:justify-start
+    max-sm:justify-end
+    w-[42%]
+    max-xl:w-[60%]
+    max-md:w-[30%]
+    max-sm:w-[36%];
 }
 
 /* form fields */
@@ -1044,15 +1227,6 @@ h3 {
 }
 
 /* ui kit parts that need more than utilities */
-.scroll-row {
-    @apply
-    flex
-    gap-[8px]
-    overflow-x-auto
-    p-[3px]
-    [scrollbar-width:none];
-}
-
 .card-row {
     @apply
     flex
@@ -1532,6 +1706,17 @@ body .toast {
     rounded-full;
 }
 
+.count-cell {
+    @apply
+    flex
+    items-center
+    gap-[8px]
+    text-[length:var(--small-size)]
+    leading-[calc(var(--small-size)+6px)]
+    font-semibold
+    text-[color:var(--headline)];
+}
+
 .data-menu {
     @apply
     ml-auto
@@ -1560,12 +1745,6 @@ body .toast {
     font-semibold
     wrap-anywhere
     text-[color:var(--headline)];
-}
-
-.pick-row-active {
-    @apply
-    bg-(color:--secondary)
-    text-[color:var(--on-dark)];
 }
 
 @media (max-width:1023px){
@@ -2065,6 +2244,14 @@ body .toast {
     max-sm:items-start
     max-sm:gap-[6px]
     max-sm:p-[12px];
+}
+
+.stat-plain .stat-compact {
+    @apply
+    max-xl:flex-col
+    max-xl:items-start
+    max-xl:gap-[6px]
+    max-sm:p-[0px];
 }
 
 .join-bar {

@@ -57,7 +57,7 @@ export function Users(){
 
     return(
         <section id="users" className="flex flex-col gap-[24px]">
-            <PageHead title="Users" text="Students, teachers and admins.">{hasRole(user?.role , 'admin') && <Button label="Add staff" icon="fa-solid fa-user-plus" onClick={()=>setAdding(true)}></Button>}</PageHead>
+            <PageHead title="Users" text="Students, teachers and admins.">{hasRole(user?.role , 'admin') && <Button label="Add staff" icon="fa-solid fa-user-plus" variant="btn-add" onClick={()=>setAdding(true)}></Button>}</PageHead>
             <div className="flex flex-wrap gap-[16px]">
                 <div className="w-[36%] max-lg:w-[60%] max-sm:w-[100%]"><Input label="Search" name="search" placeholder="Name or email" onChange={(value)=>handleFilter(setSearch , value)}></Input></div>
                 <div className="w-[20%] max-lg:w-[36%] max-sm:w-[100%]"><Select label="Show" name="role" options={userRoleOptions.slice(1)} isAnyAllowed={true} placeholder="Everyone" defaultValue={role} onChange={(value)=>handleFilter(setRole , value)}></Select></div>

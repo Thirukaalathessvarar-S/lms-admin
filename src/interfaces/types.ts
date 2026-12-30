@@ -1884,6 +1884,7 @@ export type StatBlockProps = {
     value:string | number;
     label:string;
     isCompact?:boolean;                 // three in one row on a phone , the icon sits above the number
+    isPlain?:boolean;                   // no card around it , it stands on the page
     isFilled?:boolean;
     rows?:InfoRow[];                    // splits the number into its parts
     percent?:number;                    // draws a bar under the number
@@ -1929,6 +1930,14 @@ export type TabsProps = {
     items:TabItem[];
     activeId:string;
     onPick:(id:string)=>void;
+    children?:React.ReactNode;          // one control at the right end of the row
+}
+
+export type SideTabsProps = {
+    items:TabItem[];
+    activeId:string;
+    onPick:(id:string)=>void;
+    rowAction?:(id:string)=>React.ReactNode;          // a menu beside each tab
 }
 
 export type PaginationProps = {
@@ -2538,6 +2547,7 @@ export type SearchBoxProps = {
     name:string;
     placeholder:string;
     defaultValue?:string;
+    isLive?:boolean;                    // searches while typing , without the arrow button
     onSearch:(text:string)=>void;
 }
 
@@ -2552,6 +2562,11 @@ export type StudentSectionHeadProps = {
     eyebrow?:string;
     title:string;
     text?:string;
+}
+
+export type CourseFilterProps = {
+    title:string;
+    text:string;
 }
 
 export type CourseCardProps = {
@@ -2876,6 +2891,45 @@ export type DashboardState = {
     loading:boolean;
     error:string;
     completion:{items:CourseCompletion[]; total:number; loading:boolean; error:string;};
+}
+
+// the student's own numbers on the home page
+export type StudentSummary = {
+    watchedSeconds:number;
+    lessonsThisWeek:number;
+    averageScorePercent:number | null;      // null until a first test has a mark
+}
+
+// one row of the course table on the home page
+export type StudentCourse = {
+    courseId:string;
+    title:string;
+    category:string;
+    teacherName:string;
+    progressPercent:number;
+    totalDurationSeconds:number;
+    lessonCount:number;
+    assignmentCount:number;
+    examCount:number;
+}
+
+export type StudentCourseQuery = {
+    skip:number;
+    limit:number;
+    search?:string;
+    token:string;
+}
+
+export type StudentSummaryState = {
+    summary:StudentSummary | null;
+    loading:boolean;
+    error:string;
+    courses:{items:StudentCourse[]; total:number; loading:boolean; error:string;};
+}
+
+export type ProgressRingProps = {
+    percent:number;
+    label:string;
 }
 
 export type DashboardRowProps = {

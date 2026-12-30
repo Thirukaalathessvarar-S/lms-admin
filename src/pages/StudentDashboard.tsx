@@ -2,7 +2,7 @@ import {useEffect} from 'react'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../store/store.ts'
 import {fetchCourseOutlook , fetchEnrolledCourses , fetchMyEnrollments} from '../store/asyncThunk/enrollmentThunk.ts'
-import {fetchMyCertificates} from '../store/asyncThunk/certificateThunk.ts'
+import {fetchStudentSummary} from '../store/asyncThunk/dashboardThunk.ts'
 import {studentFetchNotifications} from '../store/asyncThunk/notificationThunk.ts'
 import {activeCourseIds} from '../utils/activeCourses.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
@@ -11,8 +11,7 @@ import {ErrorState} from '../components/common/ErrorState.tsx'
 import {EmptyState} from '../components/common/EmptyState.tsx'
 import {LinkButton} from '../components/common/LinkButton.tsx'
 import {StudentWelcomeBanner} from './dashboard/StudentWelcomeBanner.tsx'
-import {CourseStats} from './dashboard/CourseStats.tsx'
-import {ContinueList} from './dashboard/ContinueList.tsx'
+import {StudentCourseTable} from './dashboard/StudentCourseTable.tsx'
 import {ComingUp} from './dashboard/ComingUp.tsx'
 import {RecentNews} from './dashboard/RecentNews.tsx'
 
@@ -24,7 +23,7 @@ export function StudentDashboard(){
     const idList = activeCourseIds(items).join(',');
 
     useEffect(()=>{
-        const requests = [dispatch(fetchMyEnrollments({skip:0 , limit:50 , token})) , dispatch(fetchMyCertificates({skip:0 , limit:20 , token})) , dispatch(studentFetchNotifications({skip:0 , limit:5 , token}))];
+        const requests = [dispatch(fetchMyEnrollments({skip:0 , limit:50 , token})) , dispatch(fetchStudentSummary(token)) , dispatch(studentFetchNotifications({skip:0 , limit:5 , token}))];
         return ()=>{
             requests.forEach((request)=>request.abort());
         };
@@ -54,8 +53,7 @@ export function StudentDashboard(){
             {items.length===0 ?
                 <EmptyState icon="fa-solid fa-compass" title="You Have Not Joined a Course Yet" text="Pick one that fits you. Courses open at once."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>
                 : <>
-                    <CourseStats></CourseStats>
-                    <ContinueList></ContinueList>
+                    {idList!=='' && <StudentCourseTable></StudentCourseTable>}
                     <ComingUp></ComingUp>
                 </>
             }

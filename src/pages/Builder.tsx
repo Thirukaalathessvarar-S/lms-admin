@@ -24,14 +24,14 @@ import {ReviewsTab} from './builder/ReviewsTab.tsx'
 import {ChangesTab} from './builder/ChangesTab.tsx'
 
 const tabs = [
-    {id:'lessons' , label:'Lessons'},
-    {id:'live' , label:'Live classes'},
-    {id:'quizzes' , label:'Quizzes'},
-    {id:'assignments' , label:'Assignments'},
-    {id:'exams' , label:'Exams'},
-    {id:'batches' , label:'Batches'},
-    {id:'students' , label:'Students'},
-    {id:'reviews' , label:'Reviews'}
+    {id:'lessons' , label:'Lessons' , icon:'fa-solid fa-circle-play'},
+    {id:'live' , label:'Live classes' , icon:'fa-solid fa-video'},
+    {id:'quizzes' , label:'Quizzes' , icon:'fa-solid fa-circle-question'},
+    {id:'assignments' , label:'Assignments' , icon:'fa-solid fa-file-pen'},
+    {id:'exams' , label:'Exams' , icon:'fa-solid fa-graduation-cap'},
+    {id:'batches' , label:'Batches' , icon:'fa-solid fa-users'},
+    {id:'students' , label:'Students' , icon:'fa-solid fa-user-graduate'},
+    {id:'reviews' , label:'Reviews' , icon:'fa-solid fa-star'}
 ];
 
 export function Builder(){
@@ -46,7 +46,7 @@ export function Builder(){
     const canEdit = !!course && (course.teacherId===user?.id || hasRole(user?.role , 'admin'));
     const status = course?.status ?? '';
     const hasChanges = open?.courseId===courseId;
-    const shownTabs = hasChanges ? [...tabs , {id:'changes' , label:'Changes'}] : tabs;
+    const shownTabs = hasChanges ? [...tabs , {id:'changes' , label:'Changes' , icon:'fa-solid fa-code-compare'}] : tabs;
     const picked = searchParams.get('tab') ?? 'lessons';
     const tab = shownTabs.some((item)=>item.id===picked) ? picked : 'lessons';
     usePageTitle(course?.title ?? 'Course');

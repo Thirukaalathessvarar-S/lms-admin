@@ -84,8 +84,8 @@ export function LiveTab({course} : CourseTabProps){
 
     return(
         <section id="live-classes" className="flex flex-col gap-[20px]">
-            <SectionHead title="Live Classes" text="A meeting link and a time. Changes here are live at once."><Button label="Add live class" icon="fa-solid fa-plus" onClick={()=>handleOpen('edit' , null)}></Button></SectionHead>
-            <div className="ml-auto"><FilterSelect items={[{id:'upcoming' , label:'Upcoming' , count:upcoming.length} , {id:'past' , label:'Past' , count:past.length} , {id:'cancelled' , label:'Cancelled' , count:cancelled.length} , {id:'deleted' , label:'Deleted' , count:deleted.length}]} activeId={view} onPick={setView}></FilterSelect></div>
+            <SectionHead title="Live Classes" text="A meeting link and a time. Changes here are live at once."><Button label="Add live class" icon="fa-solid fa-plus" variant="btn-add" onClick={()=>handleOpen('edit' , null)}></Button></SectionHead>
+            {classes.length + deleted.length > 0 && <div className="ml-auto"><FilterSelect items={[{id:'upcoming' , label:'Upcoming' , count:upcoming.length} , {id:'past' , label:'Past' , count:past.length} , {id:'cancelled' , label:'Cancelled' , count:cancelled.length} , {id:'deleted' , label:'Deleted' , count:deleted.length}]} activeId={view} onPick={setView}></FilterSelect></div>}
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchLessons({id:course.id , token}))}></ErrorState>}
             {view==='deleted' && <DeletedList items={deleted} waitingIds={[]} savingId={savingId} onRestore={handleRestore}></DeletedList>}

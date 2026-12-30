@@ -3,8 +3,8 @@ import {InfoRows} from './InfoRows.tsx'
 import {ProgressBar} from './ProgressBar.tsx'
 import type {StatBlockProps} from '../../interfaces/types.ts'
 
-export function StatBlock({icon , value , label , isCompact , isFilled , rows , percent , to , change} : StatBlockProps){
-    const look = `fact-panel ${isFilled ? 'stat-filled' : ''}`;
+export function StatBlock({icon , value , label , isCompact , isPlain , isFilled , rows , percent , to , change} : StatBlockProps){
+    const look = isPlain ? 'stat-plain' : `fact-panel ${isFilled ? 'stat-filled' : ''}`;
     const content = (
         <>
             <div className={`flex items-center gap-[12px] ${isCompact ? 'stat-compact' : ''}`}>

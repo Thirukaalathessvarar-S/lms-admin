@@ -31,7 +31,7 @@ export function LessonEditor(){
     const canAnswer = live!==null;
     // a live class has no lesson form , it opens with its questions
     const firstTab = live?.type==='live' ? 'questions' : 'lesson';
-    const tabs = [...(firstTab==='lesson' ? [{id:'lesson' , label:'Lesson'}] : []) , {id:'questions' , label:'Student questions'} , {id:'files' , label:'Files'}];
+    const tabs = [...(firstTab==='lesson' ? [{id:'lesson' , label:'Lesson' , icon:'fa-solid fa-circle-play'}] : []) , {id:'questions' , label:'Student questions' , icon:'fa-solid fa-comments'} , {id:'files' , label:'Files' , icon:'fa-solid fa-folder-open'}];
     const picked = searchParams.get('tab');
     const tab = canAnswer && tabs.some((item)=>item.id===picked) ? picked : firstTab;
     usePageTitle(isNew ? 'New lesson' : lesson?.title ?? 'Lesson');

@@ -48,6 +48,12 @@ export function formatLength(seconds:number | null){
     return minutes % 60===0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
 }
 
+// 122700 -> 34 h , a short form for a big number
+export function formatHours(seconds:number){
+    const minutes = Math.floor(seconds / 60);
+    return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
+}
+
 // 75 -> 1:15 , for a clock
 export function formatClock(seconds:number){
     const whole = Math.max(0 , Math.floor(seconds));

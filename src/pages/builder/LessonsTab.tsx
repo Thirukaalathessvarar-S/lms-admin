@@ -5,11 +5,11 @@ import type {AppDispatch , RootState} from '../../store/store.ts'
 import {deleteLesson , fetchLessons} from '../../store/asyncThunk/lessonThunk.ts'
 import {formatLength} from '../../utils/format.ts'
 import {lessonRows} from '../../utils/lessonRows.ts'
-import {Button} from '../../components/common/Button.tsx'
-import {Input} from '../../components/common/Input.tsx'
+import {SearchBox} from '../../components/common/SearchBox.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {SectionHead} from '../../components/common/SectionHead.tsx'
 import {StatBlock} from '../../components/common/StatBlock.tsx'
+import {Tabs} from '../../components/common/Tabs.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
 import {ErrorState} from '../../components/common/ErrorState.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
@@ -19,12 +19,12 @@ import {SetupCard} from './SetupCard.tsx'
 import {CourseInfo} from './CourseInfo.tsx'
 import type {CourseTabProps , LessonRowItem} from '../../interfaces/types.ts'
 
-const filters: {id:string; label:string; keeps:(row:LessonRowItem)=>boolean}[] = [
-    {id:'all' , label:'All' , keeps:()=>true},
-    {id:'video' , label:'Video' , keeps:(row)=>!row.isLive},
-    {id:'live' , label:'Live' , keeps:(row)=>row.isLive},
-    {id:'preview' , label:'Free preview' , keeps:(row)=>row.isFreePreview},
-    {id:'draft' , label:'Draft' , keeps:(row)=>row.isDraft}
+const filters: {id:string; label:string; icon:string; keeps:(row:LessonRowItem)=>boolean}[] = [
+    {id:'all' , icon:'fa-solid fa-list' , label:'All' , keeps:()=>true},
+    {id:'video' , icon:'fa-solid fa-circle-play' , label:'Video' , keeps:(row)=>!row.isLive},
+    {id:'live' , icon:'fa-solid fa-video' , label:'Live' , keeps:(row)=>row.isLive},
+    {id:'preview' , icon:'fa-solid fa-eye' , label:'Free preview' , keeps:(row)=>row.isFreePreview},
+    {id:'draft' , icon:'fa-solid fa-pen' , label:'Draft' , keeps:(row)=>row.isDraft}
 ];
 
 export function LessonsTab({course} : CourseTabProps){
@@ -64,18 +64,15 @@ export function LessonsTab({course} : CourseTabProps){
             </div>
             <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
                 <div className="w-[67%] max-lg:w-[100%] flex flex-col gap-[16px]">
-                    <SectionHead title="Lessons" text="Students go through them in this order. Drag a row to move it.">{rows.length > 0 && <LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus"></LinkButton>}</SectionHead>
+                    <SectionHead title="Lessons" text="Students go through them in this order. Drag a row to move it.">{rows.length > 0 && <LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus" variant="btn-add"></LinkButton>}</SectionHead>
                     {rows.length > 0 &&
-                        <>
-                            <Input label="Search lessons" name="lessonSearch" placeholder="Title or section" onChange={setSearch}></Input>
-                            <div className="flex flex-wrap gap-[8px]">
-                                {filters.map((item)=><Button key={item.id} label={item.label} variant={filter===item.id ? 'chip-active' : 'chip'} onClick={()=>setFilter(item.id)}></Button>)}
-                            </div>
-                        </>
+                        <Tabs items={filters} activeId={filter} onPick={setFilter}>
+                            <div className="w-[24%] max-xl:w-[100%] pb-[6px]"><SearchBox name="lessonSearch" placeholder="Search" isLive={true} onSearch={setSearch}></SearchBox></div>
+                        </Tabs>
                     }
                     {loading && <Loader kind="rows" count={4}></Loader>}
                     {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchLessons({id:course.id , token}))}></ErrorState>}
-                    {!loading && error==='' && rows.length===0 && <EmptyState icon="fa-solid fa-circle-play" title="No Lessons Yet" text="Add the first video. A link to an mp4 file is enough."><LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus"></LinkButton></EmptyState>}
+                    {!loading && error==='' && rows.length===0 && <EmptyState icon="fa-solid fa-circle-play" title="No Lessons Yet" text="Add the first video. A link to an mp4 file is enough."><LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus" variant="btn-add"></LinkButton></EmptyState>}
                     {!loading && rows.length > 0 && shown.length===0 && <p>No lesson here matches.</p>}
                     {!loading && <LessonList courseId={course.id} rows={rows} shown={shown} canMove={filter==='all' && text===''} onDelete={setDeleteId}></LessonList>}
                 </div>

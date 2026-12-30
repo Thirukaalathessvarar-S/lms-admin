@@ -67,7 +67,7 @@ export function AssignmentsTab({course} : CourseTabProps){
     return(
         <section id="assignments" className="flex flex-col gap-[28px]">
             <div>
-                <SectionHead title="Assignments" text="Work that students hand in and you mark."><Button label="Add assignment" icon="fa-solid fa-plus" onClick={()=>handleOpen('edit' , null)}></Button></SectionHead>
+                <SectionHead title="Assignments" text="Work that students hand in and you mark."><Button label="Add assignment" icon="fa-solid fa-plus" variant="btn-add" onClick={()=>handleOpen('edit' , null)}></Button></SectionHead>
                 {loading && <Loader kind="rows" count={3}></Loader>}
                 {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchAssignments({id:course.id , token}))}></ErrorState>}
                 {!loading && error==='' && items.length + waiting.length===0 && <EmptyState icon="fa-solid fa-file-pen" title="No Assignments Yet" text="A good one asks students to try the lesson on their own chart."></EmptyState>}

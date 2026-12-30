@@ -23,7 +23,7 @@ export function ExamManage(){
     const {detail , error} = useSelector((state:RootState)=>state.exam);
     const exam = detail?.id===examId ? detail : null;
     const courseId = searchParams.get('courseId') ?? '';
-    const tabs = [{id:'attempts' , label:'Attempts'} , {id:'code' , label:'Code check'} , ...(exam?.mode==='batch' ? [{id:'times' , label:'Batch times'}] : []) , {id:'extra' , label:'Extra time'}];
+    const tabs = [{id:'attempts' , label:'Attempts' , icon:'fa-solid fa-clipboard-list'} , {id:'code' , label:'Code check' , icon:'fa-solid fa-code'} , ...(exam?.mode==='batch' ? [{id:'times' , label:'Batch times' , icon:'fa-solid fa-calendar'}] : []) , {id:'extra' , label:'Extra time' , icon:'fa-solid fa-stopwatch'}];
     const picked = searchParams.get('tab') ?? 'attempts';
     const tab = tabs.some((item)=>item.id===picked) ? picked : 'attempts';
     usePageTitle(exam?.title ?? 'Exam');

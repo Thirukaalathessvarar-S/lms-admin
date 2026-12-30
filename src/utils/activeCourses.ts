@@ -12,3 +12,12 @@ export function activeEnrollments(items:StudentEnrollment[]){
 export function activeCourseIds(items:StudentEnrollment[]){
     return activeEnrollments(items).map((item)=>item.courseId);
 }
+
+// one number for every course the student is in or has finished
+export function averageProgress(items:StudentEnrollment[]){
+    const joined = items.filter((item)=>item.status==='active' || item.status==='completed');
+    if(joined.length===0){
+        return 0;
+    }
+    return joined.reduce((sum , item)=>sum + item.progressPercent , 0) / joined.length;
+}

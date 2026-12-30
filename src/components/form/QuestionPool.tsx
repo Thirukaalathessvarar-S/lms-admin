@@ -34,7 +34,7 @@ export function QuestionPool({kind , courseId , questions , onChange} : Question
         <div className="flex flex-col gap-[12px]">
             <div className="flex flex-wrap justify-between items-center gap-[12px]">
                 <h3>{questions.length===0 ? 'Questions' : countWord(questions.length , 'question')}</h3>
-                {openIndex===-1 && <Button label="Add question" icon="fa-solid fa-plus" variant="btn-secondary btn-small" onClick={()=>setOpenIndex(questions.length)}></Button>}
+                {openIndex===-1 && <Button label="Add question" icon="fa-solid fa-plus" variant="btn-add" onClick={()=>setOpenIndex(questions.length)}></Button>}
             </div>
             {questions.length===0 && openIndex===-1 && <p>No question yet. Add the first one.</p>}
             {questions.map((question , index)=>(

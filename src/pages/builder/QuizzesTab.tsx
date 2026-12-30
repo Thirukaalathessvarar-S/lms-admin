@@ -9,6 +9,7 @@ import {changeStatus , newItems} from '../../utils/revisionItems.ts'
 import {ContentRow} from '../../components/card/ContentRow.tsx'
 import {Button} from '../../components/common/Button.tsx'
 import {SectionHead} from '../../components/common/SectionHead.tsx'
+import {SideTabs} from '../../components/common/SideTabs.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
 import {ErrorState} from '../../components/common/ErrorState.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
@@ -65,12 +66,12 @@ export function QuizzesTab({course} : CourseTabProps){
     }
     return(
         <section id="quizzes">
-            <SectionHead title="Quizzes" text="Each quiz belongs to a video lesson.">{lesson && <Button label="Add quiz" icon="fa-solid fa-plus" onClick={()=>setEditId('')}></Button>}</SectionHead>
+            <SectionHead title="Quizzes" text="Each quiz belongs to a video lesson."></SectionHead>
             {!lesson && <EmptyState icon="fa-solid fa-circle-question" title="Add a Video Lesson First" text="A quiz checks what a lesson has taught."></EmptyState>}
             {lesson &&
                 <div className="flex max-md:flex-col justify-between items-start gap-y-[24px]">
-                    <div className="w-[36%] max-md:w-[100%] flex flex-col gap-[10px]">
-                        {videoLessons.map((item)=><Button key={item.id} label={`${item.order}. ${item.title}`} variant={item.id===lessonId ? 'pick-row pick-row-active' : 'pick-row'} onClick={()=>setPickedId(item.id)}></Button>)}
+                    <div className="w-[36%] max-md:w-[100%]">
+                        <SideTabs items={videoLessons.map((item)=>({id:item.id , label:`${item.order}. ${item.title}` , icon:'fa-solid fa-circle-play'}))} activeId={lessonId} onPick={setPickedId}></SideTabs>
                     </div>
                     <div className="w-[60%] max-md:w-[100%] flex flex-col gap-[10px]">
                         <h3>{lesson.title}</h3>
@@ -84,6 +85,7 @@ export function QuizzesTab({course} : CourseTabProps){
                             return <ContentRow key={quiz.id} icon="fa-solid fa-circle-question" title={quiz.title} to={path} text={rowText(quiz)} statuses={change==='' ? [] : [change]} actions={change==='will_delete' ? [seeAttempts] : [seeAttempts , {label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>setEditId(quiz.id)} , {label:'Delete' , icon:'fa-solid fa-trash' , onPick:()=>setDeleteId(quiz.id)}]}></ContentRow>
                         })}
                         {waiting.map((quiz)=><ContentRow key={quiz.id} icon="fa-solid fa-circle-question" title={quiz.title} text={rowText(quiz)} statuses={['new_waiting']} actions={[{label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>setEditId(quiz.id)} , {label:'Delete' , icon:'fa-solid fa-trash' , onPick:()=>setDeleteId(quiz.id)}]}></ContentRow>)}
+                        <div className="flex justify-center mt-[14px]"><Button label="Add quiz" icon="fa-solid fa-plus" variant="btn-add" onClick={()=>setEditId('')}></Button></div>
                     </div>
                 </div>
             }

@@ -24,6 +24,8 @@ export const postEraseUser = (id: string, email: string, token: string) => post(
 // Dashboard
 export const getDashboard = (token: string) => get(`/${url.DASHBOARD}`, auth(token));
 export const getCourseCompletion = (skip: number, limit: number, token: string) => get(`/${url.DASHBOARD}/${url.COURSE}`, { ...auth(token), params: { skip, limit } });
+export const getStudentSummary = (token: string) => get(`/${url.DASHBOARD}/mine`, auth(token));
+export const getStudentCourses = (skip: number, limit: number, search: string | undefined, token: string) => get(`/${url.DASHBOARD}/mine/${url.COURSE}`, { ...auth(token), params: { skip, limit, search } });
 
 // Public
 export const getPublicCategories = () => get(`/${url.PUBLIC}/${url.COURSE}/categories`);

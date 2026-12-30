@@ -64,7 +64,7 @@ export function ExamsTab({course} : CourseTabProps){
     return(
         <section id="exams" className="flex flex-col gap-[28px]">
             <div>
-                <SectionHead title="Exams" text="Passing the needed ones earns the certificate."><Button label="Add exam" icon="fa-solid fa-plus" onClick={()=>setEditId('')}></Button></SectionHead>
+                <SectionHead title="Exams" text="Passing the needed ones earns the certificate."><Button label="Add exam" icon="fa-solid fa-plus" variant="btn-add" onClick={()=>setEditId('')}></Button></SectionHead>
                 {loading && <Loader kind="rows" count={2}></Loader>}
                 {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchExams({id:course.id , token}))}></ErrorState>}
                 {!loading && error==='' && items.length + waiting.length===0 && <EmptyState icon="fa-solid fa-graduation-cap" title="No Exams Yet" text="Write more questions than each student gets, so no two exams are the same."></EmptyState>}
