@@ -10,7 +10,7 @@ import {StarInput} from '../../components/common/StarInput.tsx'
 import {Input} from '../../components/common/Input.tsx'
 import {Button} from '../../components/common/Button.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
-import {ErrorState} from '../../components/common/ErrorState.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
 import {StudentStatusBadge} from '../../components/common/StudentStatusBadge.tsx'
 import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
 import type {CoursePanelProps , ReviewErrors , ReviewField , ReviewValues} from '../../interfaces/types.ts'
@@ -75,21 +75,21 @@ export function MyReview({courseId} : CoursePanelProps){
         return <Loader kind="panel"></Loader>
     }
     if(error!==''){
-        return <ErrorState message={error} onRetry={()=>dispatch(fetchMyReview({id:courseId , token}))}></ErrorState>
+        return <FailNote message={`Your review did not load: ${error}.`} onRetry={()=>dispatch(fetchMyReview({id:courseId , token}))}></FailNote>
     }
     return(
-        <div className="flex flex-col gap-[24px]">
-            <h1>Your Review</h1>
-            {mine && <div className="fact-panel"><div><StudentStatusBadge status={mine.status}></StudentStatusBadge></div><p>{stateTexts[mine.status]}</p></div>}
+        <div className="flex flex-col gap-[28px]">
+            <div><h1>Your Review</h1><p className="mt-[4px]">{mine ? 'What you wrote about this course.' : 'Tell other students what this course is like.'}</p></div>
+            {mine && <div className="flex flex-col items-start gap-[8px]"><StudentStatusBadge status={mine.status}></StudentStatusBadge><p className="body-text">{stateTexts[mine.status]}</p></div>}
             <form key={`${mine?.id}-${mine?.status}`} noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="flex flex-col gap-[20px]">
                 <StarInput name="rating" defaultValue={mine?.rating ?? 0} error={errors.rating} onChange={()=>clearError('rating')}></StarInput>
                 <Input label="Review" name="body" defaultValue={mine?.body ?? ''} placeholder="What helped you? What could be better?" isRequired={true} isTextarea={true} error={errors.body} onChange={()=>clearError('body')}></Input>
-                <div className="flex flex-wrap justify-end gap-[12px]">
-                    {mine && <Button label="Delete review" icon="fa-solid fa-trash" variant="btn-quiet" onClick={()=>setDeleting(true)}></Button>}
-                    <Button label={mine ? 'Send again' : 'Send review'} type="submit" isLoading={saving}></Button>
+                <div className="flex flex-wrap justify-between items-center gap-[12px]">
+                    {mine ? <Button label="Delete review" icon="fa-solid fa-trash" variant="btn-line" onClick={()=>setDeleting(true)}></Button> : <span></span>}
+                    <Button label={mine ? 'Send again' : 'Send review'} icon="fa-solid fa-paper-plane" type="submit" variant="btn btn-main" isLoading={saving}></Button>
                 </div>
             </form>
-            {isDeleting && <ConfirmModal icon="fa-trash" title="Delete Your Review?" text="It disappears from the course page. You can write a new one later." label="Delete" variant="btn-danger" action={handleDelete} onClose={()=>setDeleting(false)}></ConfirmModal>}
+            {isDeleting && <ConfirmModal icon="fa-trash" title="Delete Your Review?" text="It disappears from the course page. You can write a new one later." label="Delete review" variant="btn btn-error" action={handleDelete} onClose={()=>setDeleting(false)}></ConfirmModal>}
         </div>
     )
 }

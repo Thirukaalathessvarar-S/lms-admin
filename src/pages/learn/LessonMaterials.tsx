@@ -2,7 +2,9 @@ import toast from 'react-hot-toast'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {downloadMaterial} from '../../store/asyncThunk/materialThunk.ts'
-import {FileRow} from '../../components/common/FileRow.tsx'
+import {formatBytes} from '../../utils/fileCheck.ts'
+import {countWord} from '../../utils/format.ts'
+import {Button} from '../../components/common/Button.tsx'
 
 export function LessonMaterials(){
     const dispatch = useDispatch<AppDispatch>();
@@ -19,8 +21,17 @@ export function LessonMaterials(){
     }
 
     return(
-        <div className="flex flex-col gap-[12px]">
-            {items.map((item)=><FileRow key={item.id} name={item.name} sizeBytes={item.sizeBytes} openLabel="Download" onOpen={()=>handleDownload(item.id)}></FileRow>)}
+        <div className="flex flex-col gap-[20px]">
+            <p className="small-text">{countWord(items.length , 'file')} from your teacher for this lesson.</p>
+            {items.map((item)=>(
+                <div key={item.id} className="list-row">
+                    <span className="icon-box"><i className="fa-solid fa-file-lines"></i></span>
+                    <div className="list-body">
+                        <div className="list-text"><p title={item.name} className="card-title wrap-anywhere">{item.name}</p><p className="small-text whitespace-nowrap">{formatBytes(item.sizeBytes)}</p></div>
+                        <Button label="Download" icon="fa-solid fa-download" variant="btn-line" onClick={()=>handleDownload(item.id)}></Button>
+                    </div>
+                </div>
+            ))}
         </div>
     )
 }

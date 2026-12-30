@@ -12,7 +12,7 @@ import type {CourseFilterProps} from '../../interfaces/types.ts'
 const LONG_LIST = 15;
 
 // the title and the search stay in sight , the filters open with the button
-export function CourseFilter({title , text} : CourseFilterProps){
+export function CourseFilter({title , count , text} : CourseFilterProps){
     const [searchParams , setSearchParams] = useSearchParams();
     const [isOpen , setOpen] = useState<boolean>(false);
     const categories = useSelector((state:RootState)=>state.public.categories);
@@ -47,18 +47,19 @@ export function CourseFilter({title , text} : CourseFilterProps){
 
     return(
         <div className="flex flex-col gap-[16px]">
-            <div className="flex flex-wrap justify-between items-center gap-[16px]">
-                <div data-aos="fade-right" data-aos-once={true} data-aos-duration={1600}>
-                    <h1>{title}</h1>
-                    <p>{text}</p>
-                </div>
-                <div data-aos="fade-left" data-aos-once={true} data-aos-duration={1600} className="w-[46%] max-xl:w-[56%] max-md:w-[100%] flex items-center gap-[12px]">
-                    <div className="flex-1"><SearchBox name="search" placeholder="Search" defaultValue={search} onSearch={(value)=>handleFilter('search' , value)}></SearchBox></div>
-                    <Button label="Filter" icon="fa-solid fa-filter" title={isOpen ? 'Hide the filters' : 'Show the filters'} variant={isOpen ? 'btn-secondary' : 'btn-quiet'} onClick={()=>setOpen(!isOpen)}>{filterCount > 0 && <span className="badge-count">{filterCount}</span>}</Button>
+            <div data-aos="fade-right" data-aos-once={true} data-aos-duration={1600}>
+                <div className="flex flex-wrap items-center gap-[10px]"><h1>{title}</h1>{count && <span className="count-pill">{count}</span>}</div>
+                <p className="mt-[4px]">{text}</p>
+            </div>
+            <div data-aos="fade-left" data-aos-once={true} data-aos-duration={1600} className="flex flex-wrap justify-between items-center gap-[12px]">
+                <p className="label"><i className="fa-solid fa-arrow-down-wide-short meta-icon"></i> {sortOptions.find((option)=>option.value===sort)?.label ?? 'Newest'} first</p>
+                <div className="w-[46%] max-xl:w-[56%] max-md:w-[100%] flex items-center gap-[12px]">
+                    <div className="flex-1"><SearchBox name="search" placeholder="Search courses" defaultValue={search} onSearch={(value)=>handleFilter('search' , value)}></SearchBox></div>
+                    <Button label="Filter" icon="fa-solid fa-filter" title={isOpen ? 'Hide the filters' : 'Show the filters'} variant={isOpen ? 'btn-line btn-line-on' : 'btn-line'} onClick={()=>setOpen(!isOpen)}>{filterCount > 0 && <span className="badge-count">{filterCount}</span>}</Button>
                 </div>
             </div>
             {isOpen &&
-                <div className="fact-panel">
+                <div className="sage filter-panel">
                     <div className="flex flex-wrap justify-between gap-y-[12px]">
                         <div key={`sort-${sort}`} className="w-[24%] max-md:w-[48%]"><Select label="Sort by" name="sort" options={sortOptions} defaultValue={sort} onChange={(value)=>handleFilter('sort' , value)}></Select></div>
                         <div key={`category-${category}-${categories.length}`} className="w-[24%] max-md:w-[48%]">

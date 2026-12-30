@@ -5,7 +5,7 @@ import {downloadCertificate} from '../../store/asyncThunk/certificateThunk.ts'
 import {Button} from '../common/Button.tsx'
 import type {CertificateDownloadProps} from '../../interfaces/types.ts'
 
-export function CertificateDownload({certificate} : CertificateDownloadProps){
+export function CertificateDownload({certificate , variant = 'btn btn-small'} : CertificateDownloadProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const savingId = useSelector((state:RootState)=>state.studentCertificate.savingId);
@@ -20,5 +20,5 @@ export function CertificateDownload({certificate} : CertificateDownloadProps){
         }
     }
 
-    return <Button label="Download" icon="fa-solid fa-download" variant="btn btn-small" isLoading={savingId===certificate.id} onClick={handleDownload}></Button>
+    return <Button label="Download" icon="fa-solid fa-download" variant={variant} isLoading={savingId===certificate.id} onClick={handleDownload}></Button>
 }

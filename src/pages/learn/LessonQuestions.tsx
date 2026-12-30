@@ -10,7 +10,8 @@ import {Input} from '../../components/common/Input.tsx'
 import {Button} from '../../components/common/Button.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
-import {ErrorState} from '../../components/common/ErrorState.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
+import {countWord} from '../../utils/format.ts'
 import type {StudentLessonProps} from '../../interfaces/types.ts'
 
 export function LessonQuestions({lesson} : StudentLessonProps){
@@ -49,11 +50,13 @@ export function LessonQuestions({lesson} : StudentLessonProps){
     return(
         <div className="flex flex-col gap-[24px]">
             <form ref={formRef} noValidate onSubmit={(event)=>{event.preventDefault();handleAsk(event.currentTarget)}} className="flex flex-col gap-[12px]">
-                <Input label="Question" name="body" placeholder="What is not clear yet?" isRequired={true} isTextarea={true} error={bodyError} onChange={()=>setBodyError('')}></Input>
-                <div className="flex justify-end"><Button label="Ask the teacher" type="submit" variant="btn btn-small" isLoading={saving && openId===''}></Button></div>
+                <p className="small-text">Ask what is not clear yet. The answer shows under your question.</p>
+                <Input label="Question" name="body" placeholder="Write your question" isRequired={true} isTextarea={true} error={bodyError} onChange={()=>setBodyError('')}></Input>
+                <div className="flex justify-end"><Button label="Ask the teacher" type="submit" icon="fa-solid fa-paper-plane" variant="btn-line" isLoading={saving && openId===''}></Button></div>
             </form>
             {loading && <Loader kind="rows" count={3}></Loader>}
-            {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(studentFetchComments({id:lesson.id , token}))}></ErrorState>}
+            {!loading && error!=='' && <FailNote message={`The questions did not load: ${error}.`} onRetry={()=>dispatch(studentFetchComments({id:lesson.id , token}))}></FailNote>}
+            {!loading && error==='' && items.length > 0 && <div className="flex flex-wrap items-center gap-[10px]"><h2 className="side-title">Asked on This Lesson</h2><span className="count-pill">{countWord(items.length , 'question')}</span></div>}
             {!loading && error==='' && items.length===0 && <EmptyState icon="fa-solid fa-comments" title="No Questions Yet" text="Ask the first question of this lesson."></EmptyState>}
             {!loading && items.map((comment)=><StudentCommentCard key={comment.id} comment={comment} isOpen={openId===comment.id} onToggle={()=>setOpenId(openId===comment.id ? '' : comment.id)}></StudentCommentCard>)}
         </div>

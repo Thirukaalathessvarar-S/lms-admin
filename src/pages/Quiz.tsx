@@ -27,6 +27,7 @@ export function Quiz(){
     const courseId = lesson && lesson.id===detail?.lessonId ? lesson.courseId : '';
     const exitTo = courseId ? `/learn/${courseId}?lesson=${detail?.lessonId}` : '/my-courses';
     const exitLabel = courseId ? 'Back to the lesson' : 'My courses';
+    const lessonTitle = courseId ? lesson?.title ?? '' : '';
     usePageTitle(isReady ? detail.title : 'Quiz');
 
     useEffect(()=>{
@@ -77,7 +78,7 @@ export function Quiz(){
         return(
             <>
                 <FocusHead title="Quiz" exitTo={exitTo} exitLabel={exitLabel}></FocusHead>
-                <div className="container page">{error!=='' ? <ErrorState message={error}><LinkButton to="/my-courses" label="My courses"></LinkButton></ErrorState> : <Loader kind="page"></Loader>}</div>
+                <main className="container page">{error!=='' ? <ErrorState message={error}><LinkButton to="/my-courses" label="My courses" variant="btn btn-main"></LinkButton></ErrorState> : <Loader kind="page"></Loader>}</main>
             </>
         )
     }
@@ -88,7 +89,7 @@ export function Quiz(){
         <>
             <FocusHead title={detail.title} exitTo={exitTo} exitLabel={exitLabel}></FocusHead>
             <main className="container page">
-                {attempt ? <QuizResult exitTo={exitTo} exitLabel={exitLabel} onClose={handleClose}></QuizResult> : <QuizIntro quiz={detail} onOpen={handleOpen}></QuizIntro>}
+                {attempt ? <QuizResult exitTo={exitTo} exitLabel={exitLabel} onClose={handleClose} onOpen={handleOpen}></QuizResult> : <QuizIntro quiz={detail} lessonTitle={lessonTitle} onOpen={handleOpen}></QuizIntro>}
             </main>
         </>
     )

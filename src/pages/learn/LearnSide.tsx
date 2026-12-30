@@ -1,43 +1,41 @@
-import {Link , useSearchParams} from 'react-router'
+import {useSearchParams} from 'react-router'
 import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
-import {countWord} from '../../utils/format.ts'
-import {ProgressBar} from '../../components/common/ProgressBar.tsx'
-import {Tabs} from '../../components/common/Tabs.tsx'
+import {Button} from '../../components/common/Button.tsx'
 import {CertificateDownload} from '../../components/button/CertificateDownload.tsx'
 import {LessonOutline} from './LessonOutline.tsx'
 import type {LessonOutlineProps} from '../../interfaces/types.ts'
 
 const panels = [
-    {id:'work' , label:'Course work' , icon:'fa-solid fa-file-pen'},
-    {id:'batch' , label:'My batch' , icon:'fa-solid fa-users'},
-    {id:'review' , label:'Review' , icon:'fa-solid fa-star'}
+    {id:'work' , label:'Course work' , text:'Assignments and exams' , icon:'fa-solid fa-file-pen'},
+    {id:'batch' , label:'My batch' , text:'Your group and its exam times' , icon:'fa-solid fa-users'},
+    {id:'review' , label:'Your review' , text:'Rate this course' , icon:'fa-solid fa-star'}
 ];
 
 export function LearnSide({lessonId , onPick} : LessonOutlineProps){
     const [searchParams , setSearchParams] = useSearchParams();
     const course = useSelector((state:RootState)=>state.studentCourse.detail);
-    const lessons = useSelector((state:RootState)=>state.studentLesson.items);
-    const enrollment = useSelector((state:RootState)=>state.studentEnrollment.items.find((item)=>item.courseId===course?.id));
     const certificate = useSelector((state:RootState)=>state.studentCertificate.items.find((item)=>item.courseId===course?.id && !item.revokedAt));
-    const counted = lessons.filter((lesson)=>!lesson.cancelledAt);
     const panel = searchParams.get('panel') ?? '';
 
     return(
-        <aside className="w-[31%] max-lg:w-[100%] flex flex-col gap-[20px]">
-            <div className="flex flex-col gap-[8px]">
-                <Link to={`/courses/${course?.slug}`} className="card-title hover:underline underline-offset-4">{course?.title}</Link>
-                <ProgressBar percent={enrollment?.progressPercent ?? 0}></ProgressBar>
-                <p className="small-text">{counted.filter((lesson)=>lesson.isCompleted).length} of {countWord(counted.length , 'lesson')} done</p>
-            </div>
+        <aside className="w-[31%] max-lg:w-[100%] flex flex-col gap-[32px]">
             {certificate &&
-                <div className="fact-panel">
-                    <div className="flex items-center gap-[14px]"><span className="icon-box"><i className="fa-solid fa-award"></i></span><p className="card-title">Course finished. Your certificate is ready.</p></div>
-                    <div><CertificateDownload certificate={certificate}></CertificateDownload></div>
+                <div className="list-row">
+                    <span className="icon-box"><i className="fa-solid fa-award"></i></span>
+                    <div className="flex flex-col items-start gap-[8px]"><p className="card-title">Course finished. Your certificate is ready.</p><CertificateDownload certificate={certificate} variant="btn-line"></CertificateDownload></div>
                 </div>
             }
-            <Tabs items={panels} activeId={panel} onPick={(id)=>setSearchParams({panel:id})}></Tabs>
             <LessonOutline lessonId={lessonId} onPick={onPick}></LessonOutline>
+            <nav className="flex flex-col gap-[6px] max-lg:order-first">
+                <h3 className="mb-[6px]">More in This Course</h3>
+                {panels.map((item)=>(
+                    <Button key={item.id} label="" title={item.label} variant={item.id===panel ? 'learn-link learn-link-active' : 'learn-link'} onClick={()=>setSearchParams({panel:item.id})}>
+                        <span className="icon-box"><i className={item.icon}></i></span>
+                        <span className="flex-1 flex flex-col"><span className="label">{item.label}</span><span className="small-text">{item.text}</span></span>
+                    </Button>
+                ))}
+            </nav>
         </aside>
     )
 }

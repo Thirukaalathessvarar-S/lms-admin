@@ -48,7 +48,8 @@ export function StudentCourses(){
         };
     },[])
 
-    const countText = loading ? 'Loading courses' : error==='' ? countWord(total , 'course') : '';
+    const countText = loading || error!=='' ? undefined : countWord(total , 'course');
+    const friendlyText = hasFilter ? 'Courses that match what you picked. Take a filter away to see more.' : 'Pick one that fits you. Courses open at once.';
     const isNoMatch = !loading && error==='' && courses.length===0 && hasFilter;
 
     useEffect(()=>{
@@ -71,16 +72,16 @@ export function StudentCourses(){
     return(
         <section id="course-list" className="page">
             <div className="container flex flex-col gap-[24px]">
-                <CourseFilter title={query.category ? `${query.category} Courses` : 'All Courses'} text={countText}></CourseFilter>
+                <CourseFilter title={query.category ? `${query.category} Courses` : 'All Courses'} count={countText} text={friendlyText}></CourseFilter>
                 {loading && <Loader kind="cards" count={PAGE_SIZE}></Loader>}
                 {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPublicCourses(query))}></ErrorState>}
                 {isNoMatch &&
                     <>
                         <EmptyState icon="fa-solid fa-magnifying-glass" title="No Course Matches" text="Try a shorter search or take a filter away."></EmptyState>
-                        {suggested.length > 0 && <div><h2 className="mb-[20px]">Popular Courses to Try</h2><div className="card-row">{suggested.map((course)=><CourseCard key={course.id} course={course}></CourseCard>)}</div></div>}
+                        {suggested.length > 0 && <div><h2 className="side-title mb-[20px]">Popular Courses to Try</h2><div className="card-row">{suggested.map((course)=><CourseCard key={course.id} course={course}></CourseCard>)}</div></div>}
                     </>
                 }
-                {!loading && error==='' && courses.length===0 && !hasFilter && <EmptyState icon="fa-solid fa-seedling" title="New Courses Are on the Way" text="There is no open course right now. Look again soon."><LinkButton to="/" label="Back to home"></LinkButton></EmptyState>}
+                {!loading && error==='' && courses.length===0 && !hasFilter && <EmptyState icon="fa-solid fa-seedling" title="New Courses Are on the Way" text="There is no open course right now. Look again soon."><LinkButton to="/" label="Back to home" variant="btn btn-main"></LinkButton></EmptyState>}
                 {!loading && error==='' && courses.length > 0 && <div className="card-row">{courses.map((course)=><CourseCard key={course.id} course={course} aos="fade-up"></CourseCard>)}</div>}
                 {!loading && error==='' && <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={handlePage}></Pagination>}
             </div>

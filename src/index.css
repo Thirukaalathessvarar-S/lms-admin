@@ -2070,12 +2070,14 @@ body .toast {
     @apply
     flex
     items-start
-    gap-[10px]
+    gap-[12px]
     w-[100%]
-    py-[10px]
-    px-[12px]
+    py-[8px]
+    px-[10px]
     cursor-pointer
     rounded-[10px]
+    border-[2px]
+    border-transparent
     text-left
     text-[color:var(--headline)]
     hover:bg-(color:--surface);
@@ -2087,6 +2089,7 @@ body .toast {
 
 .lesson-row-active, .lesson-row-active:hover {
     @apply
+    border-(color:--headline)
     bg-(color:--secondary)
     text-[color:var(--on-dark)];
 }
@@ -2783,7 +2786,9 @@ html:has(.join-bar) {
         border:1px solid ButtonText;
     }
     .meter-bar { background-color:Highlight; forced-color-adjust:none; }
-    .step-chip-current, .exam-choices .choice:has(:checked) { border-color:SelectedItem; }
+    .step-chip-current, .exam-choices .choice:has(:checked), .lesson-row-active, .learn-link-active { border-color:SelectedItem; }
+    .learn-bar-track { border:1px solid ButtonText; }
+    .learn-bar-fill { background-color:Highlight; forced-color-adjust:none; }
 }
 
 .course-page {
@@ -2853,4 +2858,112 @@ html:has(.join-bar) {
     @apply
     min-w-[44px]
     min-h-[44px];
+}
+
+/* lesson page , quiz and assignment */
+.learn-bar-track {
+    @apply
+    flex
+    min-w-[120px]
+    max-sm:flex-1
+    min-h-[10px]
+    overflow-hidden
+    rounded-full
+    border-[1px]
+    border-transparent
+    bg-(color:--bg);
+}
+
+.learn-bar-fill {
+    @apply
+    block
+    bg-(color:--primary);
+}
+
+.lesson-mark {
+    @apply
+    inline-flex
+    items-center
+    justify-center
+    shrink-0
+    min-w-[32px]
+    min-h-[32px]
+    rounded-[10px]
+    border-[2px]
+    border-(color:--secondary)
+    text-[length:var(--small-size)]
+    text-[color:var(--headline)];
+}
+
+.lesson-mark-done {
+    @apply
+    border-(color:--primary)
+    text-[color:var(--subheadline)];
+}
+
+.lesson-row-active .lesson-mark {
+    border-color:var(--on-dark);
+    color:var(--on-dark);
+}
+
+.learn-link {
+    @apply
+    flex
+    items-center
+    gap-[12px]
+    w-[100%]
+    py-[8px]
+    px-[10px]
+    cursor-pointer
+    rounded-[var(--radius)]
+    border-[2px]
+    border-transparent
+    text-left
+    hover:bg-(color:--surface);
+}
+
+.learn-link:hover .small-text {
+    color:var(--headline);
+}
+
+.learn-link-active, .learn-link-active:hover {
+    @apply
+    border-(color:--headline)
+    bg-(color:--secondary);
+}
+
+.learn-link-active .label, .learn-link-active .small-text, .learn-link-active:hover .small-text {
+    color:var(--on-dark);
+}
+
+.learn-link-active .icon-box {
+    @apply
+    bg-(color:--bg);
+}
+
+.live-card {
+    @apply
+    flex
+    flex-col
+    gap-[16px];
+}
+
+.btn-error {
+    @apply
+    bg-(color:--error)
+    hover:bg-(color:--headline);
+}
+
+/* explore and my courses */
+.btn-line-on, .btn-line-on:hover {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.filter-panel {
+    @apply
+    rounded-[var(--radius)]
+    p-[20px]
+    max-sm:p-[16px];
 }

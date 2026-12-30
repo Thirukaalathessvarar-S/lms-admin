@@ -71,17 +71,17 @@ export function AnswerForm({assignment , submission} : AnswerFormProps){
 
     return(
         <form ref={formRef} noValidate onSubmit={(event)=>{event.preventDefault();handleAsk()}} className="flex flex-col gap-[20px]">
-            <h2>Your Work</h2>
+            <h2 className="side-title">Your Work</h2>
             {assignment.allowsText && <Input label="Answer" name="textAnswer" defaultValue={submission?.textAnswer ?? ''} placeholder="Write your answer" isTextarea={true} onChange={()=>setFormError('')}></Input>}
-            {assignment.allowsFiles && <FileInput label={`Files (${assignment.allowedFileTypes.join(', ')}, up to ${formatBytes(assignment.maxFileSizeBytes)} each)`} accept={acceptOf(assignment.allowedFileTypes)} isMultiple={true} isDisabled={saving} error={fileError} onChange={handleFiles}></FileInput>}
+            {assignment.allowsFiles && <FileInput label={`Files (${assignment.allowedFileTypes.join(', ')}, up to ${formatBytes(assignment.maxFileSizeBytes).replace(' ' , '\u00a0')} each)`} accept={acceptOf(assignment.allowedFileTypes)} isMultiple={true} isDisabled={saving} error={fileError} onChange={handleFiles}></FileInput>}
             {kept.map((file)=><FileRow key={file.key} name={file.name} sizeBytes={file.sizeBytes} onOpen={()=>handleOpen(file)} onRemove={()=>setKept(kept.filter((item)=>item.key!==file.key))}></FileRow>)}
             {added.map((file , index)=><FileRow key={`${file.name}-${index}`} name={file.name} sizeBytes={file.size} onRemove={()=>setAdded(added.filter((_ , place)=>place!==index))}></FileRow>)}
             {isLate && <p className="label"><i className="fa-solid fa-triangle-exclamation"></i> The due date is over. {isHandedIn ? 'Saving a change now counts as late.' : 'Your work counts as late.'}</p>}
             <ErrorText message={formError}></ErrorText>
             <div className="flex flex-wrap justify-end gap-[12px]">
-                {isHandedIn ? <Button label="Save changes" isLoading={saving} onClick={()=>handleSave(false)}></Button> : <><Button label="Save draft" variant="btn-quiet" isDisabled={saving} onClick={()=>handleSave(false)}></Button><Button label="Hand in" type="submit" icon="fa-solid fa-paper-plane" isLoading={saving}></Button></>}
+                {isHandedIn ? <Button label="Save changes" variant="btn btn-main" isLoading={saving} onClick={()=>handleSave(false)}></Button> : <><Button label="Save draft" variant="btn-line" isDisabled={saving} onClick={()=>handleSave(false)}></Button><Button label="Hand in" type="submit" icon="fa-solid fa-paper-plane" variant="btn btn-main" isLoading={saving}></Button></>}
             </div>
-            {isAsking && <ConfirmModal icon="fa-paper-plane" title="Hand In Your Work?" text="You can still change it until your teacher marks it." label="Hand in" action={()=>handleSave(true)} onClose={()=>setAsking(false)}></ConfirmModal>}
+            {isAsking && <ConfirmModal icon="fa-paper-plane" title="Hand In Your Work?" text="You can still change it until your teacher marks it." label="Hand in" variant="btn btn-main" action={()=>handleSave(true)} onClose={()=>setAsking(false)}></ConfirmModal>}
         </form>
     )
 }

@@ -8,6 +8,8 @@ import usePageTitle from '../hooks/UsePageTitle.ts'
 import {EnrolledCard} from '../components/card/EnrolledCard.tsx'
 import {ConfirmModal} from '../components/modal/ConfirmModal.tsx'
 import {FilterSelect} from '../components/common/FilterSelect.tsx'
+import {Tabs} from '../components/common/Tabs.tsx'
+import {countWord} from '../utils/format.ts'
 import {Pagination} from '../components/common/Pagination.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
@@ -55,6 +57,17 @@ export function MyCourses(){
         };
     },[idList , loading , token])
 
+    // counts the same courses as the list under it
+    function friendlyLine(){
+        if(loading || error!=='' || total===0){
+            return 'Every course you join, with your progress.';
+        }
+        if(groups.active.length===0){
+            return 'Nothing open right now. Find your next course when you are ready.';
+        }
+        return `${groups.active.length} active, ${groups.completed.length} completed. Pick up where you left off.`;
+    }
+
     async function handleLeave(enrollment:StudentEnrollment){
         try{
             await dispatch(cancelEnrollment({id:enrollment.id , token})).unwrap();
@@ -65,22 +78,32 @@ export function MyCourses(){
         }
     }
 
+    const filters = [{id:'all' , label:'All' , count:groups.all.length} , {id:'active' , label:'Active' , count:groups.active.length} , {id:'completed' , label:'Completed' , count:groups.completed.length} , {id:'ended' , label:'Ended' , count:groups.ended.length}];
+    const mainId = shown.find((item)=>item.status==='active')?.id ?? '';
+
     return(
-        <section id="my-courses" className="flex flex-col gap-[24px]">
-            <div className="flex flex-wrap justify-between items-center gap-[12px]"><h1>My Courses</h1><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-quiet"></LinkButton></div>
+        <section id="my-courses" className="flex flex-col gap-[28px] max-sm:gap-[20px]">
+            <div data-aos="fade-right" data-aos-once={true} data-aos-duration={1600}>
+                <div className="flex flex-wrap items-center gap-[10px]"><h1>My Courses</h1>{!loading && error==='' && total > 0 && <span className="count-pill">{countWord(total , 'course')}</span>}</div>
+                <p className="mt-[4px]">{friendlyLine()}</p>
+            </div>
+            {(loading || error!=='' || total===0) && <div><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-line"></LinkButton></div>}
             {loading && <Loader kind="cards" count={6}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchMyEnrollments(query))}></ErrorState>}
-            {!loading && error==='' && total===0 && <EmptyState icon="fa-solid fa-book-open" title="No Course Yet" text="The courses you join show up here with your progress."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>}
+            {!loading && error==='' && total===0 && <EmptyState icon="fa-solid fa-book-open" title="No Course Yet" text="The courses you join show up here with your progress."><LinkButton to="/courses" label="Explore courses" variant="btn btn-main"></LinkButton></EmptyState>}
             {!loading && error==='' && total > 0 &&
                 <>
-                    <div className="ml-auto"><FilterSelect items={[{id:'all' , label:'All' , count:groups.all.length} , {id:'active' , label:'Active' , count:groups.active.length} , {id:'completed' , label:'Completed' , count:groups.completed.length} , {id:'ended' , label:'Ended' , count:groups.ended.length}]} activeId={tab} onPick={setTab}></FilterSelect></div>
-                    {total > PAGE_SIZE && <p className="small-text">The filter counts the courses on this page.</p>}
-                    {shown.length===0 && <EmptyState icon="fa-solid fa-book-open" title={`No ${levelTitle(tab)} Course Here`} text="Pick another filter or find something new."><LinkButton to="/courses" label="Explore courses"></LinkButton></EmptyState>}
-                    <div className="card-row">{shown.map((enrollment)=><EnrolledCard key={enrollment.id} enrollment={enrollment} course={courses[enrollment.courseId]} onLeave={()=>setLeaving(enrollment)}></EnrolledCard>)}</div>
+                    <div className="flex flex-col gap-[8px]">
+                        <div className="max-sm:hidden"><Tabs items={filters} activeId={tab} onPick={setTab}><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-line"></LinkButton></Tabs></div>
+                        <div className="hidden max-sm:flex flex-wrap justify-between items-end gap-[12px]"><div className="w-[44%]"><FilterSelect items={filters} activeId={tab} onPick={setTab}></FilterSelect></div><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-line whitespace-nowrap"></LinkButton></div>
+                        {total > PAGE_SIZE && <p className="small-text">The counts are for the courses on this page.</p>}
+                    </div>
+                    {shown.length===0 && <EmptyState icon="fa-solid fa-book-open" title={`No ${levelTitle(tab)} Course Here`} text="Pick another filter or find something new."></EmptyState>}
+                    <div className="card-row">{shown.map((enrollment)=><EnrolledCard key={enrollment.id} enrollment={enrollment} course={courses[enrollment.courseId]} isMain={enrollment.id===mainId} onLeave={()=>setLeaving(enrollment)}></EnrolledCard>)}</div>
                     <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={(next)=>setSearchParams({page:String(next)})}></Pagination>
                 </>
             }
-            {leaving && <ConfirmModal icon="fa-right-from-bracket" title="Leave This Course?" text="Your lessons close at once. You can join again later." label="Leave course" variant="btn-danger" action={()=>handleLeave(leaving)} onClose={()=>setLeaving(null)}></ConfirmModal>}
+            {leaving && <ConfirmModal icon="fa-right-from-bracket" title="Leave This Course?" text="Your lessons close at once. You can join again later." label="Leave course" variant="btn btn-error" action={()=>handleLeave(leaving)} onClose={()=>setLeaving(null)}></ConfirmModal>}
         </section>
     )
 }

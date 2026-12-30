@@ -53,13 +53,13 @@ export function Learn(){
     }
 
     if(courseError!=='' || (error!=='' && lessons.length===0)){
-        return <div className="container page"><ErrorState message={courseError || error}><LinkButton to="/my-courses" label="My courses"></LinkButton></ErrorState></div>
+        return <div className="container page"><ErrorState message={courseError || error}><LinkButton to="/my-courses" label="My courses" variant="btn btn-main"></LinkButton></ErrorState></div>
     }
     if(!isReady || (enrollmentState.loading && !enrollment) || (loading && lessons.length===0)){
         return <div className="container page"><Loader kind="page"></Loader></div>
     }
     if(isOut){
-        return <div className="container page"><EmptyState icon="fa-solid fa-lock" title={enrollment?.status==='expired' ? 'Your Time in This Course Is Over' : 'You Are Not in This Course'} text="Join it from the course page to open the lessons."><LinkButton to={`/courses/${course?.slug}`} label="Course page"></LinkButton></EmptyState></div>
+        return <div className="container page"><EmptyState icon="fa-solid fa-lock" title={enrollment?.status==='expired' ? 'Your Time in This Course Is Over' : 'You Are Not in This Course'} text="Join it from the course page to open the lessons."><LinkButton to={`/courses/${course?.slug}`} label="Course page" variant="btn btn-main"></LinkButton></EmptyState></div>
     }
     return(
         <div className="container page flex max-lg:flex-col justify-between items-start gap-y-[32px]">

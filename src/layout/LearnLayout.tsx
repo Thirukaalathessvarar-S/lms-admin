@@ -1,14 +1,12 @@
 import {Outlet} from 'react-router'
-import {Logo} from '../components/navigation/Logo.tsx'
-import {BellLink} from '../components/navigation/BellLink.tsx'
-import {AccountMenu} from '../components/navigation/AccountMenu.tsx'
+import {LearnHead} from '../components/navigation/LearnHead.tsx'
 import {VerifyBanner} from '../components/navigation/VerifyBanner.tsx'
 
-// the lesson player keeps the whole width , the side menu would squeeze the video
+// no menu and no footer , only the slim bar with the course and its progress
 export function LearnLayout(){
     return(
         <div className="min-h-screen flex flex-col">
-            <header className="site-header"><div className="container flex justify-between items-center gap-[16px] py-[14px]"><Logo></Logo><div className="flex items-center gap-[8px]"><BellLink></BellLink><AccountMenu></AccountMenu></div></div></header>
+            <LearnHead></LearnHead>
             <VerifyBanner></VerifyBanner>
             <main className="flex-1"><Outlet></Outlet></main>
         </div>

@@ -3,10 +3,11 @@ import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchMyBatch} from '../../store/asyncThunk/batchThunk.ts'
 import {studentFetchExams} from '../../store/asyncThunk/examThunk.ts'
-import {formatDate , formatDateTime} from '../../utils/format.ts'
+import {countWord , formatDate , formatDay} from '../../utils/format.ts'
 import {Loader} from '../../components/common/Loader.tsx'
-import {ErrorState} from '../../components/common/ErrorState.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
+import {StudentStatusBadge} from '../../components/common/StudentStatusBadge.tsx'
 import type {CoursePanelProps} from '../../interfaces/types.ts'
 
 export function MyBatch({courseId} : CoursePanelProps){
@@ -23,19 +24,33 @@ export function MyBatch({courseId} : CoursePanelProps){
     },[courseId , token])
 
     return(
-        <div className="flex flex-col gap-[24px]">
-            <h1>My Batch</h1>
+        <div className="flex flex-col gap-[32px]">
+            <div><h1>My Batch</h1><p className="mt-[4px]">A batch is a group that takes its exams at the same time.</p></div>
             {loading && <Loader kind="rows" count={1}></Loader>}
-            {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchMyBatch({id:courseId , token}))}></ErrorState>}
-            {!loading && error==='' && !mine && <EmptyState icon="fa-solid fa-users" title="You Are Not in a Batch" text="A batch is a group that takes its exams at the same time. Your teacher adds you when the course has one."></EmptyState>}
+            {!loading && error!=='' && <FailNote message={`Your batch did not load: ${error}.`} onRetry={()=>dispatch(fetchMyBatch({id:courseId , token}))}></FailNote>}
+            {!loading && error==='' && !mine && <EmptyState icon="fa-solid fa-users" title="You Are Not in a Batch" text="Your teacher adds you when the course has one."></EmptyState>}
             {!loading && mine &&
                 <>
-                    <div className="fact-panel fact-panel-row"><span className="icon-box"><i className="fa-solid fa-users"></i></span><div><p className="card-title">{mine.name}</p><p className="small-text">Started {formatDate(mine.createdAt)}</p></div></div>
-                    <h2>Exam Times</h2>
-                    {exams.length===0 && <EmptyState icon="fa-solid fa-calendar" title="No Exam Times" text="This course has no exam with a fixed time."></EmptyState>}
-                    {exams.map((exam)=>(
-                        <div key={exam.id} className="row-card"><p className="card-title">{exam.title}</p><p className="label">{exam.opensAt ? `${formatDateTime(exam.opensAt)} to ${formatDateTime(exam.closesAt ?? null)}` : 'No time set yet'}</p></div>
-                    ))}
+                    <div className="list-row items-center">
+                        <span className="icon-box"><i className="fa-solid fa-users"></i></span>
+                        <div className="flex flex-col"><p className="card-title wrap-anywhere">{mine.name}</p><p className="meta-line"><span><i className="fa-solid fa-calendar meta-icon"></i> Started {formatDate(mine.createdAt)}</span></p></div>
+                    </div>
+                    <div className="flex flex-col gap-[20px]">
+                        <div className="flex flex-wrap items-center gap-[10px]"><h2 className="side-title">Exam Times</h2>{exams.length > 0 && <span className="count-pill">{countWord(exams.length , 'exam')}</span>}</div>
+                        {exams.length===0 && <p>This course has no exam with a fixed time.</p>}
+                        {exams.map((exam)=>(
+                            <div key={exam.id} className="list-row">
+                                <span className="icon-box"><i className="fa-solid fa-stopwatch"></i></span>
+                                <div className="list-body">
+                                    <div className="list-text">
+                                        <p title={exam.title} className="card-title line-clamp-2">{exam.title}</p>
+                                        <p className="meta-line">{exam.opensAt ? <><span><i className="fa-solid fa-calendar meta-icon"></i> Opens {formatDay(exam.opensAt , true)}</span>{exam.closesAt && <span><i className="fa-solid fa-calendar-xmark meta-icon"></i> Closes {formatDay(exam.closesAt , true)}</span>}</> : <span><i className="fa-solid fa-hourglass-half meta-icon"></i> Your teacher has not set the time yet</span>}</p>
+                                    </div>
+                                    <StudentStatusBadge status={exam.opensAt ? 'scheduled' : 'not_open'}></StudentStatusBadge>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </>
             }
         </div>

@@ -1,20 +1,20 @@
 import {formatDate , levelWord} from '../../utils/format.ts'
 import {CourseCover} from '../common/CourseCover.tsx'
-import {ProgressBar} from '../common/ProgressBar.tsx'
+import {Meter} from '../common/Meter.tsx'
 import {StudentStatusBadge} from '../common/StudentStatusBadge.tsx'
 import {RowMenu} from '../common/RowMenu.tsx'
 import {LinkButton} from '../common/LinkButton.tsx'
 import {CourseTile} from './CourseTile.tsx'
 import type {EnrolledCardProps} from '../../interfaces/types.ts'
 
-export function EnrolledCard({enrollment , course , onLeave} : EnrolledCardProps){
+export function EnrolledCard({enrollment , course , isMain , onLeave} : EnrolledCardProps){
     const isOpen = enrollment.status==='active' || enrollment.status==='completed';
     const title = course===null ? 'Course not available' : course?.title ?? 'Loading';
     const canLeave = enrollment.status==='active' && enrollment.type==='free';
     const facts = course ? [{icon:'fa-solid fa-shapes' , text:course.category} , {icon:'fa-solid fa-signal' , text:levelWord(course.level)}] : [];
     let footer = null;
     if(course){
-        footer = isOpen ? <LinkButton to={`/learn/${enrollment.courseId}`} label={enrollment.status==='completed' ? 'Open the course' : 'Continue'} variant="btn btn-small"></LinkButton> : <LinkButton to={`/courses/${course.slug}`} label="Course page" variant="btn-quiet btn-small"></LinkButton>;
+        footer = isOpen ? <LinkButton to={`/learn/${enrollment.courseId}`} label={actionLabel(enrollment.status , enrollment.progressPercent)} variant={isMain ? 'btn btn-main' : 'btn-line'}></LinkButton> : <LinkButton to={`/courses/${course.slug}`} label="Course page" variant="btn-line"></LinkButton>;
     }
 
     return(
@@ -24,10 +24,18 @@ export function EnrolledCard({enrollment , course , onLeave} : EnrolledCardProps
                     <StudentStatusBadge status={enrollment.status}></StudentStatusBadge>
                     <RowMenu title="More for this course" actions={canLeave ? [{label:'Leave course' , icon:'fa-solid fa-right-from-bracket' , onPick:onLeave}] : []}></RowMenu>
                 </div>
-                <ProgressBar percent={enrollment.progressPercent}></ProgressBar>
+                <Meter percent={enrollment.progressPercent}></Meter>
                 {enrollment.completedAt && <p className="small-text">Completed on {formatDate(enrollment.completedAt)}</p>}
                 {!enrollment.completedAt && enrollment.expiresAt && <p className="small-text">Open until {formatDate(enrollment.expiresAt)}</p>}
             </CourseTile>
         </div>
     )
+}
+
+// the button names the next step for where the student is
+function actionLabel(status:string , percent:number){
+    if(status==='completed' || percent >= 100){
+        return 'Watch again';
+    }
+    return percent===0 ? 'Start' : 'Continue';
 }

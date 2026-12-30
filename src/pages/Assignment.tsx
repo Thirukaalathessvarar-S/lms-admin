@@ -12,6 +12,8 @@ import {LinkButton} from '../components/common/LinkButton.tsx'
 import {AssignmentHead} from './assignment/AssignmentHead.tsx'
 import {SubmissionState} from './assignment/SubmissionState.tsx'
 import {AnswerForm} from './assignment/AnswerForm.tsx'
+import {AssignmentDue} from './assignment/AssignmentDue.tsx'
+import {SentWork} from './assignment/SentWork.tsx'
 
 export function Assignment(){
     const {assignmentId = ''} = useParams();
@@ -34,13 +36,15 @@ export function Assignment(){
         <>
             <FocusHead title={isReady ? detail.title : 'Assignment'} exitTo={isReady ? `/learn/${detail.courseId}?panel=work` : '/my-courses'} exitLabel={isReady ? 'Back to the course' : 'My courses'}></FocusHead>
             <main className="container page">
-                {!isReady && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(studentFetchAssignment({id:assignmentId , token , isStudent:true}))}><LinkButton to="/my-courses" label="My courses" variant="btn-quiet"></LinkButton></ErrorState>}
+                {!isReady && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(studentFetchAssignment({id:assignmentId , token , isStudent:true}))}><LinkButton to="/my-courses" label="My courses" variant="btn-line"></LinkButton></ErrorState>}
                 {!isReady && error==='' && <Loader kind="page"></Loader>}
                 {isReady &&
                     <div className="flex max-lg:flex-col justify-between items-start gap-y-[28px]">
-                        <div className="w-[64%] max-lg:w-[100%] flex flex-col gap-[28px]">
-                            <div><h1>{detail.title}</h1><p className="mt-[12px] whitespace-pre-line wrap-anywhere body-text">{detail.instructions}</p></div>
-                            <SubmissionState isClosed={isClosed} canWrite={canWrite}></SubmissionState>
+                        <div className="w-[62%] max-lg:w-[100%] flex flex-col gap-[32px]">
+                            <div data-aos="fade-right" data-aos-once={true} data-aos-duration={1600} className="flex flex-col gap-[8px]"><h1>{detail.title}</h1><AssignmentDue assignment={detail}></AssignmentDue></div>
+                            <SubmissionState isClosed={isClosed}></SubmissionState>
+                            <section id="work-task" className="flex flex-col gap-[8px]"><h2 className="side-title">The Task</h2><p className="whitespace-pre-line wrap-anywhere body-text">{detail.instructions}</p></section>
+                            {!canWrite && <SentWork></SentWork>}
                             {canWrite && <AnswerForm assignment={detail} submission={submission}></AnswerForm>}
                         </div>
                         <AssignmentHead assignment={detail}></AssignmentHead>

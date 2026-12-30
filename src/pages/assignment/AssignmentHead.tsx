@@ -1,21 +1,22 @@
-import {formatDateTime} from '../../utils/format.ts'
+import {formatDay} from '../../utils/format.ts'
+import {formatBytes} from '../../utils/fileCheck.ts'
 import {Badge} from '../../components/common/Badge.tsx'
+import {KeyFacts} from '../../components/common/KeyFacts.tsx'
 import type {AssignmentHeadProps} from '../../interfaces/types.ts'
 
 export function AssignmentHead({assignment} : AssignmentHeadProps){
     const facts = [
-        {icon:'fa-solid fa-calendar' , label:'Due' , value:formatDateTime(assignment.dueAt)},
-        {icon:'fa-solid fa-calendar-xmark' , label:'Last date' , value:assignment.cutOffAt ? formatDateTime(assignment.cutOffAt) : 'None, late work counts as late'},
-        {icon:'fa-solid fa-star' , label:'Marks' , value:String(assignment.maxMarks)},
-        {icon:'fa-solid fa-bullseye' , label:'To pass' , value:`${assignment.passMarks} marks`}
+        {icon:'fa-solid fa-calendar-xmark' , label:'Last date' , value:assignment.cutOffAt ? formatDay(assignment.cutOffAt , true) : 'None, late work counts as late'},
+        {icon:'fa-solid fa-star' , label:'Marks' , value:`${assignment.maxMarks}\u00a0marks`},
+        {icon:'fa-solid fa-bullseye' , label:'To pass' , value:`${assignment.passMarks}\u00a0marks`},
+        ...(assignment.allowsFiles ? [{icon:'fa-solid fa-file-arrow-up' , label:'Files' , value:`${assignment.allowedFileTypes.join(', ')}, up to ${formatBytes(assignment.maxFileSizeBytes).replace(' ' , '\u00a0')} each`}] : [])
     ];
 
     return(
-        <aside className="w-[31%] max-lg:w-[100%] fact-panel">
+        <aside data-aos="fade-left" data-aos-once={true} data-aos-duration={1600} className="w-[33%] max-lg:w-[100%] buy-card">
+            <h2 className="side-title">About This Work</h2>
             {assignment.isRequired && <div><Badge label="Required for the course" icon="fa-solid fa-flag" variant="badge-mustard"></Badge></div>}
-            {facts.map((fact)=>(
-                <div key={fact.label} className="flex items-start gap-[12px]"><i className={`${fact.icon} fa-fw mt-[4px]`}></i><div><p className="small-text">{fact.label}</p><p className="label">{fact.value}</p></div></div>
-            ))}
+            <KeyFacts facts={facts}></KeyFacts>
         </aside>
     )
 }

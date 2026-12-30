@@ -22,6 +22,7 @@ export function LessonStage({lessonId , onPick} : LessonOutlineProps){
     const blocker = items.slice(0 , Math.max(index , 0)).reverse().find((item)=>item.type==='video' && !item.isCompleted);
     const before = items[index - 1];
     const after = items[index + 1];
+    const isJoinable = detail?.id===lessonId && detail.type==='live' && !!detail.meetingUrl && !detail.cancelledAt;
 
     // a lesson that was locked loads by itself when the one before it is done
     useEffect(()=>{
@@ -36,7 +37,7 @@ export function LessonStage({lessonId , onPick} : LessonOutlineProps){
     },[lessonId , isLocked , token])
 
     if(isLocked){
-        return <EmptyState icon="fa-solid fa-lock" title={row.title} text={blocker ? `Finish "${blocker.title}" first. Then this lesson opens by itself.` : 'This lesson is still locked.'}>{blocker && <Button label="Go to that lesson" onClick={()=>onPick(blocker.id)}></Button>}</EmptyState>
+        return <EmptyState icon="fa-solid fa-lock" title={row.title} text={blocker ? `Finish "${blocker.title}" first. Then this lesson opens by itself.` : 'This lesson is still locked.'}>{blocker && <Button label="Go to that lesson" variant="btn btn-main" onClick={()=>onPick(blocker.id)}></Button>}</EmptyState>
     }
     if(error!=='' && detail?.id!==lessonId){
         return <ErrorState message={error} onRetry={()=>dispatch(studentFetchLesson({id:lessonId , token}))}></ErrorState>
@@ -45,12 +46,22 @@ export function LessonStage({lessonId , onPick} : LessonOutlineProps){
         return <div className="flex flex-col gap-[20px]"><Loader kind="panel"></Loader><Loader kind="rows" count={2}></Loader></div>
     }
     return(
-        <div className="flex flex-col gap-[20px]">
+        <div className="flex flex-col gap-[24px]">
             {detail.type==='live' ? <LiveClassCard lesson={detail}></LiveClassCard> : <LessonVideo lesson={detail}></LessonVideo>}
-            <h1>{detail.title}</h1>
-            <div className="flex flex-wrap justify-between gap-[12px]">
-                {before ? <Button label="Previous" title={before.title} variant="btn-quiet btn-small" onClick={()=>onPick(before.id)}></Button> : <span></span>}
-                {after && <Button label={after.isLocked ? 'Next lesson is locked' : 'Next lesson'} icon={after.isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-arrow-right'} title={after.title} variant="btn btn-small" isDisabled={after.isLocked} onClick={()=>onPick(after.id)}></Button>}
+            <div className="flex flex-col gap-[16px]">
+                <div>
+                    <p className="eyebrow">Lesson {index + 1} of {items.length}{row?.section ? `, ${row.section}` : ''}</p>
+                    <h1>{detail.title}</h1>
+                </div>
+                {(before || after) &&
+                    <div className="flex flex-col gap-[8px]">
+                        <div className="flex flex-wrap justify-between items-center gap-[12px]">
+                            {before ? <Button label="Previous" icon="fa-solid fa-arrow-left" title={before.title} variant="btn-line" onClick={()=>onPick(before.id)}></Button> : <span></span>}
+                            {after && <Button label="Next lesson" icon={after.isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-arrow-right'} title={after.title} variant={isJoinable ? 'btn-line' : 'btn btn-main'} isDisabled={after.isLocked} onClick={()=>onPick(after.id)}></Button>}
+                        </div>
+                        {after?.isLocked && <p className="small-text text-right max-sm:text-left">Finish this lesson to open the next one.</p>}
+                    </div>
+                }
             </div>
             <LessonTabs lesson={detail}></LessonTabs>
         </div>

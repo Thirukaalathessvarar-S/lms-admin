@@ -2663,6 +2663,7 @@ export type StudentSectionHeadProps = {
 
 export type CourseFilterProps = {
     title:string;
+    count?:string;                      // the pill beside the title
     text:string;
 }
 
@@ -2675,6 +2676,7 @@ export type EnrolledCardProps = {
     enrollment:StudentEnrollment;
     course:Course | null | undefined;   // undefined = still loading
     onLeave:()=>void;
+    isMain:boolean;                     // the one filled button of the list
 }
 
 export type FeatureCardProps = {
@@ -2799,6 +2801,7 @@ export type FocusHeadProps = {
     exitLabel:string;
     endsAt?:string;                     // shows the clock
     onEnd?:()=>void;
+    progress?:string;                   // how far the student is , for example 2 of 5 answered
 }
 
 export type ExamIntroProps = {
@@ -2865,12 +2868,33 @@ export type AssignmentHeadProps = {
 
 export type SubmissionStateProps = {
     isClosed:boolean;
-    canWrite:boolean;
+}
+
+export type WorkDueProps = {
+    dueAt:string;
+    marks:number;
 }
 
 export type QuizIntroProps = {
     quiz:StudentQuiz;
+    lessonTitle:string;                 // '' when the lesson is not loaded
     onOpen:(attemptId:string)=>void;
+}
+
+export type QuizTriesProps = {
+    shownId:string;                     // the try open on the page , '' for none
+    onOpen:(attemptId:string)=>void;
+}
+
+export type QuizQuestionProps = {
+    question:StudentQuestion;
+    number:number;
+    total:number;
+    answer:AnswerValue | null;
+    isSubmitting:boolean;
+    onAnswer:(answer:AnswerValue | null)=>void;
+    onMove:(index:number)=>void;
+    onHandIn:()=>void;
 }
 
 export type AnswerFormProps = {
@@ -2889,6 +2913,7 @@ export type ResendButtonProps = {
 
 export type CertificateDownloadProps = {
     certificate:Certificate;
+    variant?:string;                    // an index.css button class
 }
 
 export type CopyButtonProps = {
@@ -2904,6 +2929,7 @@ export type AttemptResultProps = {
     exitTo:string;
     exitLabel:string;
     onClose:()=>void;
+    onOpen:(attemptId:string)=>void;
 }
 
 export type SectionGroup<Item> = {
