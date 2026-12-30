@@ -1,36 +1,32 @@
-import {Link} from 'react-router'
+import {useState} from 'react'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchCourseOutlook} from '../../store/asyncThunk/enrollmentThunk.ts'
 import {activeCourseIds} from '../../utils/activeCourses.ts'
 import {findComing} from '../../utils/outlook.ts'
-import {formatDateTime} from '../../utils/format.ts'
-import {ErrorState} from '../../components/common/ErrorState.tsx'
+import {Button} from '../../components/common/Button.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
+import {ListHead} from '../../components/common/ListHead.tsx'
+import {Loader} from '../../components/common/Loader.tsx'
+import {ComingRow} from './ComingRow.tsx'
 
-const SHOWN = 6;
+const SHORT_LIST = 5;
 
 export function ComingUp(){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
-    const {items , courses , outlooks , outlookError} = useSelector((state:RootState)=>state.studentEnrollment);
-    const coming = findComing(outlooks , courses).slice(0 , SHOWN);
+    const {items , courses , outlooks , loadingOutlook , outlookError} = useSelector((state:RootState)=>state.studentEnrollment);
+    const [isLong , setLong] = useState<boolean>(false);
+    const coming = findComing(outlooks , courses);
+    const shown = isLong ? coming : coming.slice(0 , SHORT_LIST);
 
-    if(coming.length===0 && outlookError===''){
-        return null;
-    }
     return(
-        <section id="coming-up">
-            <h2 className="mb-[16px]">Coming Up</h2>
-            {outlookError!=='' && <ErrorState message={outlookError} onRetry={()=>dispatch(fetchCourseOutlook({ids:activeCourseIds(items) , token}))}></ErrorState>}
-            <div className="flex flex-wrap justify-between gap-y-[12px]">
-                {coming.map((item)=>(
-                    <Link key={item.id} to={item.to} className={coming.length===1 ? 'w-[100%] row-card row-card-nowrap' : 'w-[49%] max-lg:w-[100%] row-card row-card-nowrap'}>
-                        <span className="icon-box"><i className={item.icon}></i></span>
-                        <span className="flex-1 overflow-hidden"><span className="block card-title truncate">{item.title}</span><span className="block small-text truncate">{item.courseTitle}</span></span>
-                        <span className="label text-right">{item.word}<span className="block small-text">{formatDateTime(item.at)}</span></span>
-                    </Link>
-                ))}
-            </div>
+        <section id="coming-up" className="flex flex-col gap-[20px]">
+            <ListHead title="Up Next" count={coming.length > 0 ? `${coming.length}\u00a0to\u00a0do` : undefined}></ListHead>
+            {loadingOutlook && coming.length===0 && <Loader kind="rows" count={3}></Loader>}
+            {outlookError!=='' && <FailNote message="Your dates and deadlines did not load." onRetry={()=>dispatch(fetchCourseOutlook({ids:activeCourseIds(items) , token}))}></FailNote>}
+            {shown.length > 0 && <div className="flex flex-col gap-[24px]">{shown.map((item , index)=><ComingRow key={item.id} item={item} isMain={index===0}></ComingRow>)}</div>}
+            {coming.length > SHORT_LIST && <div><Button label={isLong ? 'Show fewer' : `Show all ${coming.length}`} icon={isLong ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'} variant="tap-link" onClick={()=>setLong(!isLong)}></Button></div>}
         </section>
     )
 }

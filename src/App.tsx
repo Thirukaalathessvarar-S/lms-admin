@@ -48,6 +48,7 @@ import {CourseReviewLink} from './pages/links/CourseReviewLink.tsx'
 import {CertificateLink} from './pages/links/CertificateLink.tsx'
 import {LearnLayout} from './layout/LearnLayout.tsx'
 import {FocusLayout} from './layout/FocusLayout.tsx'
+import {ExamLayout} from './layout/ExamLayout.tsx'
 
 export default function App(){
     const user = useSelector((state:RootState)=>state.auth.user);
@@ -88,8 +89,10 @@ export default function App(){
                         <Route path="/certificates/:id" element={<CertificateLink></CertificateLink>}></Route>
                         <Route element={<FocusLayout></FocusLayout>}>
                             <Route path="/quizzes/:quizId" element={<Quiz></Quiz>}></Route>
-                            <Route path="/exams/:examId" element={<Exam></Exam>}></Route>
                             <Route path="/assignments/:assignmentId" element={<Assignment></Assignment>}></Route>
+                        </Route>
+                        <Route element={<ExamLayout></ExamLayout>}>
+                            <Route path="/exams/:examId" element={<Exam></Exam>}></Route>
                         </Route>
                     </Route>
                     :

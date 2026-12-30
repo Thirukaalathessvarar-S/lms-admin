@@ -27,5 +27,5 @@ export default function useJoinCourse(course: PublicCourse) {
     }
   }
 
-  return { accessToken, user, enrollment, isIn, isJoining: savingId === course.id, joinError, handleJoin };
+  return { accessToken, user, enrollment, isIn, joinLabel: enrollment ? 'Join again' : 'Join course', isJoining: savingId === course.id, joinError, handleJoin };
 }

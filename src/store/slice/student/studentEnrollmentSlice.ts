@@ -1,5 +1,5 @@
 import {createSlice} from '@reduxjs/toolkit'
-import {fetchMyEnrollments , fetchEnrolledCourses , fetchCourseOutlook , enrollCourse , cancelEnrollment} from '../../asyncThunk/enrollmentThunk.ts'
+import {fetchMyEnrollments , fetchEnrolledCourses , fetchCourseOutlook , fetchLessonQuizzes , enrollCourse , cancelEnrollment} from '../../asyncThunk/enrollmentThunk.ts'
 import type {StudentEnrollmentState} from '../../../interfaces/types.ts'
 
 const initialState: StudentEnrollmentState = {
@@ -7,7 +7,10 @@ const initialState: StudentEnrollmentState = {
     total:0,
     courses:{},
     outlooks:[],
+    loadingOutlook:true,
     outlookError:'',
+    quizzes:[],
+    quizError:'',
     loading:true,
     error:'',
     saving:false,
@@ -24,16 +27,31 @@ const enrollmentSlice = createSlice({
                 state.courses = {...state.courses , ...action.payload};
             })
             .addCase(fetchCourseOutlook.pending , (state)=>{
+                state.loadingOutlook = true;
                 state.outlookError = '';
             })
             .addCase(fetchCourseOutlook.fulfilled , (state , action)=>{
+                state.loadingOutlook = false;
                 state.outlooks = action.payload;
             })
             .addCase(fetchCourseOutlook.rejected , (state , action)=>{
                 if(action.meta.aborted){
                     return;      // a newer request is already loading
                 }
+                state.loadingOutlook = false;
                 state.outlookError = action.payload ?? 'something went wrong';
+            })
+            .addCase(fetchLessonQuizzes.pending , (state)=>{
+                state.quizError = '';
+            })
+            .addCase(fetchLessonQuizzes.fulfilled , (state , action)=>{
+                state.quizzes = action.payload;
+            })
+            .addCase(fetchLessonQuizzes.rejected , (state , action)=>{
+                if(action.meta.aborted){
+                    return;      // a newer request is already loading
+                }
+                state.quizError = action.payload ?? 'something went wrong';
             })
             .addCase(fetchMyEnrollments.pending , (state)=>{
                 state.loading = true;

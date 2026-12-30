@@ -20,9 +20,6 @@ const examSlice = createSlice({
     name:'student/exam',
     initialState,
     reducers:{
-        closeExamAttempt(state){
-            state.attempt = null;
-        },
         closeExam(state){
             state.checklist = null;
             state.detail = null;
@@ -137,5 +134,5 @@ const examSlice = createSlice({
     },
 })
 
-export const {closeExamAttempt , closeExam} = examSlice.actions
+export const {closeExam} = examSlice.actions
 export default examSlice.reducer

@@ -7,11 +7,22 @@ export function formatDate(value:string | null){
     return new Date(value).toLocaleDateString('en-in' , {year:'numeric' , month:'short' , day:'numeric'});
 }
 
+// a number stays on one line with its unit
+export function glue(text:string){
+    return text.replaceAll(' ' , '\u00a0');
+}
+
+// 25 Dec , and 25 Dec, 10:00 am with the time
+export function formatDay(value:string , hasTime?:boolean){
+    const day = new Date(value).toLocaleDateString('en-in' , {day:'numeric' , month:'short'});
+    return hasTime ? `${glue(day)}, ${glue(new Date(value).toLocaleTimeString('en-in' , {hour:'numeric' , minute:'2-digit'}))}` : glue(day);
+}
+
 export function formatDateTime(value:string | null){
     if(!value){
         return '-';
     }
-    return new Date(value).toLocaleString('en-in' , {year:'numeric' , month:'short' , day:'numeric' , hour:'2-digit' , minute:'2-digit'});
+    return new Date(value).toLocaleString('en-in' , {year:'numeric' , month:'short' , day:'numeric' , hour:'2-digit' , minute:'2-digit'}).replace(/ (am|pm)/i , '\u00a0$1');
 }
 
 // 12 min ago , 3 days ago
@@ -43,15 +54,25 @@ export function formatLength(seconds:number | null){
     const minutes = Math.max(1 , Math.round(seconds / 60));
     const hours = Math.floor(minutes / 60);
     if(hours===0){
-        return `${minutes} min`;
+        return glue(`${minutes} min`);
     }
-    return minutes % 60===0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
+    return glue(minutes % 60===0 ? `${hours} h` : `${hours} h ${minutes % 60} min`);
 }
 
-// 122700 -> 34 h , a short form for a big number
-export function formatHours(seconds:number){
-    const minutes = Math.floor(seconds / 60);
-    return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
+// 5340 -> 1 h 29 min left , the seconds show only in the last minute
+export function formatLeft(seconds:number){
+    if(seconds < 60){
+        return glue(`${seconds} s left`);
+    }
+    const minutes = Math.ceil(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    if(hours===0){
+        return glue(`${minutes} min left`);
+    }
+    if(hours >= 48){
+        return glue(`${Math.floor(hours / 24)} days left`);
+    }
+    return glue(minutes % 60===0 || hours >= 24 ? `${hours} h left` : `${hours} h ${minutes % 60} min left`);
 }
 
 // 75 -> 1:15 , for a clock
@@ -64,7 +85,7 @@ export function formatClock(seconds:number){
 }
 
 export function countWord(count:number , word:string){
-    return `${count} ${word}${count===1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
+    return `${count}\u00a0${word}${count===1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
 }
 
 export function levelWord(level:string){
@@ -88,4 +109,9 @@ export function classEnd(lesson:Lesson){
 // the lists of work know only the student id
 export function studentName(names:{[studentId:string]:string} , id:string){
     return names[id] ?? `Student ${id.slice(0 , 8)}`;
+}
+
+// 5400 -> 1 h 30 min , from ten hours on only the hours
+export function formatWatched(seconds:number){
+    return seconds >= 36000 ? glue(`${Math.floor(seconds / 3600)} h`) : seconds < 60 ? glue('0 min') : formatLength(seconds);
 }

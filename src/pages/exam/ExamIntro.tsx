@@ -1,24 +1,37 @@
-import {useEffect , useState} from 'react'
+import {useEffect} from 'react'
 import {Link} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
-import {fetchExamChecklist , startExam} from '../../store/asyncThunk/examThunk.ts'
-import {examState} from '../../utils/examState.ts'
-import {isPast , formatDateTime , formatLength , readableDates} from '../../utils/format.ts'
-import {AttemptList} from '../../components/card/AttemptList.tsx'
-import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
-import {StatBlock} from '../../components/common/StatBlock.tsx'
-import {ErrorText} from '../../components/common/ErrorText.tsx'
-import {Button} from '../../components/common/Button.tsx'
-import {LinkButton} from '../../components/common/LinkButton.tsx'
+import {fetchExamChecklist} from '../../store/asyncThunk/examThunk.ts'
+import {fetchEnrolledCourses} from '../../store/asyncThunk/enrollmentThunk.ts'
+import {examStep} from '../../utils/examState.ts'
+import {countWord , formatLength} from '../../utils/format.ts'
+import {KeyFacts} from '../../components/common/KeyFacts.tsx'
+import {ListHead} from '../../components/common/ListHead.tsx'
+import {ExamStart} from './ExamStart.tsx'
+import {ExamTries} from './ExamTries.tsx'
 import type {ExamIntroProps} from '../../interfaces/types.ts'
 
-export function ExamIntro({exam , courseId , exitTo , onOpen} : ExamIntroProps){
+export function ExamIntro({exam , courseId , openError , onOpen} : ExamIntroProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
-    const {attempts , saving , checklist} = useSelector((state:RootState)=>state.studentExam);
-    const isLocked = examState(exam)==='not_open' && attempts.length===0;
+    const {attempts , checklist} = useSelector((state:RootState)=>state.studentExam);
+    const course = useSelector((state:RootState)=>state.studentEnrollment.courses[courseId]);
+    const step = examStep(exam , attempts);
+    const isOver = step==='passed' || step==='used_up' || step==='closed';
+    const isLocked = step==='not_open';
     const openItems = checklist?.courseId===courseId ? checklist.items : [];
+
+    // the name of the course over the title
+    useEffect(()=>{
+        if(courseId===''){
+            return;
+        }
+        const request = dispatch(fetchEnrolledCourses({ids:[courseId] , token}));
+        return ()=>{
+            request.abort();
+        };
+    },[courseId , token])
 
     // a locked exam lists what is still open , each with a link to it
     useEffect(()=>{
@@ -30,73 +43,37 @@ export function ExamIntro({exam , courseId , exitTo , onOpen} : ExamIntroProps){
             request.abort();
         };
     },[isLocked , courseId , token])
-    const [isAsking , setAsking] = useState<boolean>(false);
-    const [startError , setStartError] = useState<string>('');
-    const running = attempts.find((attempt)=>attempt.status==='in_progress' && !isPast(attempt.deadlineAt));
-
-    const reasons : {[state:string]:string} = {
-        closed:`This exam closed on ${formatDateTime(exam.closesAt ?? null)}.`,
-        scheduled:`This exam opens on ${formatDateTime(exam.opensAt ?? null)}.`,
-        not_open:exam.mode==='batch' && !exam.opensAt ? 'It opens when you have finished all lessons and required work, and your batch has a time for it.' : 'Finish all lessons, live classes too, and pass the required work first. Work you handed in counts once your teacher has marked it.'
-    };
-
-    // is there anything to start , and if not , why
-    function closedReason(){
-        if(attempts.some((attempt)=>attempt.isPassed)){
-            return 'You have passed this exam.';
-        }
-        if(attempts.length > 0 && !attempts[0].publishedAt){
-            return 'Your last try is being checked. You see the result here when it is out.';
-        }
-        return reasons[examState(exam)] ?? '';
-    }
-
-    async function handleStart(){
-        setStartError('');
-        try{
-            await dispatch(startExam({id:exam.id , token})).unwrap();
-            window.scrollTo(0 , 0);
-        }
-        catch(err){
-            setStartError(readableDates(typeof err==='string' ? err : 'could not start the exam'));
-        }
-    }
-
-    const reason = running ? '' : closedReason();
 
     return(
-        <div className="w-[78%] max-lg:w-[100%] mx-auto flex flex-col gap-[28px]">
-            <div><h1>{exam.title}</h1><p className="mt-[8px] whitespace-pre-line wrap-anywhere body-text">{exam.instructions}</p></div>
-            <div className="flex flex-wrap justify-between gap-y-[12px]">
-                <div className="w-[49%] max-sm:w-[100%]"><StatBlock icon="fa-solid fa-circle-question" value={exam.questionCount} label="questions"></StatBlock></div>
-                <div className="w-[49%] max-sm:w-[100%]"><StatBlock icon="fa-solid fa-clock" value={formatLength(exam.timeLimitSeconds)} label="time"></StatBlock></div>
-                <div className="w-[49%] max-sm:w-[100%]"><StatBlock icon="fa-solid fa-bullseye" value={`${exam.passPercent}%`} label="to pass"></StatBlock></div>
-                <div className="w-[49%] max-sm:w-[100%]"><StatBlock icon="fa-solid fa-repeat" value={`${attempts.length} of ${Math.max(exam.maxAttempts , attempts.length)}`} label="tries used"></StatBlock></div>
+        <div className="student-page">
+            <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
+                <div data-aos="fade-right" data-aos-once={true} data-aos-duration={1600} className="w-[60%] max-lg:w-[100%] flex flex-col gap-[24px]">
+                    <div>{course && <p className="eyebrow">{course.title}</p>}<h1>{exam.title}</h1></div>
+                    {!isOver && exam.instructions.trim()!=='' && <div className="max-lg:hidden flex flex-col gap-[8px]"><h2 className="side-title">Before You Start</h2><p className="whitespace-pre-line wrap-anywhere body-text">{exam.instructions}</p></div>}
+                </div>
+                <div data-aos="fade-left" data-aos-once={true} data-aos-duration={1600} className="w-[36%] max-lg:w-[100%] buy-card">
+                    <ExamStart exam={exam} courseId={courseId} onOpen={onOpen}></ExamStart>
+                    {!isOver && <KeyFacts facts={[
+                        {icon:'fa-solid fa-circle-question' , label:'Size' , value:countWord(exam.questionCount , 'question')},
+                        {icon:'fa-solid fa-clock' , label:'Time' , value:formatLength(exam.timeLimitSeconds)},
+                        {icon:'fa-solid fa-bullseye' , label:'To pass' , value:`${exam.passPercent}%`},
+                        ...(attempts.length===0 ? [{icon:'fa-solid fa-repeat' , label:'Tries' , value:`${exam.maxAttempts}\u00a0allowed`}] : [])
+                    ]}></KeyFacts>}
+                </div>
             </div>
-            {exam.closesAt && reason==='' && <p className="label"><i className="fa-solid fa-calendar"></i> Open until {formatDateTime(exam.closesAt)}</p>}
-            {reason!=='' ?
-                <div className="fact-panel">
-                    <p className="card-title">{reason}</p>
-                    {isLocked && openItems.length > 0 &&
-                        <div className="flex flex-col gap-[8px]">
-                            <p className="label">Still open</p>
-                            {openItems.map((item)=>(
-                                <Link key={item.id} to={item.to} className="flex items-start gap-[10px] group">
-                                    <i className="fa-regular fa-square mt-[4px]"></i>
-                                    <span><span className="block font-bold group-hover:underline underline-offset-4">{item.title}</span><span className="block small-text">{item.note}</span></span>
-                                </Link>
-                            ))}
-                        </div>
-                    }
-                    <div><LinkButton to={exitTo} label="Back to the course" variant="btn-quiet"></LinkButton></div>
-                </div>
-                : <div className="flex flex-col items-start gap-[8px]">
-                    <Button label={running ? 'Go on with your exam' : 'Start the exam'} icon="fa-solid fa-play" isLoading={saving} onClick={running ? handleStart : ()=>setAsking(true)}></Button>
-                    <ErrorText message={startError}></ErrorText>
-                </div>
+            {!isOver && exam.instructions.trim()!=='' && <div className="lg:hidden flex flex-col gap-[8px]"><h2 className="side-title">Before You Start</h2><p className="whitespace-pre-line wrap-anywhere body-text">{exam.instructions}</p></div>}
+            {isLocked && openItems.length > 0 &&
+                <section id="exam-open-work" className="flex flex-col gap-[16px]">
+                    <ListHead title="Still to Do" count={`${openItems.length}\u00a0left`}></ListHead>
+                    {openItems.map((item)=>(
+                        <Link key={item.id} to={item.to} className="list-row group">
+                            <span className="outline-box"><i className="fa-regular fa-circle"></i></span>
+                            <span className="list-text"><span className="card-title group-hover:underline underline-offset-4">{item.title}</span><span className="small-text">{item.note}</span></span>
+                        </Link>
+                    ))}
+                </section>
             }
-            <AttemptList attempts={attempts} onOpen={onOpen}></AttemptList>
-            {isAsking && <ConfirmModal icon="fa-stopwatch" title="Start the Exam?" text={`You have ${formatLength(exam.timeLimitSeconds)}. The clock does not stop when you leave the page.`} label="Start" action={handleStart} onClose={()=>setAsking(false)}></ConfirmModal>}
+            <ExamTries shownId="" openError={openError} onOpen={onOpen}></ExamTries>
         </div>
     )
 }

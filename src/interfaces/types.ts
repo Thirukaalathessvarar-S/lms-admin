@@ -1397,6 +1397,7 @@ export type SelectProps = {
 
 export type CheckOptionProps = {
     label:string;
+    letter?:string;                     // A , B , C before an answer
     name?:string;
     type?:'checkbox' | 'radio';
     variant?:string;
@@ -1749,6 +1750,7 @@ export type SqlFieldsProps = UploadFieldsProps & {
 export type ResultCardProps = {
     result:AnswerResult;
     number:number;
+    fileError?:string;
     onFile?:(answerId:string , file:StoredFile)=>void;
 }
 
@@ -1872,6 +1874,61 @@ export type RatingProps = {
 
 export type ProgressBarProps = {
     percent:number;
+}
+
+// student pages
+export type MeterProps = {
+    percent:number;
+}
+
+export type StatTileProps = {
+    icon:string;
+    value:string | number;
+    label:string;
+}
+
+export type KeyFactsProps = {
+    facts:{icon:string; label:string; value:string}[];
+}
+
+export type FailNoteProps = {
+    message:string;
+    onRetry?:()=>void;
+}
+
+export type ListHeadProps = {
+    title:string;
+    count?:string;                      // a small pill beside the title
+    text?:string;
+    children?:React.ReactNode;          // a search box or a button at the right end
+}
+
+export type ComingRowProps = {
+    item:ComingItem;
+    isMain:boolean;                     // the one filled button of the page
+}
+
+export type CourseRowProps = {
+    course:StudentCourse;
+    url:string | null | undefined;
+    isMain:boolean;
+}
+
+export type CourseListProps = {
+    hasMain:boolean;                    // its first row has the filled button of the page
+}
+
+export type MyNumbersProps = {
+    isWide:boolean;                     // four in one row , or two beside a list
+}
+
+export type JoinedCourseProps = {
+    course:PublicCourse;
+    enrollment:StudentEnrollment;
+}
+
+export type OutlineRowProps = {
+    item:OutlineItem;
 }
 
 export type InfoRow = {
@@ -2404,6 +2461,43 @@ export type CourseOutlook = {
     lessons:StudentLesson[];
     assignments:StudentAssignment[];
     exams:StudentExam[];
+    works:WorkState[];
+}
+
+// where the student stands with one assignment or exam
+export type WorkState = {
+    id:string;
+    step:string;                        // open , submitted , returned , passed , failed , running ...
+    text:string;                        // the marks , '' when there are none
+    deadlineAt:string;                  // the clock of a try that is still running
+    attemptId:string;
+}
+
+// a quiz of a lesson with the best try of the student
+export type LessonQuiz = {
+    id:string;
+    lessonId:string;
+    title:string;
+    step:string;
+    text:string;
+}
+
+export type LessonQuizQuery = {
+    courseId:string;
+    lessonIds:string[];
+    token:string;
+}
+
+// one row of the student's own outline : a lesson or the work that belongs to it
+export type OutlineItem = {
+    id:string;
+    kind:'lesson' | 'work';
+    icon:string;
+    title:string;
+    text:string;
+    state:string;                       // done , next , open , locked , late , or a status word
+    note:string;                        // why it is locked , or the marks
+    to:string;
 }
 
 export type IdListQuery = {
@@ -2422,7 +2516,10 @@ export type StudentEnrollmentState = {
     total:number;
     courses:{[courseId:string]:Course | null};      // null = the course no longer opens
     outlooks:CourseOutlook[];
+    loadingOutlook:boolean;
     outlookError:string;
+    quizzes:LessonQuiz[];               // of the open course page
+    quizError:string;
     loading:boolean;
     error:string;
     saving:boolean;
@@ -2602,6 +2699,9 @@ export type ComingItem = {
     courseTitle:string;
     at:string;
     word:string;                        // Starts , Due , Closes
+    length:string;                      // '' for work without a set length
+    state:string;                       // running , late , now , next
+    label:string;                       // the one action of the row
     to:string;
 }
 
@@ -2640,6 +2740,7 @@ export type StarInputProps = {
 export type AnswerFieldProps = {
     question:StudentQuestion;
     answer:AnswerValue | null;
+    hasLetters?:boolean;                // A , B , C before each option
     onAnswer:(answer:AnswerValue | null)=>void;
     onFiles?:(files:File[])=>void;
 }
@@ -2651,7 +2752,6 @@ export type QuizRunProps = {
 
 export type ExamRunProps = {
     attempt:ExamAttempt;
-    exitTo:string;
 }
 
 export type ResultSummaryProps = {
@@ -2704,8 +2804,59 @@ export type FocusHeadProps = {
 export type ExamIntroProps = {
     exam:StudentExam;
     courseId:string;
-    exitTo:string;
+    openError:string;
     onOpen:(attemptId:string)=>void;
+}
+
+export type ExamStartProps = {
+    exam:StudentExam;
+    courseId:string;
+    onOpen:(attemptId:string)=>void;
+}
+
+export type ExamResultProps = {
+    exam:StudentExam;
+    attempt:ExamAttempt;
+    courseId:string;
+    openError:string;
+    onOpen:(attemptId:string)=>void;
+}
+
+export type ExamTriesProps = {
+    shownId:string;                     // the try that is open on the page , '' for none
+    openError:string;
+    onOpen:(attemptId:string)=>void;
+}
+
+export type ExamStepsProps = {
+    questions:StudentQuestion[];
+    answers:{[questionId:string]:AnswerValue | null};
+    current:number;
+    onPick:(index:number)=>void;
+}
+
+export type ExamQuestionProps = {
+    question:StudentQuestion;
+    number:number;
+    total:number;
+    answer:AnswerValue | null;
+    saveState:string;                   // '' , saving , saved , failed
+    failText:string;
+    onAnswer:(answer:AnswerValue | null)=>void;
+    onFiles:(files:File[])=>void;
+    onRetry:()=>void;
+    onMove:(index:number)=>void;
+    onCheck:()=>void;
+}
+
+export type ExamSummaryProps = {
+    questions:StudentQuestion[];
+    answers:{[questionId:string]:AnswerValue | null};
+    failedIds:string[];
+    isSending:boolean;
+    sendError:string;
+    onPick:(index:number)=>void;
+    onSubmit:()=>void;
 }
 
 export type AssignmentHeadProps = {
@@ -2925,11 +3076,6 @@ export type StudentSummaryState = {
     loading:boolean;
     error:string;
     courses:{items:StudentCourse[]; total:number; loading:boolean; error:string;};
-}
-
-export type ProgressRingProps = {
-    percent:number;
-    label:string;
 }
 
 export type DashboardRowProps = {

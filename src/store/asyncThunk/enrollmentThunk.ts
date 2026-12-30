@@ -3,8 +3,9 @@ import {getCourseStudents , deleteCourseStudent} from '../../helpers/backend_hel
 import {errorMessage} from '../../utils/errorMessage.ts'
 import type {ListQuery , CourseStudent , IdQuery , RemoveStudentQuery} from '../../interfaces/types.ts'
 import {cancelEnrollment as cancelEnrollmentRequest} from '../../helpers/backend_helper.ts'
-import {getCourse , getLessons , getAssignments , getExams , postEnrollment , getMyEnrollments} from '../../helpers/backend_helper.ts'
-import type {StudentEnrollment , EnrollmentQuery , Course , CourseOutlook , IdListQuery} from '../../interfaces/types.ts'
+import {getCourse , getLessons , getAssignments , getExams , postEnrollment , getMyEnrollments , getMyExamAttempts , getMySubmission , getQuizzes , getMyQuizAttempts} from '../../helpers/backend_helper.ts'
+import {assignmentWork , examWork , lessonQuiz} from '../../utils/workState.ts'
+import type {StudentEnrollment , EnrollmentQuery , Course , CourseOutlook , IdListQuery , ApiError , StudentAssignment , StudentExam , StudentQuiz , WorkState , LessonQuiz , LessonQuizQuery} from '../../interfaces/types.ts'
 
 const MAX_NAMES = 1000;
 
@@ -65,15 +66,40 @@ export const fetchEnrolledCourses = createAsyncThunk<{[courseId:string]:Course |
     }
 })
 
-// lessons , assignments and exams of a few courses , a course that fails is left out
+// an assignment without a submission answers with 404
+async function readSubmission(assignment:StudentAssignment , token:string){
+    try{
+        const saved = await getMySubmission(assignment.id , token);
+        return assignmentWork(assignment , saved.data ?? null);
+    }
+    catch(err){
+        if((err as ApiError).response?.status===404){
+            return assignmentWork(assignment , null);
+        }
+        throw err;
+    }
+}
+
+async function readTries(exam:StudentExam , token:string){
+    const tries = await getMyExamAttempts(exam.id , token);
+    return examWork(exam , tries.data);
+}
+
+// lessons , work and exams of the courses with the student's own state , a course that fails is left out
 export const fetchCourseOutlook = createAsyncThunk<CourseOutlook[] , IdListQuery , {rejectValue:string}>('enrollment/fetchCourseOutlook' , async (query , {rejectWithValue})=>{
     try{
-        const results = await Promise.allSettled(query.ids.map((id)=>Promise.all([getLessons(id , query.token) , getAssignments(id , query.token) , getExams(id , query.token)])));
+        const results = await Promise.allSettled(query.ids.map(async (id)=>{
+            const [lessons , assignments , exams] = await Promise.all([getLessons(id , query.token) , getAssignments(id , query.token) , getExams(id , query.token)]);
+            const works: WorkState[] = await Promise.all([
+                ...assignments.data.map((assignment:StudentAssignment)=>readSubmission(assignment , query.token)),
+                ...exams.data.map((exam:StudentExam)=>readTries(exam , query.token))
+            ]);
+            return {courseId:id , lessons:lessons.data , assignments:assignments.data , exams:exams.data , works};
+        }));
         const outlooks: CourseOutlook[] = [];
-        results.forEach((result , index)=>{
+        results.forEach((result)=>{
             if(result.status==='fulfilled'){
-                const [lessons , assignments , exams] = result.value;
-                outlooks.push({courseId:query.ids[index] , lessons:lessons.data , assignments:assignments.data , exams:exams.data});
+                outlooks.push(result.value);
             }
         });
         if(outlooks.length===0 && query.ids.length > 0){
@@ -83,6 +109,21 @@ export const fetchCourseOutlook = createAsyncThunk<CourseOutlook[] , IdListQuery
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load what comes next'));
+    }
+})
+
+// the quizzes of the lessons that are open to the student , each with the best try
+export const fetchLessonQuizzes = createAsyncThunk<LessonQuiz[] , LessonQuizQuery , {rejectValue:string}>('enrollment/fetchLessonQuizzes' , async (query , {rejectWithValue})=>{
+    try{
+        const lists = await Promise.all(query.lessonIds.map((id)=>getQuizzes(id , query.token)));
+        const quizzes: StudentQuiz[] = lists.flatMap((list)=>list.data);
+        return await Promise.all(quizzes.map(async (quiz)=>{
+            const tries = await getMyQuizAttempts(quiz.id , query.token);
+            return lessonQuiz(quiz , tries.data);
+        }));
+    }
+    catch(err){
+        return rejectWithValue(errorMessage(err , 'could not load the quizzes'));
     }
 })
 

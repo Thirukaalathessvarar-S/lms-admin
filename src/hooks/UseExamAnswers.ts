@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../store/store.ts';
 import { saveExamAnswer, saveExamFiles } from '../store/asyncThunk/examThunk.ts';
@@ -13,6 +12,8 @@ export default function useExamAnswers(attempt: ExamAttempt) {
   const token = useSelector((state: RootState) => state.auth.accessToken) ?? '';
   const [answers, setAnswers] = useState<{ [questionId: string]: AnswerValue | null }>(() => Object.fromEntries((attempt.questions ?? []).map((question) => [question.id, question.answer])));
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [fileErrors, setFileErrors] = useState<{ [questionId: string]: string }>({});
+  const failedFilesRef = useRef<{ [questionId: string]: File[] }>({});
   const waitingRef = useRef<{ [questionId: string]: AnswerValue | null }>({});
   const failedRef = useRef<{ [questionId: string]: AnswerValue | null }>({});
   const timerRef = useRef<number>(0);
@@ -65,15 +66,28 @@ export default function useExamAnswers(attempt: ExamAttempt) {
     timerRef.current = window.setTimeout(flush, TYPING_PAUSE);
   }
 
+  // files that fail are kept , so a retry does not ask for them again
   async function addFiles(questionId: string, newFiles: File[]) {
     await flush();
+    delete failedFilesRef.current[questionId];
+    setFileErrors((prev) => ({ ...prev, [questionId]: '' }));
     try {
       const saved = await dispatch(saveExamFiles({ attemptId: attempt.id, questionId, files: answers[questionId]?.files ?? [], newFiles, token })).unwrap();
       setAnswers((prev) => ({ ...prev, [questionId]: saved.answer }));
       setSavedIds((prev) => [...prev.filter((id) => id !== questionId), questionId]);
     } catch (err) {
-      toast.error(typeof err === 'string' ? err : 'could not upload the file');
+      failedFilesRef.current[questionId] = newFiles;
+      setFileErrors((prev) => ({ ...prev, [questionId]: typeof err === 'string' ? err : 'check your connection' }));
     }
+  }
+
+  function retry(questionId: string) {
+    const files = failedFilesRef.current[questionId];
+    if (files) {
+      addFiles(questionId, files);
+      return;
+    }
+    saveAll();
   }
 
   // true when the server has every answer
@@ -85,5 +99,5 @@ export default function useExamAnswers(attempt: ExamAttempt) {
     return Object.keys(failedRef.current).length === 0;
   }
 
-  return { answers, savedIds, setAnswer, addFiles, saveAll };
+  return { answers, savedIds, fileErrors, setAnswer, addFiles, saveAll, retry };
 }
