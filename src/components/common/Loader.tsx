@@ -20,6 +20,27 @@ export function Loader({kind , count = 4} : LoaderProps){
             </div>
         )
     }
+    if(kind==='tiles'){
+        return(
+            <div className="tile-row">
+                {items.map((item)=><div key={item} className="w-[48%] flex"><div className="wait-tile"><span className="wait-line w-[34%] py-[14px]"></span><span className="wait-line w-[70%]"></span></div></div>)}
+            </div>
+        )
+    }
+    if(kind==='list'){
+        return(
+            <div className="work-list">
+                {items.map((item)=><div key={item} className="list-row"><span className="wait-box"></span><div className="list-body"><div className="list-text"><span className="wait-line w-[64%]"></span><span className="wait-line w-[42%]"></span></div><div className="list-action"><span className="wait-tile w-[60%] rounded-[10px]"></span></div></div></div>)}
+            </div>
+        )
+    }
+    if(kind==='form'){
+        return(
+            <div className="flex flex-col gap-[24px]">
+                {items.map((item)=><div key={item} className="flex flex-col gap-[10px]"><span className="wait-line w-[20%]"></span><span className="wait-tile rounded-[10px]"></span></div>)}
+            </div>
+        )
+    }
     if(kind==='panel'){
         return <div className="loading-block w-[100%] py-[90px]"></div>
     }

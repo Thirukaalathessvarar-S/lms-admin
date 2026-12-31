@@ -3013,7 +3013,7 @@ html:has(.join-bar) {
     text-[color:var(--headline)];
 }
 
-.frame .btn-icon:hover {
+.frame .btn-icon:hover, .frame .account-button:hover {
     background-color:var(--headline);
 }
 
@@ -3179,4 +3179,294 @@ html:has(.join-bar) {
 
 #stage:focus {
     outline:none;
+}
+/* the pages a teacher works on : flat on the page , space instead of lines , big labels on green */
+.staff-page {
+    @apply
+    flex
+    flex-col
+    gap-[36px]
+    max-md:gap-[28px];
+}
+.staff-page .btn,
+body:has(.staff-page) .modal-card .btn {
+    @apply
+    border-[2px]
+    border-transparent
+    py-[10px]
+    px-[20px]
+    max-sm:px-[16px]
+    text-[length:var(--btn-main-size)]
+    leading-[calc(var(--btn-main-size)+6px)];
+}
+/* every other button is an outline , so one filled button stands out */
+.staff-page .btn-quiet,
+.staff-page .btn-secondary,
+.staff-page .btn-line,
+body:has(.staff-page) .modal-card .btn-quiet,
+body:has(.staff-page) .modal-card .btn-secondary {
+    @apply
+    border-[2px]
+    border-(color:--secondary)
+    bg-transparent
+    py-[10px]
+    px-[18px]
+    max-sm:px-[14px]
+    text-[color:var(--headline)]
+    hover:bg-(color:--secondary)
+    hover:text-[color:var(--on-dark)]
+    disabled:border-(color:--surface)
+    disabled:text-[color:var(--headline)];
+}
+/* a loading or waiting button keeps its look */
+.staff-page .btn-quiet:disabled,
+.staff-page .btn-secondary:disabled,
+.staff-page .btn-line:disabled,
+body:has(.staff-page) .modal-card .btn-quiet:disabled {
+    @apply
+    bg-transparent
+    text-[color:var(--headline)];
+}
+/* buttons side by side , or in one list , share one label size */
+.staff-page .btn-group:has(.btn) .btn-line,
+.staff-page .btn-group:has(.btn) .btn-quiet,
+.staff-page .work-list:has(.btn) .btn-line,
+body:has(.staff-page) .modal-card form > div:has(> .btn) > .btn-quiet {
+    @apply
+    text-[length:var(--btn-main-size)]
+    leading-[calc(var(--btn-main-size)+6px)];
+}
+.staff-page .btn-text,
+.staff-page .btn-add {
+    @apply
+    py-[12px];
+}
+/* what is held down moves by one pixel */
+.staff-page .btn:active,
+.staff-page .btn-line:active,
+.staff-page .btn-quiet:active,
+.staff-page .btn-secondary:active,
+.staff-page .btn-icon:active,
+.staff-page .btn-text:active,
+.staff-page .tap-link:active,
+.staff-page .tile-link:active,
+.staff-page .link:active,
+.staff-page .chip:active,
+.staff-page .line-tab:active,
+.staff-page .side-tab:active,
+.staff-page .menu-item:active,
+.staff-page .notice-row-link:active,
+.staff-page .tile-open:active,
+.form-card button:active,
+body:has(.staff-page) .modal-card button:active,
+.frame .menu-link:active,
+.frame .btn-icon:active,
+.frame .account-button:active {
+    @apply translate-y-[1px];
+}
+.staff-page .badge {
+    @apply
+    border-[2px]
+    border-transparent;
+}
+.staff-page .badge-green {
+    @apply
+    border-(color:--primary)
+    bg-(color:--card)
+    text-[color:var(--subheadline)];
+}
+.staff-page .badge-bad {
+    @apply bg-(color:--error);
+}
+/* panels and rows stand on the page itself */
+.staff-page .panel {
+    @apply
+    border-0
+    bg-transparent
+    p-[0px];
+}
+.staff-page .row-card {
+    @apply
+    border-transparent
+    bg-transparent
+    px-[0px]
+    py-[10px];
+}
+.staff-page .caption {
+    @apply text-[color:var(--paragraph)];
+}
+.staff-page .tile-open {
+    @apply
+    cursor-pointer
+    hover:bg-(color:--secondary);
+}
+.staff-page .tile-open:hover .tile-number,
+.staff-page .tile-open:hover .tile-label,
+.staff-page .tile-open:hover .tile-note {
+    color:var(--on-dark);
+}
+.tile-note {
+    @apply
+    mt-auto
+    text-[length:var(--small-size)]
+    leading-[calc(var(--small-size)+6px)]
+    text-[color:var(--headline)];
+}
+/* the name of a row opens it , on a phone with room for a thumb */
+.staff-page .tile-link {
+    @apply
+    text-[color:var(--link)]
+    max-sm:my-[-8px];
+}
+.staff-page .tile-link .card-title {
+    color:var(--link);
+}
+.staff-page .meter-number {
+    @apply
+    min-w-[42px]
+    text-right;
+}
+.staff-page .meta-line > span,
+.staff-page .list-action > a,
+.staff-page .list-action > button {
+    @apply wrap-anywhere;
+}
+/* rows of one list */
+.work-list {
+    @apply
+    flex
+    flex-col
+    gap-[24px];
+}
+/* thin sage shapes of the rows that are coming */
+.wait-line {
+    @apply
+    block
+    rounded-full
+    bg-(color:--surface)
+    py-[7px];
+}
+.wait-box {
+    @apply
+    shrink-0
+    rounded-[12px]
+    border-[2px]
+    border-(color:--surface)
+    min-w-[44px]
+    min-h-[44px];
+}
+.wait-tile {
+    @apply
+    w-[100%]
+    flex
+    flex-col
+    gap-[12px]
+    rounded-[var(--radius)]
+    border-[2px]
+    border-(color:--surface)
+    p-[16px];
+}
+/* a dialog with a form : its title and its buttons stay , the fields between them scroll */
+.form-overlay {
+    @apply
+    fixed
+    inset-0
+    z-[60]
+    flex
+    flex-col
+    items-center
+    justify-center
+    p-[16px]
+    max-sm:p-[0px]
+    bg-(color:--headline);
+}
+.form-card {
+    @apply
+    flex
+    flex-col
+    w-[100%]
+    max-w-[600px]
+    overflow-hidden
+    rounded-[20px]
+    max-sm:rounded-[0px]
+    border-[1px]
+    border-transparent
+    bg-(color:--bg);
+}
+.form-card-wide {
+    @apply max-w-[960px];
+}
+.form-head {
+    @apply
+    flex
+    justify-between
+    items-start
+    gap-[12px]
+    shrink-0
+    pt-[22px]
+    pb-[8px]
+    px-[28px]
+    max-sm:pt-[14px]
+    max-sm:px-[18px];
+}
+.form-frame {
+    @apply
+    flex
+    flex-col
+    overflow-hidden;
+}
+.form-body {
+    @apply
+    flex
+    flex-col
+    gap-[18px]
+    overflow-y-auto
+    [scrollbar-width:none]
+    py-[8px]
+    px-[28px]
+    max-sm:px-[18px];
+}
+.form-foot {
+    @apply
+    flex
+    flex-col
+    gap-[10px]
+    shrink-0
+    pt-[14px]
+    pb-[24px]
+    px-[28px]
+    max-sm:pb-[18px]
+    max-sm:px-[18px];
+}
+.form-card .btn {
+    @apply
+    border-[2px]
+    border-transparent
+    py-[10px]
+    px-[20px]
+    max-sm:px-[16px]
+    text-[length:var(--btn-main-size)]
+    leading-[calc(var(--btn-main-size)+6px)]
+    disabled:bg-(color:--primary)
+    disabled:text-[color:var(--on-dark)];
+}
+.form-foot .btn-line {
+    @apply
+    max-sm:px-[14px]
+    text-[length:var(--btn-main-size)]
+    leading-[calc(var(--btn-main-size)+6px)];
+}
+@media (forced-colors: active) {
+    .form-card, .tile-open, .wait-box, .wait-tile { border:1px solid ButtonText; }
+    .line-tab-active, .side-tab-active, .frame .menu-link-active { border:3px solid SelectedItem; }
+}
+html:has(.staff-page) {
+    scroll-padding-top:84px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .staff-page [data-aos][data-aos][data-aos] {
+        opacity:1;
+        transform:none;
+        transition:none;
+    }
 }

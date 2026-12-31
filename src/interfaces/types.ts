@@ -1433,6 +1433,7 @@ export type EmptyStateProps = {
 export type ModalProps = {
     title:string;
     isWide?:boolean;
+    isBusy?:boolean;                   // a save runs , the dialog stays until it ends
     onClose:()=>void;
     children:React.ReactNode;
 }
@@ -1443,8 +1444,35 @@ export type ConfirmModalProps = {
     text:string;
     label:string;                      // the confirm button text
     variant?:string;                   // class for the confirm button , btn-danger for a risky action
-    action:()=>void;                   // runs when the user confirms
+    actionIcon?:string;                // on the confirm button , a trash or a cross for a risky action
+    action?:()=>void;                  // runs when the user confirms , the dialog closes at once
+    run?:()=>Promise<string>;          // in place of action : the dialog waits , an empty text means it worked
     onClose:()=>void;
+}
+
+// a dialog around a form
+export type FormModalProps = {
+    title:string;
+    saveLabel:string;
+    saveVariant?:string;
+    isWide?:boolean;
+    isChanged?:boolean;                // edits that are not fields of the form , a date or a picked file
+    problems?:string[];                // the field errors , the first one shows beside Save too
+    onSubmit:(formElement:HTMLFormElement)=>Promise<string>;      // an empty text , or what went wrong
+    onClose:()=>void;
+    children:React.ReactNode;
+}
+
+export type BackStep = {
+    isAllowed:boolean;
+    isReturning:boolean;               // a held Back is on its way forward again
+    guards:(()=>number)[];
+}
+
+export type LeaveGuard = {
+    isDialog:boolean;                  // false = a page with a form , its links are held too
+    mustHold:()=>boolean;
+    onHeld:(leave:()=>void)=>void;     // leave goes where the user was going
 }
 
 export type NoteModalProps = {
@@ -1886,6 +1914,9 @@ export type StatTileProps = {
     icon:string;
     value:string | number;
     label:string;
+    note?:string;                       // how it compares with an earlier time
+    noteIcon?:string;
+    to?:string;
 }
 
 export type KeyFactsProps = {
@@ -2025,7 +2056,7 @@ export type CourseCoverProps = {
 }
 
 export type LoaderProps = {
-    kind:'cards' | 'rows' | 'page' | 'panel';
+    kind:'cards' | 'rows' | 'page' | 'panel' | 'tiles' | 'list' | 'form';
     count?:number;
 }
 
