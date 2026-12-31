@@ -9,7 +9,8 @@ import {PasswordForm} from './profile/PasswordForm.tsx'
 export function Profile(){
     usePageTitle('Profile');
     const dispatch = useDispatch<AppDispatch>();
-    const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
+    const {accessToken , user} = useSelector((state:RootState)=>state.auth);
+    const token = accessToken ?? '';
 
     useEffect(()=>{
         const request = dispatch(fetchMe(token));
@@ -19,8 +20,8 @@ export function Profile(){
     },[token])
 
     return(
-        <div className="flex flex-col gap-[48px]">
-            <ProfileForm></ProfileForm>
+        <div className="staff-page">
+            <ProfileForm key={`${user?.firstName}-${user?.lastName}-${user?.avatarUrl}`}></ProfileForm>
             <PasswordForm></PasswordForm>
         </div>
     )
