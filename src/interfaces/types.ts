@@ -308,6 +308,8 @@ export type CommentState = {
     items:Comment[];
     total:number;
     replies:Comment[];
+    repliesLoading:boolean;
+    repliesError:string;
     loading:boolean;
     error:string;
     saving:boolean;
@@ -757,6 +759,7 @@ export type RevisionState = {
     pending:Revision[];
     pendingTotal:number;
     open:RevisionDetail | null;         // the teacher's open changes , or the one an admin opened
+    checkedId:string;                   // the course whose open changes were read , also when it has none
     changeCount:number;                 // goes up on every saved change to the course , the panel reads the revision again
     loading:boolean;
     error:string;
@@ -1474,6 +1477,7 @@ export type BackStep = {
 
 export type LeaveGuard = {
     isDialog:boolean;                  // false = a page with a form , its links are held too
+    isPage?:boolean;                   // held only when the page is left , not when a tab of it is
     hasLinks?:boolean;                 // a form that fills the page but opens like a dialog
     mustHold:()=>boolean;
     onHeld:(leave:()=>void)=>void;     // leave goes where the user was going
@@ -1482,12 +1486,14 @@ export type LeaveGuard = {
 export type FormSaveProps = {
     isChanged?:boolean;                // edits that are not fields of the form
     hasLinks?:boolean;
+    isPage?:boolean;
     onSubmit:(formElement:HTMLFormElement)=>Promise<string>;     // an empty text , or what went wrong
     onClose:()=>void;
 }
 
 export type EditFormProps = {
-    title:string;
+    title?:string;                     // left out when the page has its own head
+    isPage?:boolean;
     text?:string;
     badges?:React.ReactNode;
     saveLabel:string;
@@ -1951,6 +1957,14 @@ export type ResultCardProps = {
     onFile?:(answerId:string , file:StoredFile)=>void;
 }
 
+export type LessonHeadProps = {
+    course:Course;
+    lesson:Lesson | null;
+    change?:RevisionItem;
+    place:number;                       // 0 = not in the list yet
+    isForm:boolean;                     // the open tab is the form
+}
+
 export type LessonFormProps = {
     courseId:string;
     lesson:Lesson | null;
@@ -2273,12 +2287,31 @@ export type VideoControlsProps = {
 
 export type CommentBodyProps = {
     comment:Comment;
+    isWaiting?:boolean;
 }
 
-export type CommentCardProps = {
+export type StudentCommentCardProps = {
     comment:Comment;
     isOpen:boolean;
     onToggle:()=>void;
+}
+
+export type AnswerThreadProps = {
+    comment:Comment;
+    draft:string;                       // written and not sent yet
+    onDraft:(text:string)=>void;
+    onAsk:(ask:string , item:string)=>void;
+}
+
+export type CommentCardProps = AnswerThreadProps & {
+    isOpen:boolean;
+    isNext:boolean;                     // the first one that waits for an answer
+    onToggle:()=>void;
+}
+
+export type CommentModalProps = {
+    comment:Comment;
+    onClose:()=>void;
 }
 
 export type NewsRowProps = {
@@ -3173,14 +3206,6 @@ export type SectionGroup<Item> = {
     key:string;
     name:string;                        // '' = lessons without a section
     items:Item[];
-}
-
-export type EditorHeadProps = {
-    media?:React.ReactNode;
-    title:string;
-    text?:string;
-    badges?:React.ReactNode;
-    children?:React.ReactNode;          // the buttons
 }
 
 export type LessonRowItem = {

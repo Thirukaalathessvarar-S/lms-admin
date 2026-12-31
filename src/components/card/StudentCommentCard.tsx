@@ -11,9 +11,9 @@ import {Button} from '../common/Button.tsx'
 import {Badge} from '../common/Badge.tsx'
 import {Loader} from '../common/Loader.tsx'
 import {FailNote} from '../common/FailNote.tsx'
-import type {CommentCardProps} from '../../interfaces/types.ts'
+import type {StudentCommentCardProps} from '../../interfaces/types.ts'
 
-export function StudentCommentCard({comment , isOpen , onToggle} : CommentCardProps){
+export function StudentCommentCard({comment , isOpen , onToggle} : StudentCommentCardProps){
     const dispatch = useDispatch<AppDispatch>();
     const {accessToken , user} = useSelector((state:RootState)=>state.auth);
     const {replies , repliesLoading , repliesError , saving} = useSelector((state:RootState)=>state.studentComment);

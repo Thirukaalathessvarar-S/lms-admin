@@ -16,7 +16,11 @@ const initialState: LessonState = {
 const lessonSlice = createSlice({
     name:'lesson',
     initialState,
-    reducers:{},
+    reducers:{
+        closeLesson(state){
+            state.detail = null;
+        }
+    },
     extraReducers:(builder)=>{
         builder
             .addCase(fetchLessons.pending , (state , action)=>{
@@ -77,4 +81,5 @@ const lessonSlice = createSlice({
     },
 })
 
+export const {closeLesson} = lessonSlice.actions
 export default lessonSlice.reducer

@@ -48,17 +48,17 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - R109, errors out of view: "3 things need fixing. First: Title is required" beside Save, first field brought into view.
 - R110: toasts sit under the top bar and leave Save free, 360.
 - R113, R118: Cancel class, Delete, Discard changes, Send, Unpublish, Divide ask first. Destructive ones are red with an icon and last in the menu. The other button is "Cancel" (clash note).
-- R143: assignment, class, batch, quiz, exam and an open question: with a change, Esc, Back, Cancel and a sidebar link asked "Discard Changes?"; without one they closed at once. A press outside closed nothing.
+- R143: class, batch and exam dialogs: with a change, Esc, ✕, Cancel and Back asked "Discard Changes?" and Cancel kept the text, 1440 and 360. Page forms (quiz, question) asked on Back, Cancel and a sidebar link. Without a change they closed at once. A press outside a changed dialog closed nothing.
 - R144: saves slowed to 0.5 to 1.2 s: spinner on the pressed button, two presses sent one request, Esc and Back held. The quiz page says "Saving. This page stays open until it is done." and its links wait too.
 - R145: rows load as row shapes; the setup card waits instead of guessing.
 - R146: "Read a Candlestick Chart | Courses | Learnleaf", "New Quiz | Read a Candlestick Chart | Learnleaf" (site-wide "|").
-- R148: after a delete, a restore or a move the list takes no press for half a second.
+- R148: after a delete the shorter list (7 rows to 6) took no press (`pointer-events` none) and took them again within 600 ms, assignments, 1440 and 360. The other tabs use the same hook.
 - R151: 360: title and buttons of the assignment and class dialogs stay while the fields scroll; quiz and exam forms keep Save at the bottom edge.
 - R153: dragging lesson 1 onto lesson 2 at 1440 showed a dashed outline and a line where it lands, and sent one save. The More menu does the same with Move up and Move down.
 - R127: a question in a list shows its number, type and marks; one still being written blocks Save with a line that says so.
 - R138: hover and held press on a tab, a lesson in the side list, row button, row menu, title link, setup link, breadcrumb and main button each change the look, 1440. Rows themselves have no hover.
 - R132, R133: words on every control; row buttons come last at 360.
-- R81: setup bar with an outline, 0, 60, 80 and 100 percent.
+- R81: setup bar with an outline and one height at 40, 60 and 80 percent.
 - R134: teak on cream 5.18, headline on sage 6.76.
 - R112: with less motion asked for, nothing is out of place, Lessons and Quizzes, 1440 and 360.
 - R100: forced colours: borders on buttons, rows, fields; the open tab and the chosen lesson have a 3px border, 1440 and 360.
@@ -83,6 +83,8 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 
 ## Not checked
 
+- R81 at 0 and 100 percent: no course in the data shows them.
+- R143, Back on the class dialog at 1440: checked at 360 only.
 - R18: no course in the dev data has a picture.
 - R92, R117: the API gives no such fact and no action for many rows.
 - R149: a second person changing the course at the same time.

@@ -2818,6 +2818,11 @@ html:has(.join-bar) {
     py-[12px];
 }
 
+/* the tabs of a lesson fit a phone in one row */
+@media (max-width:639px){
+    .lesson-page .line-tab { padding:12px 10px; }
+    .lesson-page .line-bar .line-tab i { display:none; }
+}
 /* room for a thumb , without moving the title */
 @media (max-width:767px){
     .staff-page nav .link { display:inline-flex; align-items:center; padding:12px 0px; }
@@ -2826,7 +2831,9 @@ html:has(.join-bar) {
 
 /* the path ends with the category , the title stands under it */
 .course-page nav > span:last-child,
-.course-page nav > span:nth-last-child(2) i {
+.course-page nav > span:nth-last-child(2) i,
+.lesson-page nav > span:last-child,
+.lesson-page nav > span:nth-last-child(2) i {
     display:none;
 }
 

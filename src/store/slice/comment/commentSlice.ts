@@ -6,6 +6,8 @@ const initialState: CommentState = {
     items:[],
     total:0,
     replies:[],
+    repliesLoading:false,
+    repliesError:'',
     loading:true,
     error:'',
     saving:false
@@ -33,7 +35,20 @@ const commentSlice = createSlice({
                 state.loading = false;
                 state.error = action.payload ?? 'something went wrong';
             })
+            .addCase(fetchReplies.pending , (state)=>{
+                state.replies = [];
+                state.repliesLoading = true;
+                state.repliesError = '';
+            })
+            .addCase(fetchReplies.rejected , (state , action)=>{
+                if(action.meta.aborted){
+                    return;
+                }
+                state.repliesLoading = false;
+                state.repliesError = action.payload ?? 'something went wrong';
+            })
             .addCase(fetchReplies.fulfilled , (state , action)=>{
+                state.repliesLoading = false;
                 state.replies = action.payload;
             })
             .addCase(addComment.pending , (state)=>{
@@ -55,6 +70,7 @@ const commentSlice = createSlice({
                 state.saving = false;
             })
             .addCase(deleteComment.fulfilled , (state , action)=>{
+                state.total -= state.items.some((item)=>item.id===action.payload) ? 1 : 0;
                 state.items = state.items.filter((item)=>item.id!==action.payload);
                 state.replies = state.replies.filter((item)=>item.id!==action.payload);
             })

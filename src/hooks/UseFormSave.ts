@@ -4,7 +4,7 @@ import {formText} from '../utils/formText.ts'
 import type {FormSaveProps} from '../interfaces/types.ts'
 
 // one save at a time , and no edit of a form is dropped without a question
-export default function useFormSave({isChanged , hasLinks , onSubmit , onClose} : FormSaveProps){
+export default function useFormSave({isChanged , hasLinks , isPage , onSubmit , onClose} : FormSaveProps){
     const formRef = useRef<HTMLFormElement | null>(null);
     const startRef = useRef<string | null>(null);
     const leaveRef = useRef<()=>void>(onClose);
@@ -47,7 +47,7 @@ export default function useFormSave({isChanged , hasLinks , onSubmit , onClose} 
         requestAnimationFrame(()=>formRef.current?.querySelector('.error-text')?.scrollIntoView({block:'center'}));
     }
 
-    useLeaveGuard({isDialog:true , hasLinks , mustHold:()=>isBusy || hasChanges() , onHeld:(leave)=>{
+    useLeaveGuard({isDialog:true , hasLinks , isPage , mustHold:()=>isBusy || hasChanges() , onHeld:(leave)=>{
         if(!isBusy){
             leaveRef.current = leave;
             setAsking(true);

@@ -12,21 +12,22 @@ function pageAddress(){
 }
 
 // holds Back , and the links of a page , while something is not saved or is being saved
-export default function useLeaveGuard({isDialog , hasLinks , mustHold , onHeld} : LeaveGuard){
+export default function useLeaveGuard({isDialog , isPage , hasLinks , mustHold , onHeld} : LeaveGuard){
     const navigate = useNavigate();
     const guardRef = useRef({mustHold , onHeld});
-    const placeRef = useRef({step:0 , address:''});
+    const placeRef = useRef({step:0 , address:'' , path:''});
 
     useEffect(()=>{
         guardRef.current = {mustHold , onHeld};
-        placeRef.current = {step:window.history.state?.idx ?? 0 , address:pageAddress()};
+        placeRef.current = {step:window.history.state?.idx ?? 0 , address:pageAddress() , path:window.location.pathname};
     })
 
     useEffect(()=>{
         // how many steps to go forward again , 0 = Back may go on
         function holdBack(){
             const steps = placeRef.current.step - (window.history.state?.idx ?? 0);
-            if(steps===0 || (!isDialog && pageAddress()===placeRef.current.address) || !guardRef.current.mustHold()){
+            const isSamePlace = isPage ? window.location.pathname===placeRef.current.path : !isDialog && pageAddress()===placeRef.current.address;
+            if(steps===0 || isSamePlace || !guardRef.current.mustHold()){
                 return 0;
             }
             guardRef.current.onHeld(()=>{
@@ -42,7 +43,7 @@ export default function useLeaveGuard({isDialog , hasLinks , mustHold , onHeld} 
                 return;
             }
             event.preventDefault();
-            event.stopPropagation();
+            event.stopImmediatePropagation();
             guardRef.current.onHeld(()=>navigate(`${link.pathname}${link.search}${link.hash}`));
         }
 

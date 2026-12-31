@@ -5,17 +5,19 @@ import {ConfirmModal} from '../modal/ConfirmModal.tsx'
 import type {EditFormProps} from '../../interfaces/types.ts'
 
 // a form that fills the page : its buttons stay in view , and every way out asks before edits are lost
-export function EditForm({title , text , badges , saveLabel , isChanged , problems = [] , beside , onSubmit , onClose , children} : EditFormProps){
-    const {formRef , isBusy , isAsking , failText , setAsking , handleTouch , handleClose , handleSubmit , leave} = useFormSave({isChanged , hasLinks:true , onSubmit , onClose});
+export function EditForm({title , text , badges , saveLabel , isChanged , isPage , problems = [] , beside , onSubmit , onClose , children} : EditFormProps){
+    const {formRef , isBusy , isAsking , failText , setAsking , handleTouch , handleClose , handleSubmit , leave} = useFormSave({isChanged , hasLinks:true , isPage , onSubmit , onClose});
     const shown = problems.filter((problem)=>problem!=='');
 
     return(
         <div id="edit-form" className={isBusy ? 'edit-form form-busy' : 'edit-form'}>
-            <div className="flex flex-col items-start gap-[8px]">
-                <h1>{title}</h1>
-                {badges}
-                {text && <p className="wrap-anywhere">{text}</p>}
-            </div>
+            {title &&
+                <div className="flex flex-col items-start gap-[8px]">
+                    <h1>{title}</h1>
+                    {badges}
+                    {text && <p className="wrap-anywhere">{text}</p>}
+                </div>
+            }
             <div className="flex max-lg:flex-col justify-between items-start gap-y-[36px]">
                 <form ref={formRef} noValidate onFocusCapture={handleTouch} onPointerDownCapture={handleTouch} onSubmit={(event)=>{event.preventDefault();handleSubmit()}} className={beside ? 'w-[40%] max-lg:w-[100%] flex flex-col gap-[20px]' : 'w-[100%] flex flex-col gap-[20px]'}>{children}</form>
                 {beside && <div className="w-[55%] max-lg:w-[100%]">{beside}</div>}

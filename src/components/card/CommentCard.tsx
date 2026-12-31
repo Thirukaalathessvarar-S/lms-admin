@@ -1,79 +1,47 @@
-import {useEffect , useRef , useState} from 'react'
-import * as yup from 'yup'
-import toast from 'react-hot-toast'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
-import {addComment , fetchReplies , likeComment} from '../../store/asyncThunk/commentThunk.ts'
-import {commentSchema} from '../../validation/courseSchema.ts'
-import {CommentBody} from './CommentBody.tsx'
-import {Input} from '../common/Input.tsx'
+import {likeComment} from '../../store/asyncThunk/commentThunk.ts'
+import useAction from '../../hooks/UseAction.ts'
+import {shortTitle} from '../../utils/actionLabel.ts'
+import {glue} from '../../utils/format.ts'
+import {Avatar} from '../common/Avatar.tsx'
 import {Button} from '../common/Button.tsx'
-import {Badge} from '../common/Badge.tsx'
+import {FailNote} from '../common/FailNote.tsx'
+import {RowMenu} from '../common/RowMenu.tsx'
+import {AnswerThread} from './AnswerThread.tsx'
+import {CommentBody} from './CommentBody.tsx'
 import type {CommentCardProps} from '../../interfaces/types.ts'
 
-export function CommentCard({comment , isOpen , onToggle} : CommentCardProps){
+export function CommentCard({comment , isOpen , isNext , draft , onDraft , onToggle , onAsk} : CommentCardProps){
     const dispatch = useDispatch<AppDispatch>();
-    const accessToken = useSelector((state:RootState)=>state.auth.accessToken);
-    const {replies , saving} = useSelector((state:RootState)=>state.comment);
-    const [bodyError , setBodyError] = useState<string>('');
-    const formRef = useRef<HTMLFormElement | null>(null);
-    const token = accessToken ?? '';
-    const shownReplies = replies.filter((reply)=>reply.parentId===comment.id);
-
-    useEffect(()=>{
-        if(!isOpen){
-            return;
-        }
-        const request = dispatch(fetchReplies({id:comment.id , token}));
-        return ()=>{
-            request.abort();
-        };
-    },[isOpen , comment.id , token])
+    const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
+    const {failText , failId , runAction} = useAction();
+    const name = shortTitle(comment.body);
+    const openLabel = draft.trim()!=='' ? `Finish answer: ${name}` : comment.isApproved ? `Show answers: ${name}` : `Answer: ${name}`;
 
     async function handleLike(){
         try{
             await dispatch(likeComment({id:comment.id , token})).unwrap();
+            return '';
         }
-        catch(err){
-            toast.error(typeof err==='string' ? err : 'could not save the like');
-        }
-    }
-
-    async function handleReply(formElement:HTMLFormElement){
-        const form = new FormData(formElement);
-        try{
-            const body = await commentSchema.validate(form.get('reply'));
-            setBodyError('');
-            await dispatch(addComment({lessonId:comment.lessonId , parentId:comment.id , body , token})).unwrap();
-            formRef.current?.reset();
-            toast.success('answer sent');
-        }
-        catch(err){
-            if(err instanceof yup.ValidationError){
-                setBodyError(err.message.replace('Question' , 'Your answer'));
-                return;
-            }
-            toast.error(typeof err==='string' ? err : 'could not send the reply');
+        catch{
+            return 'Your vote is not saved. Press found this useful to try again.';
         }
     }
 
     return(
-        <div className="flex flex-col gap-[10px]">
-            <CommentBody comment={comment}></CommentBody>
-            <div className="flex flex-wrap items-center gap-[16px] pl-[56px] max-sm:pl-[0px]">
-                {!comment.isApproved && <Badge label="Waiting for your answer" icon="fa-solid fa-hourglass-half" variant="badge-mustard"></Badge>}
-                <Button label={isOpen ? 'Close' : comment.isApproved ? 'Show answers' : 'Answer'} icon="fa-solid fa-comment" variant="btn-text" onClick={onToggle}></Button>
-                <Button label={String(comment.likesCount)} icon="fa-solid fa-thumbs-up" title="Helpful" variant="btn-text" onClick={handleLike}></Button>
-            </div>
-            {isOpen &&
-                <div className="flex flex-col gap-[16px] pl-[56px] max-sm:pl-[20px]">
-                    {shownReplies.map((reply)=><CommentBody key={reply.id} comment={reply}></CommentBody>)}
-                    <form ref={formRef} noValidate onSubmit={(event)=>{event.preventDefault();handleReply(event.currentTarget)}} className="flex flex-col gap-[10px]">
-                            <Input label="Your answer" name="reply" isRequired={true} isTextarea={true} error={bodyError} onChange={()=>setBodyError('')}></Input>
-                            <div className="flex justify-end"><Button label="Send answer" type="submit" variant="btn btn-small" isLoading={saving}></Button></div>
-                        </form>
+        <div className="list-row">
+            <Avatar name={comment.authorName}></Avatar>
+            <div className="flex-1 flex flex-col items-start gap-[6px]">
+                <CommentBody comment={comment} isWaiting={!comment.isApproved}></CommentBody>
+                <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
+                    <Button label={isOpen ? 'Close answers' : openLabel} icon={isOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-comment'} variant={isNext && !isOpen ? 'btn' : 'btn-line'} onClick={onToggle}></Button>
+                    <Button label={glue(`${comment.likesCount} found this useful`)} icon="fa-solid fa-thumbs-up" variant="tap-link" onClick={()=>runAction('like' , handleLike)}></Button>
+                    <RowMenu title={`More for the question of ${comment.authorName}`} label="More for this question" actions={[{label:'Delete' , icon:'fa-solid fa-trash' , onPick:()=>onAsk('delete-comment' , comment.id)}]}></RowMenu>
                 </div>
-            }
+                {failId==='like' && <FailNote message={failText}></FailNote>}
+                {isOpen && <AnswerThread comment={comment} draft={draft} onDraft={onDraft} onAsk={onAsk}></AnswerThread>}
+            </div>
         </div>
     )
 }

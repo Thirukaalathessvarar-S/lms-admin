@@ -11,6 +11,7 @@ const initialState: RevisionState = {
     pending:[],
     pendingTotal:0,
     open:null,
+    checkedId:'',
     changeCount:0,
     loading:true,
     error:'',
@@ -57,8 +58,12 @@ const revisionSlice = createSlice({
                 if(state.open?.courseId!==action.meta.arg.id){
                     state.open = null;
                 }
+                if(state.checkedId!==action.meta.arg.id){
+                    state.checkedId = '';
+                }
             })
             .addCase(fetchCourseRevision.fulfilled , (state , action)=>{
+                state.checkedId = action.meta.arg.id;
                 state.open = action.payload;
             })
             .addCase(fetchCourseRevision.rejected , (state , action)=>{
@@ -69,6 +74,7 @@ const revisionSlice = createSlice({
             })
             .addCase(fetchRevision.pending , (state)=>{
                 state.open = null;
+                state.checkedId = '';
                 state.loading = true;
             })
             .addCase(fetchRevision.fulfilled , (state , action)=>{
