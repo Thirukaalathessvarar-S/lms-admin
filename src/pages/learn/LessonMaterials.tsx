@@ -4,6 +4,7 @@ import type {AppDispatch , RootState} from '../../store/store.ts'
 import {downloadMaterial} from '../../store/asyncThunk/materialThunk.ts'
 import {formatBytes} from '../../utils/fileCheck.ts'
 import {countWord} from '../../utils/format.ts'
+import {shortTitle} from '../../utils/actionLabel.ts'
 import {Button} from '../../components/common/Button.tsx'
 
 export function LessonMaterials(){
@@ -28,7 +29,7 @@ export function LessonMaterials(){
                     <span className="icon-box"><i className="fa-solid fa-file-lines"></i></span>
                     <div className="list-body">
                         <div className="list-text"><p title={item.name} className="card-title wrap-anywhere">{item.name}</p><p className="small-text whitespace-nowrap">{formatBytes(item.sizeBytes)}</p></div>
-                        <Button label={`Download ${item.name}`} icon="fa-solid fa-download" variant="btn-line btn-named" onClick={()=>handleDownload(item.id)}></Button>
+                        <Button label={`Download ${shortTitle(item.name)}`} icon="fa-solid fa-download" variant="btn-line btn-named" onClick={()=>handleDownload(item.id)}></Button>
                     </div>
                 </div>
             ))}

@@ -48,9 +48,9 @@ export function StudentCommentBody({comment} : CommentBodyProps){
                 <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px]"><span className="label">{comment.authorName}</span>{comment.authorRole!=='student' && <Badge label="Teacher" icon="fa-solid fa-chalkboard-user" variant="badge-slate"></Badge>}<span className="small-text">{formatDateTime(comment.createdAt)}{comment.isEdited && ', edited'}</span></div>
                 <p className="wrap-anywhere whitespace-pre-line">{comment.body}</p>
             </div>
-            {isMine && <RowMenu title="Change or delete" actions={[{label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>setModal('edit')} , {label:'Delete' , icon:'fa-solid fa-trash' , onPick:()=>setModal('delete')}]}></RowMenu>}
+            {isMine && <RowMenu title="Change or delete" label="More" actions={[{label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>setModal('edit')} , {label:'Delete' , icon:'fa-solid fa-trash' , onPick:()=>setModal('delete')}]}></RowMenu>}
             {modal==='edit' && <TextEditModal title="Edit Your Text" label="Text" value={comment.body} isSaving={saving} action={handleEdit} onClose={()=>setModal('')}></TextEditModal>}
-            {modal==='delete' && <ConfirmModal icon="fa-trash" title="Delete This?" text="It disappears for everyone, with its answers." label="Delete" variant="btn-danger" action={handleDelete} onClose={()=>setModal('')}></ConfirmModal>}
+            {modal==='delete' && <ConfirmModal icon="fa-trash" title="Delete This?" text="It disappears for everyone, with its answers." label="Delete" variant="btn btn-error" action={handleDelete} onClose={()=>setModal('')}></ConfirmModal>}
         </div>
     )
 }

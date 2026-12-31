@@ -9,12 +9,14 @@ import {StudentCommentBody} from './StudentCommentBody.tsx'
 import {Input} from '../common/Input.tsx'
 import {Button} from '../common/Button.tsx'
 import {Badge} from '../common/Badge.tsx'
+import {Loader} from '../common/Loader.tsx'
+import {FailNote} from '../common/FailNote.tsx'
 import type {CommentCardProps} from '../../interfaces/types.ts'
 
 export function StudentCommentCard({comment , isOpen , onToggle} : CommentCardProps){
     const dispatch = useDispatch<AppDispatch>();
     const {accessToken , user} = useSelector((state:RootState)=>state.auth);
-    const {replies , saving} = useSelector((state:RootState)=>state.studentComment);
+    const {replies , repliesLoading , repliesError , saving} = useSelector((state:RootState)=>state.studentComment);
     const [bodyError , setBodyError] = useState<string>('');
     const formRef = useRef<HTMLFormElement | null>(null);
     const token = accessToken ?? '';
@@ -66,7 +68,10 @@ export function StudentCommentCard({comment , isOpen , onToggle} : CommentCardPr
             </div>
             {isOpen &&
                 <div className="flex flex-col gap-[16px] pl-[56px] max-sm:pl-[20px]">
-                    {shownReplies.map((reply)=><StudentCommentBody key={reply.id} comment={reply}></StudentCommentBody>)}
+                    {repliesLoading && <Loader kind="rows" count={1}></Loader>}
+                    {!repliesLoading && repliesError!=='' && <FailNote message={`The answers did not load: ${repliesError}.`} onRetry={()=>dispatch(studentFetchReplies({id:comment.id , token}))}></FailNote>}
+                    {!repliesLoading && repliesError==='' && shownReplies.length===0 && <p className="small-text">No answer yet. Your teacher answers here.</p>}
+                    {!repliesLoading && shownReplies.map((reply)=><StudentCommentBody key={reply.id} comment={reply}></StudentCommentBody>)}
                     {isMine &&
                         <form ref={formRef} noValidate onSubmit={(event)=>{event.preventDefault();handleReply(event.currentTarget)}} className="flex flex-col gap-[10px]">
                             <Input label="Reply" name="reply" isRequired={true} isTextarea={true} error={bodyError} onChange={()=>setBodyError('')}></Input>

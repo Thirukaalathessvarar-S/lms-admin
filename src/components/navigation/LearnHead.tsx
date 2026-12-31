@@ -20,7 +20,7 @@ export function LearnHead(){
         <header className="exam-bar on-dark">
             <div className="container exam-bar-inner">
                 <div className="flex-1 max-sm:w-[100%] max-sm:flex-none flex items-center gap-[8px] overflow-hidden">
-                    <Link to={isShown ? `/courses/${course?.slug}` : '/my-courses'} title={isShown ? 'Back to the course page' : 'My courses'} className="exam-back"><i className="fa-solid fa-arrow-left"></i><span>{isShown ? 'Course page' : 'My courses'}</span></Link>
+                    <Link to={isShown ? `/courses/${course?.slug}` : '/my-courses'} className="exam-back"><i className="fa-solid fa-arrow-left"></i><span>{isShown ? 'Course page' : 'My Courses'}</span></Link>
                     <span className="flex-1 card-title on-dark-title line-clamp-2 max-md:line-clamp-1">{name}</span>
                 </div>
                 {isShown && enrollment &&

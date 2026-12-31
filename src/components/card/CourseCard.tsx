@@ -1,7 +1,7 @@
 import {countWord , formatLength , formatPrice , levelWord} from '../../utils/format.ts'
 import {CourseCover} from '../common/CourseCover.tsx'
 import {Rating} from '../common/Rating.tsx'
-import {PriceNote} from '../common/PriceNote.tsx'
+import {shortTitle} from '../../utils/actionLabel.ts'
 import {LinkButton} from '../common/LinkButton.tsx'
 import {CourseTile} from './CourseTile.tsx'
 import type {CourseCardProps} from '../../interfaces/types.ts'
@@ -15,7 +15,7 @@ export function CourseCard({course , aos} : CourseCardProps){
     return(
         <div data-aos={aos} data-aos-offset={100} data-aos-duration={1000} data-aos-once={true} className="card-cell flex">
             <CourseTile cover={<CourseCover title={course.title} category={course.category} url={course.thumbnailUrl} isPlain={true}></CourseCover>} title={course.title} to={`/courses/${course.slug}`} facts={facts}
-                footer={<><div><p className="card-title">{formatPrice(course.price)}</p><PriceNote price={course.price}></PriceNote></div><span className="ml-auto"><LinkButton to={`/courses/${course.slug}`} label="View" variant="btn-line"></LinkButton></span></>}>
+                footer={<div className="w-[100%] flex flex-col items-start gap-[10px]"><p className="card-title">{formatPrice(course.price)}</p><LinkButton to={`/courses/${course.slug}`} label={`View ${shortTitle(course.title)}`} variant="btn-line"></LinkButton></div>}>
                 <p className="small-text truncate">{course.teacher.name}</p>
                 <Rating average={course.ratingAverage} count={course.ratingCount}></Rating>
             </CourseTile>

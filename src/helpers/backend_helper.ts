@@ -142,7 +142,7 @@ export const deletePenalty = (kind: AnswerKind, id: string, isSuggestion: boolea
 // Question files (hotspot images , csv tables) and the storage bucket
 export const postCoverUpload = (file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.COURSE}/cover-uploads`, file, auth(token));
 export const postQuestionUpload = (courseId: string, file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.COURSE}/${courseId}/question-uploads`, file, auth(token));
-export const putStorageFile = (uploadUrl: string, file: File, contentType: string) => putFile(uploadUrl, file, contentType);
+export const putStorageFile = (uploadUrl: string, file: File, contentType: string, onProgress?: (percent: number) => void) => putFile(uploadUrl, file, contentType, onProgress);
 export const getStorageText = (signedUrl: string) => getText(signedUrl);
 export const getSampleDatabases = (token: string) => get(`/${url.DATASET}/samples`, auth(token));
 

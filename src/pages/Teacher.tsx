@@ -28,7 +28,7 @@ export function Teacher(){
     return(
         <section id="teacher" className="page">
             <div className="container flex flex-col gap-[40px]">
-                {error!=='' && <ErrorState message={error==='Teacher not found' ? 'This teacher has no live course' : error} onRetry={error==='Teacher not found' ? undefined : ()=>dispatch(fetchTeacher(teacherId ?? ''))}><LinkButton to="/courses" label="Browse courses"></LinkButton></ErrorState>}
+                {error!=='' && <ErrorState message={error==='Teacher not found' ? 'This teacher has no live course' : error} onRetry={error==='Teacher not found' ? undefined : ()=>dispatch(fetchTeacher(teacherId ?? ''))}><LinkButton to="/courses" label="Browse courses" variant="btn btn-main"></LinkButton></ErrorState>}
                 {!teacher && error==='' && <><Loader kind="rows" count={1}></Loader><Loader kind="cards"></Loader></>}
                 {teacher &&
                     <>

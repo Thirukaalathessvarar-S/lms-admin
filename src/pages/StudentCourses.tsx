@@ -8,6 +8,7 @@ import usePageTitle from '../hooks/UsePageTitle.ts'
 import {CourseFilter} from '../components/form/CourseFilter.tsx'
 import {CourseCard} from '../components/card/CourseCard.tsx'
 import {Pagination} from '../components/common/Pagination.tsx'
+import {Button} from '../components/common/Button.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {EmptyState} from '../components/common/EmptyState.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
@@ -16,7 +17,7 @@ import {LinkButton} from '../components/common/LinkButton.tsx'
 const PAGE_SIZE = 12;
 
 export function StudentCourses(){
-    usePageTitle('Courses');
+    usePageTitle('All Courses');
     const dispatch = useDispatch<AppDispatch>();
     const [searchParams , setSearchParams] = useSearchParams();
     const {courses , total , suggested , loading , error} = useSelector((state:RootState)=>state.public);
@@ -72,12 +73,12 @@ export function StudentCourses(){
     return(
         <section id="course-list" className="page">
             <div className="container flex flex-col gap-[24px]">
-                <CourseFilter title={query.category ? `${query.category} Courses` : 'All Courses'} count={countText} text={friendlyText}></CourseFilter>
+                <CourseFilter title="All Courses" isNoMatch={isNoMatch} count={countText} text={friendlyText}></CourseFilter>
                 {loading && <Loader kind="cards" count={PAGE_SIZE}></Loader>}
                 {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPublicCourses(query))}></ErrorState>}
                 {isNoMatch &&
                     <>
-                        <EmptyState icon="fa-solid fa-magnifying-glass" title="No Course Matches" text="Try a shorter search or take a filter away."></EmptyState>
+                        <EmptyState icon="fa-solid fa-magnifying-glass" title="No Course Matches" text="Try a shorter search or take a filter away."><Button label="Clear search and filters" variant="btn btn-main" onClick={()=>setSearchParams({})}></Button></EmptyState>
                         {suggested.length > 0 && <div><h2 className="side-title mb-[20px]">Popular Courses to Try</h2><div className="card-row">{suggested.map((course)=><CourseCard key={course.id} course={course}></CourseCard>)}</div></div>}
                     </>
                 }

@@ -1,7 +1,9 @@
 import {useEffect , useState} from 'react'
+import {useLocation} from 'react-router'
 import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {createPortal} from 'react-dom'
+import {studentSidebarLinks} from '../../constants/menuProps.ts'
 import {Logo} from './Logo.tsx'
 import {SideMenu} from './SideMenu.tsx'
 import {BellLink} from './BellLink.tsx'
@@ -12,7 +14,10 @@ const MENU_WIDTH = 1024;     // the same width as max-lg in the classes
 
 export function TopBar(){
     const [isOpen , setOpen] = useState<boolean>(false);
+    const {pathname} = useLocation();
     const isStudent = useSelector((state:RootState)=>state.auth.user?.role==='student');
+    // a page that is not in the menu shows its name in its own heading only
+    const pageName = studentSidebarLinks.find((link)=>link.to===(pathname==='/dashboard' ? '/' : pathname))?.label ?? '';
 
     useEffect(()=>{
         if(!isOpen){
@@ -37,18 +42,20 @@ export function TopBar(){
     },[isOpen])
 
     return(
-        <header className="site-header">
-            <div className="admin-width flex justify-between items-center gap-[16px] py-[14px]">
-                <div className="lg:hidden"><Logo></Logo></div>
-                <p className="label max-lg:hidden">{isStudent ? 'My learning' : 'Staff site'}</p>
-                <div className="flex items-center gap-[8px]">
+        <header className={isStudent ? 'site-header frame on-dark' : 'site-header'}>
+            <div className={isStudent ? 'frame-bar' : 'admin-width flex justify-between items-center gap-[16px] py-[14px]'}>
+                {isStudent ?
+                    <div className="flex-1 flex items-center"><div className="frame-logo"><Logo></Logo></div><p className="card-title on-dark-title max-lg:hidden">{pageName}</p></div>
+                    : <><div className="lg:hidden"><Logo></Logo></div><p className="label max-lg:hidden">Staff site</p></>
+                }
+                <div className="flex items-center gap-[8px] max-sm:gap-[4px]">
                     <BellLink></BellLink>
                     <AccountMenu></AccountMenu>
-                    <div className="lg:hidden"><Button label="" icon={isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'} title={isOpen ? 'Close menu' : 'Open menu'} variant="btn-icon" onClick={()=>setOpen(!isOpen)}></Button></div>
+                    <div className="lg:hidden"><Button label={isStudent ? isOpen ? 'Close' : 'Menu' : ''} icon={isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'} title={isOpen ? 'Close menu' : 'Open menu'} variant={isStudent ? 'btn-icon menu-button' : 'btn-icon'} onClick={()=>setOpen(!isOpen)}></Button></div>
                 </div>
             </div>
             {isOpen && createPortal(
-                <div id="menu" data-open="true" className="mobile-menu menu-fade-in">
+                <div id="menu" data-open="true" className={`mobile-menu menu-fade-in ${isStudent ? 'frame on-dark' : ''}`}>
                     <div className="container"><SideMenu onPick={()=>setOpen(false)}></SideMenu></div>
                 </div>
             , document.body)}

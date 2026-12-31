@@ -26,13 +26,17 @@ export function Quiz(){
     const isReady = detail?.id===quizId;
     const courseId = lesson && lesson.id===detail?.lessonId ? lesson.courseId : '';
     const exitTo = courseId ? `/learn/${courseId}?lesson=${detail?.lessonId}` : '/my-courses';
-    const exitLabel = courseId ? 'Back to the lesson' : 'My courses';
+    const exitLabel = courseId ? 'Back to lesson' : 'Back to My Courses';
     const lessonTitle = courseId ? lesson?.title ?? '' : '';
     usePageTitle(isReady ? detail.title : 'Quiz');
 
+    function loadQuiz(){
+        return [dispatch(studentFetchQuiz({id:quizId , token})) , dispatch(fetchMyQuizAttempts({id:quizId , token}))];
+    }
+
     useEffect(()=>{
         dispatch(closeQuiz());
-        const requests = [dispatch(studentFetchQuiz({id:quizId , token})) , dispatch(fetchMyQuizAttempts({id:quizId , token}))];
+        const requests = loadQuiz();
         return ()=>{
             requests.forEach((request)=>request.abort());
         };
@@ -78,7 +82,7 @@ export function Quiz(){
         return(
             <>
                 <FocusHead title="Quiz" exitTo={exitTo} exitLabel={exitLabel}></FocusHead>
-                <main className="container page">{error!=='' ? <ErrorState message={error}><LinkButton to="/my-courses" label="My courses" variant="btn btn-main"></LinkButton></ErrorState> : <Loader kind="page"></Loader>}</main>
+                <main className="container page">{error!=='' ? <ErrorState message={error} onRetry={loadQuiz}><LinkButton to="/my-courses" label="Back to My Courses" variant="btn-line"></LinkButton></ErrorState> : <Loader kind="page"></Loader>}</main>
             </>
         )
     }

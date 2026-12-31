@@ -3,6 +3,10 @@ import type {ApiError} from '../interfaces/types.ts'
 // the backend's own message , or the fallback when there is none (no network , server down)
 export function errorMessage(err:unknown , fallback:string){
     const message = (err as ApiError).response?.data?.message;
+    // a server fault has no words for a person
+    if(((err as ApiError).response?.status ?? 0) >= 500){
+        return fallback;
+    }
     if(Array.isArray(message)){
         return message[0] ?? fallback;
     }

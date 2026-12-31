@@ -9,7 +9,7 @@ export function ComingRow({item , isMain} : ComingRowProps){
     const isStart = item.word==='Starts' || item.word==='Opens';
 
     return(
-        <div className="list-row list-row-act">
+        <div className="list-row">
             <span className="icon-box"><i className={item.icon}></i></span>
             <div className="list-body">
                 <div className="list-text">
@@ -24,7 +24,7 @@ export function ComingRow({item , isMain} : ComingRowProps){
                         </p>
                     }
                 </div>
-                <LinkButton to={item.to} label={item.label} variant={isMain ? 'btn btn-main' : 'btn-line'}></LinkButton>
+                <div className="list-action"><LinkButton to={item.to} label={item.label} variant={isMain ? 'btn btn-main' : 'btn-line'}></LinkButton></div>
             </div>
         </div>
     )

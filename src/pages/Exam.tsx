@@ -72,7 +72,7 @@ export function Exam(){
     }
 
     if(!isReady && error!==''){
-        return <ErrorState message={error} onRetry={loadExam}><LinkButton to="/my-courses" label="My courses" variant="btn-line"></LinkButton></ErrorState>
+        return <ErrorState message={error} onRetry={loadExam}><LinkButton to="/my-courses" label="Back to My Courses" variant="btn-line"></LinkButton></ErrorState>
     }
     if(!isReady || (attemptId!=='' && !attempt && error==='')){
         return <Loader kind="page"></Loader>

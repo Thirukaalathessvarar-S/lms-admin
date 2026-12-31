@@ -14,6 +14,7 @@ export function ExamRun({attempt} : ExamRunProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {savingIds , failedIds} = useSelector((state:RootState)=>state.studentExam);
+    const title = useSelector((state:RootState)=>state.studentExam.detail?.title) ?? 'Exam';
     const {answers , savedIds , fileErrors , setAnswer , addFiles , saveAll , retry} = useExamAnswers(attempt);
     const [current , setCurrent] = useState<number>(0);
     const [isChecking , setChecking] = useState<boolean>(false);
@@ -92,7 +93,7 @@ export function ExamRun({attempt} : ExamRunProps){
                 <ExamSteps questions={questions} answers={answers} current={current} onPick={handleMove}></ExamSteps>
             </aside>
             <div className="w-[66%] max-lg:w-[100%]">
-                <ExamQuestion question={question} number={current + 1} total={questions.length} answer={answers[question.id] ?? null} saveState={stateOf(question.id)} failText={failText(question.id)} onAnswer={(answer)=>setAnswer(question.id , answer)} onFiles={(files)=>addFiles(question.id , files)} onRetry={()=>retry(question.id)} onMove={handleMove} onCheck={handleCheck}></ExamQuestion>
+                <ExamQuestion title={title} question={question} number={current + 1} total={questions.length} answer={answers[question.id] ?? null} saveState={stateOf(question.id)} failText={failText(question.id)} onAnswer={(answer)=>setAnswer(question.id , answer)} onFiles={(files)=>addFiles(question.id , files)} onRetry={()=>retry(question.id)} onMove={handleMove} onCheck={handleCheck}></ExamQuestion>
             </div>
         </div>
     )

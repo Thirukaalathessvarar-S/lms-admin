@@ -1,23 +1,12 @@
-import {useEffect} from 'react'
-import {useDispatch , useSelector} from 'react-redux'
 import {Outlet} from 'react-router'
-import type {AppDispatch , RootState} from '../store/store.ts'
-import {fetchMe} from '../store/asyncThunk/userThunk.ts'
+import useFreshProfile from '../hooks/UseFreshProfile.ts'
 import {Logo} from '../components/navigation/Logo.tsx'
 import {SideMenu} from '../components/navigation/SideMenu.tsx'
 import {TopBar} from '../components/navigation/TopBar.tsx'
 import {VerifyBanner} from '../components/navigation/VerifyBanner.tsx'
 
 export function AdminLayout(){
-    const dispatch = useDispatch<AppDispatch>();
-    const token = useSelector((state:RootState)=>state.auth.accessToken);
-
-    // the saved login may hold an old role , so the profile is read again once
-    useEffect(()=>{
-        if(token){
-            dispatch(fetchMe(token));
-        }
-    },[token])
+    useFreshProfile();
 
     return(
         <div className="min-h-screen flex">

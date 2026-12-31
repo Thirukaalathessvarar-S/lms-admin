@@ -168,8 +168,8 @@ export const studentFetchAssignment = createAsyncThunk<{assignment:StudentAssign
 export const saveSubmission = createAsyncThunk<Submission , SaveSubmissionQuery , {rejectValue:string}>('assignment/saveSubmission' , async (query , {rejectWithValue})=>{
     try{
         const uploaded = [];
-        for(const file of query.newFiles){
-            uploaded.push(await uploadFile(file , (announced)=>postSubmissionUpload(query.assignmentId , announced , query.token)));
+        for(const [index , file] of query.newFiles.entries()){
+            uploaded.push(await uploadFile(file , (announced)=>postSubmissionUpload(query.assignmentId , announced , query.token) , (percent)=>query.onProgress((index * 100 + percent) / query.newFiles.length)));
         }
         const data = await putSubmission(query.assignmentId , query.textAnswer , [...query.files , ...uploaded] , query.token);
         if(!query.isSubmit){

@@ -7,6 +7,7 @@ import {isPast} from '../utils/format.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {FocusHead} from '../components/navigation/FocusHead.tsx'
 import {Loader} from '../components/common/Loader.tsx'
+import {EmptyState} from '../components/common/EmptyState.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
 import {LinkButton} from '../components/common/LinkButton.tsx'
 import {AssignmentHead} from './assignment/AssignmentHead.tsx'
@@ -21,6 +22,7 @@ export function Assignment(){
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {detail , submission , error} = useSelector((state:RootState)=>state.studentAssignment);
     const isReady = detail?.id===assignmentId;
+    const isLocked = error.startsWith('Complete ');     // the api names what has to be done first
     const isClosed = isReady && isPast(detail.cutOffAt);
     const canWrite = isReady && !isClosed && (!submission || submission.status==='draft' || submission.status==='submitted');
     usePageTitle(isReady ? detail.title : 'Assignment');
@@ -34,9 +36,10 @@ export function Assignment(){
 
     return(
         <>
-            <FocusHead title={isReady ? detail.title : 'Assignment'} exitTo={isReady ? `/learn/${detail.courseId}?panel=work` : '/my-courses'} exitLabel={isReady ? 'Back to the course' : 'My courses'}></FocusHead>
+            <FocusHead title={isReady ? detail.title : 'Assignment'} exitTo={isReady ? `/learn/${detail.courseId}?panel=work` : '/my-courses'} exitLabel={isReady ? 'Back to Course Work' : 'Back to My Courses'}></FocusHead>
             <main className="container page">
-                {!isReady && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(studentFetchAssignment({id:assignmentId , token , isStudent:true}))}><LinkButton to="/my-courses" label="My courses" variant="btn-line"></LinkButton></ErrorState>}
+                {!isReady && isLocked && <EmptyState icon="fa-solid fa-lock" title="This Assignment Is Locked" text={`${error}. Then it opens by itself.`}><LinkButton to="/my-courses" label="Back to My Courses" variant="btn btn-main"></LinkButton></EmptyState>}
+                {!isReady && error!=='' && !isLocked && <ErrorState message={error} onRetry={()=>dispatch(studentFetchAssignment({id:assignmentId , token , isStudent:true}))}><LinkButton to="/my-courses" label="Back to My Courses" variant="btn-line"></LinkButton></ErrorState>}
                 {!isReady && error==='' && <Loader kind="page"></Loader>}
                 {isReady &&
                     <div className="flex max-lg:flex-col justify-between items-start gap-y-[28px]">

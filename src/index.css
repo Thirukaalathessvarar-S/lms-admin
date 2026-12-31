@@ -39,6 +39,7 @@
   --radius: 16px;       /* every card , panel and list row */
   --tile-size: 28px;
   --btn-main-size: 19px;
+  --bar-room: 80px;     /* what the sticky bar covers , a jump stops under it */
 }
 
 @theme {
@@ -51,6 +52,7 @@ html {
     color:var(--headline);
     background-color:var(--bg);
     scrollbar-color:var(--secondary) var(--bg);
+    scroll-padding-top:var(--bar-room);
     -webkit-tap-highlight-color:transparent;
 }
 
@@ -183,7 +185,7 @@ h3 {
     text-[length:var(--small-size)]
     leading-[calc(var(--small-size)+6px)]
     font-semibold
-    text-[color:var(--headline)];
+    text-[color:var(--error)];
 }
 
 .on-dark-title {
@@ -813,7 +815,7 @@ h3 {
 .input-error {
     @apply
     border-[2px]
-    border-(color:--headline);
+    border-(color:--error);
 }
 
 .input-action {
@@ -938,7 +940,7 @@ h3 {
 .choice {
     @apply
     w-[100%]
-    rounded-[12px]
+    rounded-[var(--radius)]
     bg-(color:--surface)
     py-[14px]
     px-[16px];
@@ -1775,7 +1777,7 @@ body .toast {
     flex-col
     w-[100%]
     gap-[10px]
-    rounded-[18px]
+    rounded-[var(--radius)]
     border-[1px]
     border-(color:--surface)
     bg-(color:--card)
@@ -2078,7 +2080,7 @@ body .toast {
     py-[10px]
     px-[12px]
     cursor-pointer
-    rounded-[10px]
+    rounded-[var(--radius)]
     text-left
     text-[color:var(--headline)]
     hover:bg-(color:--surface);
@@ -2658,20 +2660,6 @@ html:has(.join-bar) {
     hover:bg-(color:--headline);
 }
 
-.exam-title {
-    @apply
-    flex-1
-    py-[11px]
-    cursor-pointer
-    overflow-hidden
-    text-left
-    font-bold
-    font-manrope
-    text-[length:var(--card-title-size)]
-    leading-[calc(var(--card-title-size)+7px)]
-    text-[color:var(--on-dark)];
-}
-
 .exam-clock {
     @apply
     inline-flex
@@ -2750,13 +2738,16 @@ html:has(.join-bar) {
 }
 
 /* on a phone the way on stays in reach under a long question */
-.exam-moves {
+.step-moves {
     @apply
     flex
-    flex-wrap
     justify-between
     items-center
-    gap-[12px]
+    gap-[12px];
+}
+
+.exam-run .step-moves {
+    @apply
     max-sm:sticky
     max-sm:bottom-[0px]
     max-sm:z-[40]
@@ -2863,24 +2854,10 @@ html:has(.join-bar) {
     text-decoration:underline;
 }
 
-/* on a phone the button of a row comes right after its title , the details follow */
 @media (max-width:639px) {
-    .list-row-act .list-text { display:contents; }
-    .list-row-act .list-text > * { order:3; }
-    .list-row-act .list-text > .card-title { order:1; width:100%; }
-    .list-row-act .list-text > .small-text,
-    .list-row-act .list-text > .meta-box { width:100%; }
-    .list-row-act .list-body > a { order:2; }
     .course-meta { display:none; }
 }
 
-/* the page numbers of the home are big enough for a thumb */
-#my-courses .chip,
-#my-courses .chip-active {
-    @apply
-    min-w-[44px]
-    min-h-[44px];
-}
 
 /* lesson page , quiz and assignment */
 .learn-bar-track {
@@ -2989,4 +2966,217 @@ html:has(.join-bar) {
     rounded-[var(--radius)]
     p-[20px]
     max-sm:p-[16px];
+}
+
+/* the frame of the student pages : bar and menu in slate , the page itself in cream */
+.frame {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.frame-bar {
+    @apply
+    flex
+    justify-between
+    items-center
+    gap-[16px]
+    py-[10px]
+    px-[28px]
+    max-lg:px-[4%]
+    max-sm:gap-[8px];
+}
+
+/* as wide as the menu under it , so the page name starts where the page starts */
+.frame-logo {
+    @apply
+    w-[16%]
+    max-xl:w-[21%]
+    max-lg:w-[100%];
+}
+
+.frame-menu {
+    @apply
+    sticky
+    top-[66px]
+    py-[24px]
+    px-[16px];
+}
+
+.frame .teak-icon, .frame .side-group, .frame .label, .frame .small-text, .frame .btn-icon, .frame .account-button {
+    color:var(--on-dark);
+}
+
+.frame .avatar {
+    @apply
+    bg-(color:--bg)
+    text-[color:var(--headline)];
+}
+
+.frame .btn-icon:hover {
+    background-color:var(--headline);
+}
+
+.frame .menu-link {
+    @apply
+    border-[2px]
+    border-transparent
+    text-[color:var(--on-dark)]
+    hover:bg-(color:--headline);
+}
+
+.frame .menu-link-active, .frame .menu-link-active:hover {
+    @apply
+    bg-(color:--bg)
+    text-[color:var(--headline)];
+}
+
+.frame .menu-link-active i {
+    color:var(--headline);
+}
+
+.red-title {
+    color:var(--error);
+}
+
+/* the empty star keeps its teak outline , the chosen one is filled under it */
+.star {
+    @apply
+    relative
+    inline-flex;
+}
+
+.star-fill {
+    @apply
+    absolute
+    left-[0px]
+    top-[0px]
+    text-[color:var(--accent)];
+}
+
+.star-edge {
+    @apply
+    relative
+    text-[color:var(--teak)];
+}
+
+/* the button of a row keeps its place , a long name wraps inside it */
+.list-action {
+    @apply
+    w-[35%]
+    max-sm:w-[100%]
+    flex
+    justify-end
+    max-sm:justify-start;
+}
+
+.page-chip {
+    @apply
+    justify-center
+    border-[1px]
+    border-transparent
+    min-w-[44px]
+    min-h-[44px];
+}
+
+.select-inline {
+    @apply
+    flex
+    items-center
+    gap-[8px]
+    max-sm:block;
+}
+
+.select-inline .label {
+    @apply
+    shrink-0
+    max-sm:mb-[6px];
+}
+
+.select-inline .select {
+    @apply
+    mt-[0px];
+}
+
+/* on a phone the search takes its own row , sort and filter share the next one */
+.filter-tools {
+    @apply
+    w-[50%]
+    max-xl:w-[56%]
+    max-md:w-[58%]
+    flex
+    items-center
+    gap-[12px]
+    max-sm:contents;
+}
+
+.filter-tools > button {
+    @apply
+    max-sm:order-3
+    max-sm:self-end;
+}
+
+/* what stands in the place of a video until it can play */
+.video-wait {
+    @apply
+    flex
+    flex-col
+    items-center
+    justify-center
+    gap-[8px]
+    w-[100%]
+    aspect-video
+    rounded-[var(--radius)]
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)];
+}
+
+.video-cover {
+    @apply
+    absolute
+    inset-0
+    aspect-auto
+    z-[1];
+}
+
+.back-button {
+    @apply
+    gap-[4px];
+    font-size:var(--small-size);
+    font-weight:700;
+}
+
+/* both buttons fit one row at 320 , the arrows go first */
+@media (max-width:639px) {
+    :root { --bar-room: 98px; }
+    .step-moves button { padding-left:12px; padding-right:12px; white-space:nowrap; }
+    .step-moves button i:not(.fa-lock , .fa-spinner) { display:none; }
+}
+
+/* the frame brings the room above and under the page */
+.frame-page .page {
+    padding-top:0px;
+    padding-bottom:0px;
+}
+
+.tile-link {
+    @apply
+    block
+    cursor-pointer
+    hover:underline
+    underline-offset-4
+    max-sm:py-[11px];
+}
+
+/* the word stays beside the icon on every width */
+.menu-button {
+    @apply
+    gap-[8px]
+    max-sm:px-[6px];
+    font-size:var(--small-size);
+    font-weight:700;
+}
+
+#stage:focus {
+    outline:none;
 }

@@ -4,12 +4,13 @@ import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {openSubmissionFile , saveSubmission} from '../../store/asyncThunk/assignmentThunk.ts'
 import {acceptOf , checkFiles , formatBytes} from '../../utils/fileCheck.ts'
-import {isPast} from '../../utils/format.ts'
+import {countWord , isPast} from '../../utils/format.ts'
 import {Input} from '../../components/common/Input.tsx'
 import {FileInput} from '../../components/common/FileInput.tsx'
 import {FileRow} from '../../components/common/FileRow.tsx'
 import {Button} from '../../components/common/Button.tsx'
-import {ErrorText} from '../../components/common/ErrorText.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
+import {Meter} from '../../components/common/Meter.tsx'
 import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
 import type {AnswerFormProps , StoredFile} from '../../interfaces/types.ts'
 
@@ -22,6 +23,8 @@ export function AnswerForm({assignment , submission} : AnswerFormProps){
     const [fileError , setFileError] = useState<string>('');
     const [formError , setFormError] = useState<string>('');
     const [isAsking , setAsking] = useState<boolean>(false);
+    const [upload , setUpload] = useState<number>(0);
+    const [failedStep , setFailedStep] = useState<string>('');     // what to try again , '' for nothing
     const formRef = useRef<HTMLFormElement | null>(null);
     const isHandedIn = submission?.status==='submitted';
     const isLate = isPast(assignment.dueAt);
@@ -42,6 +45,7 @@ export function AnswerForm({assignment , submission} : AnswerFormProps){
     // an empty answer is stopped here , the api refuses it too
     function handleAsk(){
         if(readText()==='' && kept.length===0 && added.length===0){
+            setFailedStep('');
             setFormError('Answer is empty, write something or add a file');
             return;
         }
@@ -49,14 +53,18 @@ export function AnswerForm({assignment , submission} : AnswerFormProps){
     }
 
     async function handleSave(isSubmit:boolean){
+        setUpload(0);
+        setFormError('');
+        setFailedStep('');
         try{
-            const saved = await dispatch(saveSubmission({assignmentId:assignment.id , textAnswer:readText() , files:kept , newFiles:added , isSubmit , token})).unwrap();
+            const saved = await dispatch(saveSubmission({assignmentId:assignment.id , textAnswer:readText() , files:kept , newFiles:added , isSubmit , onProgress:setUpload , token})).unwrap();
             setKept(saved.files);
             setAdded([]);
             toast.success(isSubmit ? 'your work is handed in' : isHandedIn ? 'changes saved' : 'draft saved');
         }
         catch(err){
-            setFormError(typeof err==='string' ? err : 'could not save your answer');
+            setFailedStep(isSubmit ? 'submit' : 'save');
+            setFormError(`${isSubmit ? 'Your work is not handed in' : 'Your changes are not saved'}: ${typeof err==='string' ? err : 'check your connection'}. Your text and files are still here.`);
         }
     }
 
@@ -77,7 +85,8 @@ export function AnswerForm({assignment , submission} : AnswerFormProps){
             {kept.map((file)=><FileRow key={file.key} name={file.name} sizeBytes={file.sizeBytes} onOpen={()=>handleOpen(file)} onRemove={()=>setKept(kept.filter((item)=>item.key!==file.key))}></FileRow>)}
             {added.map((file , index)=><FileRow key={`${file.name}-${index}`} name={file.name} sizeBytes={file.size} onRemove={()=>setAdded(added.filter((_ , place)=>place!==index))}></FileRow>)}
             {isLate && <p className="label"><i className="fa-solid fa-triangle-exclamation"></i> The due date is over. {isHandedIn ? 'Saving a change now counts as late.' : 'Your work counts as late.'}</p>}
-            <ErrorText message={formError}></ErrorText>
+            {saving && added.length > 0 && <div className="flex flex-col gap-[6px]"><p className="small-text"><i className="fa-solid fa-spinner fa-spin"></i> Uploading {countWord(added.length , 'file')}. Keep this page open.</p><Meter percent={upload}></Meter></div>}
+            <FailNote message={formError} onRetry={failedStep==='' ? undefined : ()=>handleSave(failedStep==='submit')}></FailNote>
             <div className="flex flex-wrap justify-end gap-[12px]">
                 {isHandedIn ? <Button label="Save changes" variant="btn btn-main" isLoading={saving} onClick={()=>handleSave(false)}></Button> : <><Button label="Save draft" variant="btn-line" isDisabled={saving} onClick={()=>handleSave(false)}></Button><Button label="Hand in" type="submit" icon="fa-solid fa-paper-plane" variant="btn btn-main" isLoading={saving}></Button></>}
             </div>

@@ -57,7 +57,7 @@ export function LessonQuestions({lesson} : StudentLessonProps){
             {loading && <Loader kind="rows" count={3}></Loader>}
             {!loading && error!=='' && <FailNote message={`The questions did not load: ${error}.`} onRetry={()=>dispatch(studentFetchComments({id:lesson.id , token}))}></FailNote>}
             {!loading && error==='' && items.length > 0 && <div className="flex flex-wrap items-center gap-[10px]"><h2 className="side-title">Asked on This Lesson</h2><span className="count-pill">{countWord(items.length , 'question')}</span></div>}
-            {!loading && error==='' && items.length===0 && <EmptyState icon="fa-solid fa-comments" title="No Questions Yet" text="Ask the first question of this lesson."></EmptyState>}
+            {!loading && error==='' && items.length===0 && <EmptyState icon="fa-solid fa-comments" title="No Questions Yet" text="Ask the first question of this lesson."><Button label="Write the first question" variant="btn-line" onClick={()=>formRef.current?.querySelector('textarea')?.focus()}></Button></EmptyState>}
             {!loading && items.map((comment)=><StudentCommentCard key={comment.id} comment={comment} isOpen={openId===comment.id} onToggle={()=>setOpenId(openId===comment.id ? '' : comment.id)}></StudentCommentCard>)}
         </div>
     )

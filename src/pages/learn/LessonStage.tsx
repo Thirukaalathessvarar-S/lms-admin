@@ -3,6 +3,7 @@ import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {studentFetchLesson} from '../../store/asyncThunk/lessonThunk.ts'
 import {closeLesson} from '../../store/slice/student/studentLessonSlice.ts'
+import {StepMoves} from '../../components/common/StepMoves.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
 import {ErrorState} from '../../components/common/ErrorState.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
@@ -17,7 +18,8 @@ export function LessonStage({lessonId , onPick} : LessonOutlineProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {items , detail , error} = useSelector((state:RootState)=>state.studentLesson);
-    const slug = useSelector((state:RootState)=>state.studentCourse.detail?.slug);
+    const courseId = useSelector((state:RootState)=>state.studentCourse.detail?.id);
+    const isShown = detail?.id===lessonId;
     const index = items.findIndex((item)=>item.id===lessonId);
     const row = items[index];
     const isLocked = row?.isLocked ?? false;
@@ -38,34 +40,37 @@ export function LessonStage({lessonId , onPick} : LessonOutlineProps){
         };
     },[lessonId , isLocked , token])
 
-    if(isLocked){
-        return <EmptyState icon="fa-solid fa-lock" title={row.title} text={blocker ? `Finish "${blocker.title}" first. Then this lesson opens by itself.` : 'This lesson is still locked.'}>{blocker ? <Button label="Go to that lesson" variant="btn btn-main" onClick={()=>onPick(blocker.id)}></Button> : <LinkButton to={`/courses/${slug}`} label="Course page" variant="btn btn-main"></LinkButton>}</EmptyState>
+    // the space of the video keeps its size in every state
+    function renderMedia(){
+        if(isLocked){
+            return <EmptyState icon="fa-solid fa-lock" title="This Lesson Is Locked" text={blocker ? `Finish "${blocker.title}" first. Then this lesson opens by itself.` : 'Finish the lessons before it first.'}><Button label="Go to that lesson" variant="btn btn-main" onClick={()=>onPick((blocker ?? items[0]).id)}></Button></EmptyState>
+        }
+        if(error!=='' && !isShown){
+            return <ErrorState message={error} onRetry={()=>dispatch(studentFetchLesson({id:lessonId , token}))}></ErrorState>
+        }
+        if(!isShown){
+            return row?.type==='live' ? <Loader kind="rows" count={2}></Loader> : <div className="video-wait"><i className="fa-solid fa-film cover-icon"></i><p className="card-title on-dark-title">Loading video</p></div>
+        }
+        return detail.type==='live' ? <LiveClassCard lesson={detail}></LiveClassCard> : <LessonVideo lesson={detail}></LessonVideo>
     }
-    if(error!=='' && detail?.id!==lessonId){
-        return <ErrorState message={error} onRetry={()=>dispatch(studentFetchLesson({id:lessonId , token}))}></ErrorState>
-    }
-    if(detail?.id!==lessonId){
-        return <div className="flex flex-col gap-[20px]"><Loader kind="panel"></Loader><Loader kind="rows" count={2}></Loader></div>
-    }
+
     return(
         <div className="flex flex-col gap-[24px]">
-            {detail.type==='live' ? <LiveClassCard lesson={detail}></LiveClassCard> : <LessonVideo lesson={detail}></LessonVideo>}
+            {renderMedia()}
             <div className="flex flex-col gap-[16px]">
                 <div>
                     <p className="eyebrow">Lesson&nbsp;{index + 1}&nbsp;of&nbsp;{items.length}{row?.section ? `, ${row.section}` : ''}</p>
-                    <h1>{detail.title}</h1>
+                    <h1>{row?.title ?? detail?.title}</h1>
                 </div>
                 <div className="flex flex-col gap-[8px]">
-                    <div className="flex flex-wrap justify-between items-center gap-[12px]">
-                        {before ? <Button label="Previous" icon="fa-solid fa-arrow-left" title={before.title} variant="btn-line btn-line-main" onClick={()=>onPick(before.id)}></Button> : <span></span>}
-                        {after && <Button label="Next lesson" icon={after.isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-arrow-right'} title={after.title} variant={isJoinable ? 'btn-line btn-line-main' : 'btn btn-main'} isDisabled={after.isLocked} onClick={()=>onPick(after.id)}></Button>}
-                        {!after && <LinkButton to={`/courses/${slug}`} label="Course page" variant={isJoinable ? 'btn-line btn-line-main' : 'btn btn-main'}></LinkButton>}
-                    </div>
-                    {after?.isLocked && <p className="small-text text-right max-sm:text-left">Finish this lesson to open the next one.</p>}
-                    {!after && <p className="small-text text-right max-sm:text-left">This is the last lesson. The course page shows your progress and what comes next.</p>}
+                    {after && <p className="small-text text-right wrap-anywhere">{after.isLocked ? 'Finish this lesson to open the next one' : 'Next lesson'}: {after.title}</p>}
+                    {!after && <p className="small-text text-right">This is the last lesson. Your assignments and exams come next.</p>}
+                    <StepMoves onPrevious={before ? ()=>onPick(before.id) : undefined}>
+                        {after ? <Button label="Next" variant={isJoinable ? 'btn-line btn-line-main' : 'btn btn-main'} isDisabled={after.isLocked} onClick={()=>onPick(after.id)}><i className={after.isLocked ? 'fa-solid fa-lock' : 'fa-solid fa-arrow-right'}></i></Button> : <LinkButton to={`/learn/${courseId}?panel=work`} label="Course Work" variant={isJoinable || isLocked ? 'btn-line btn-line-main' : 'btn btn-main'}></LinkButton>}
+                    </StepMoves>
                 </div>
             </div>
-            <LessonTabs lesson={detail}></LessonTabs>
+            {isShown && !isLocked && <LessonTabs lesson={detail}></LessonTabs>}
         </div>
     )
 }

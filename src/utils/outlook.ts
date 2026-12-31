@@ -1,3 +1,4 @@
+import {shortTitle} from './actionLabel.ts'
 import {formatLength , isPast} from './format.ts'
 import type {ComingItem , Course , CourseOutlook , StudentLesson} from '../interfaces/types.ts'
 
@@ -21,13 +22,13 @@ export function findComing(outlooks:CourseOutlook[] , courses:{[courseId:string]
         for(const lesson of outlook.lessons){
             if(lesson.type==='live' && lesson.startsAt && !lesson.cancelledAt && !isPast(lessonEnd(lesson))){
                 const isOn = isPast(lesson.startsAt);
-                items.push({id:lesson.id , icon:'fa-solid fa-video' , title:lesson.title , courseTitle , at:isOn ? lessonEnd(lesson) : lesson.startsAt , word:isOn ? 'On now, ends' : 'Starts' , length:formatLength((lesson.durationMinutes ?? 0) * 60) , state:isOn ? 'now' : 'next' , label:isOn ? 'Join class' : 'View class' , to:`/learn/${outlook.courseId}?lesson=${lesson.id}`});
+                items.push({id:lesson.id , icon:'fa-solid fa-video' , title:lesson.title , courseTitle , at:isOn ? lessonEnd(lesson) : lesson.startsAt , word:isOn ? 'On now, ends' : 'Starts' , length:formatLength((lesson.durationMinutes ?? 0) * 60) , state:isOn ? 'now' : 'next' , label:`${isOn ? 'Join' : 'View'} ${shortTitle(lesson.title)}` , to:`/learn/${outlook.courseId}?lesson=${lesson.id}`});
             }
         }
         for(const assignment of outlook.assignments){
             const step = outlook.works.find((work)=>work.id===assignment.id)?.step ?? 'open';
             if(step==='open' || step==='overdue'){
-                items.push({id:assignment.id , icon:'fa-solid fa-file-pen' , title:assignment.title , courseTitle , at:assignment.dueAt , word:'Due' , length:'' , state:step==='overdue' ? 'late' : 'next' , label:'Hand in' , to:`/assignments/${assignment.id}`});
+                items.push({id:assignment.id , icon:'fa-solid fa-file-pen' , title:assignment.title , courseTitle , at:assignment.dueAt , word:'Due' , length:'' , state:step==='overdue' ? 'late' : 'next' , label:`Hand in ${shortTitle(assignment.title)}` , to:`/assignments/${assignment.id}`});
             }
         }
         for(const exam of outlook.exams){
@@ -35,11 +36,11 @@ export function findComing(outlooks:CourseOutlook[] , courses:{[courseId:string]
             const to = `/exams/${exam.id}?courseId=${outlook.courseId}`;
             const row = {id:exam.id , icon:'fa-solid fa-stopwatch' , title:exam.title , courseTitle , length:formatLength(exam.timeLimitSeconds)};
             if(work?.step==='running'){
-                items.push({...row , at:work.deadlineAt , word:'Clock ends' , length:'' , state:'running' , label:'Continue' , to:`${to}&attempt=${work.attemptId}`});
+                items.push({...row , at:work.deadlineAt , word:'Clock ends' , length:'' , state:'running' , label:`Continue: ${shortTitle(exam.title)}` , to:`${to}&attempt=${work.attemptId}`});
             }
             else if(exam.closesAt && !EXAM_OVER.includes(work?.step ?? '')){
                 const isOpen = !exam.opensAt || isPast(exam.opensAt);
-                items.push({...row , at:isOpen ? exam.closesAt : exam.opensAt ?? exam.closesAt , word:isOpen ? 'Closes' : 'Opens' , state:'next' , label:'View exam' , to});
+                items.push({...row , at:isOpen ? exam.closesAt : exam.opensAt ?? exam.closesAt , word:isOpen ? 'Closes' : 'Opens' , state:'next' , label:`View ${shortTitle(exam.title)}` , to});
             }
         }
     }

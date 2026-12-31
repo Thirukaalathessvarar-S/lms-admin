@@ -6,9 +6,9 @@ import type {CourseTileProps} from '../../interfaces/types.ts'
 export function CourseTile({cover , title , to , facts , footer , children} : CourseTileProps){
     return(
         <article className="course-tile">
-            {to ? <Link to={to} className="cursor-pointer">{cover}</Link> : cover}
+            {to ? <Link to={to} title={title} className="cursor-pointer">{cover}</Link> : cover}
             <FactList facts={facts}></FactList>
-            {to ? <Link to={to} className="card-title line-clamp-2 hover:underline underline-offset-4">{title}</Link> : <p className="card-title line-clamp-2">{title}</p>}
+            {to ? <Link to={to} className="tile-link"><span className="card-title line-clamp-2">{title}</span></Link> : <p className="card-title line-clamp-2">{title}</p>}
             {children}
             {footer && <div className="mt-auto flex flex-wrap items-center gap-[8px]">{footer}</div>}
         </article>

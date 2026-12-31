@@ -7,6 +7,8 @@ const initialState: StudentCommentState = {
     replies:[],
     loading:false,
     error:'',
+    repliesLoading:false,
+    repliesError:'',
     saving:false
 }
 
@@ -31,8 +33,20 @@ const commentSlice = createSlice({
                 state.loading = false;
                 state.error = action.payload ?? 'something went wrong';
             })
+            .addCase(studentFetchReplies.pending , (state)=>{
+                state.repliesLoading = true;
+                state.repliesError = '';
+            })
             .addCase(studentFetchReplies.fulfilled , (state , action)=>{
+                state.repliesLoading = false;
                 state.replies = action.payload;
+            })
+            .addCase(studentFetchReplies.rejected , (state , action)=>{
+                if(action.meta.aborted){
+                    return;      // the answers were closed or changed
+                }
+                state.repliesLoading = false;
+                state.repliesError = action.payload ?? 'something went wrong';
             })
             .addCase(addComment.pending , (state)=>{
                 state.saving = true;

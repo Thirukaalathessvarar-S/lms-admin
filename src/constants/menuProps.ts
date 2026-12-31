@@ -16,8 +16,8 @@ export const sidebarLinks : SidebarLink[] = [
 
 export const studentSidebarLinks : SidebarLink[] = [
     {to:'/' , label:'Home' , icon:'fa-solid fa-house' , group:'Learn' , minimum:'student'},
-    {to:'/courses' , label:'Courses' , icon:'fa-solid fa-magnifying-glass' , group:'Learn' , minimum:'student'},
-    {to:'/my-courses' , label:'My courses' , icon:'fa-solid fa-book-open' , group:'Learn' , minimum:'student'},
+    {to:'/courses' , label:'All Courses' , icon:'fa-solid fa-magnifying-glass' , group:'Learn' , minimum:'student'},
+    {to:'/my-courses' , label:'My Courses' , icon:'fa-solid fa-book-open' , group:'Learn' , minimum:'student'},
     {to:'/certificates' , label:'Certificates' , icon:'fa-solid fa-award' , group:'Learn' , minimum:'student'},
     {to:'/notifications' , label:'Notifications' , icon:'fa-solid fa-bell' , group:'Account' , minimum:'student'},
     {to:'/profile' , label:'Profile' , icon:'fa-solid fa-user' , group:'Account' , minimum:'student'}
@@ -106,7 +106,7 @@ export const priceOptions : SelectOption[] = [
 ]
 
 export const sortOptions : SelectOption[] = [
-    {value:'newest' , label:'Newest'},
+    {value:'newest' , label:'Newest first'},
     {value:'rating' , label:'Top rated'},
     {value:'price' , label:'Lowest price'}
 ]

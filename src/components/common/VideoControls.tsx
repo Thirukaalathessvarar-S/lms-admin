@@ -9,7 +9,7 @@ export function VideoControls({isPlaying , isMuted , time , duration , speed , o
             <div className="flex justify-between items-center">
                 <div className="flex items-center">
                     <Button label="" icon={isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'} title={isPlaying ? 'Pause' : 'Play'} variant="btn-icon btn-icon-dark" onClick={onToggle}></Button>
-                    <Button label="" icon="fa-solid fa-rotate-left" title="Back 10 seconds" variant="btn-icon btn-icon-dark" onClick={()=>onSeek(time - 10)}></Button>
+                    <Button label="10&nbsp;s" icon="fa-solid fa-rotate-left" title="Back 10 seconds" variant="btn-icon btn-icon-dark back-button" onClick={()=>onSeek(time - 10)}></Button>
                     <Button label="" icon={isMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high'} title={isMuted ? 'Sound on' : 'Sound off'} variant="btn-icon btn-icon-dark" onClick={onMute}></Button>
                     {/* under 340px the five buttons take the whole row */}
                     <span className="small-text on-dark-title whitespace-nowrap max-[339px]:hidden">{formatClock(time)}<span className="max-sm:hidden"> / {formatClock(duration)}</span></span>

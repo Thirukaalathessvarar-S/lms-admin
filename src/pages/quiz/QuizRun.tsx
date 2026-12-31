@@ -8,6 +8,7 @@ import {countWord} from '../../utils/format.ts'
 import {isAnswered} from '../../utils/isAnswered.ts'
 import {FocusHead} from '../../components/navigation/FocusHead.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {FailNote} from '../../components/common/FailNote.tsx'
 import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
@@ -22,6 +23,7 @@ export function QuizRun({attempt , courseId} : QuizRunProps){
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {detail , saving} = useSelector((state:RootState)=>state.studentQuiz);
     const answers = useSelector((state:RootState)=>state.studentQuiz.drafts[attempt.id]) ?? noAnswers;
+    const exitTo = courseId ? `/learn/${courseId}?lesson=${detail?.lessonId}` : '/my-courses';
     const [current , setCurrent] = useState<number>(0);
     const [isAsking , setAsking] = useState<boolean>(false);
     const [sendError , setSendError] = useState<string>('');
@@ -61,20 +63,20 @@ export function QuizRun({attempt , courseId} : QuizRunProps){
 
     return(
         <>
-            <FocusHead title={detail?.title ?? 'Quiz'} exitTo={courseId ? `/learn/${courseId}?lesson=${detail?.lessonId}` : '/my-courses'} exitLabel="Leave, go on later" endsAt={endsAt} onEnd={handleEnd} progress={questions.length > 0 ? `${doneCount}\u00a0of\u00a0${questions.length} answered` : undefined}></FocusHead>
+            <FocusHead title={detail?.title ?? 'Quiz'} exitTo={exitTo} exitLabel="Leave" endsAt={endsAt} onEnd={handleEnd} progress={questions.length > 0 ? `${doneCount}\u00a0of\u00a0${questions.length} answered` : undefined}></FocusHead>
             <main className="container page">
                 {questions.length===0 ?
-                    <EmptyState icon="fa-solid fa-list-check" title="No Question Yet" text="Your teacher has not added a question to this quiz."></EmptyState>
+                    <EmptyState icon="fa-solid fa-list-check" title="No Question Yet" text="Your teacher has not added a question to this quiz."><LinkButton to={exitTo} label={courseId ? 'Back to lesson' : 'Back to My Courses'} variant="btn btn-main"></LinkButton></EmptyState>
                     : <div className="exam-run flex flex-row-reverse max-lg:flex-col justify-between items-start gap-y-[14px]">
                         <aside className="w-[29%] max-lg:w-[100%] flex flex-col gap-[12px]">
                             <h2 className="side-title max-lg:hidden">All Questions</h2>
                             <ExamSteps questions={questions} answers={answers} current={current} onPick={handleMove}></ExamSteps>
-                            {current < questions.length - 1 && <div className="max-lg:hidden"><Button label="Hand in now" icon="fa-solid fa-paper-plane" variant="btn-line" isLoading={saving} onClick={()=>setAsking(true)}></Button></div>}
+                            {current < questions.length - 1 && <div className="max-lg:hidden"><Button label="Hand in" icon="fa-solid fa-paper-plane" variant="btn-line" isLoading={saving} onClick={()=>setAsking(true)}></Button></div>}
                         </aside>
                         <div className="w-[66%] max-lg:w-[100%] flex flex-col gap-[12px]">
-                            <QuizQuestion question={question} number={current + 1} total={questions.length} answer={answers[question.id] ?? null} isSubmitting={saving} onAnswer={(answer)=>dispatch(keepAnswer({attemptId:attempt.id , questionId:question.id , answer}))} onMove={handleMove} onHandIn={()=>setAsking(true)}></QuizQuestion>
+                            <QuizQuestion title={detail?.title ?? 'Quiz'} question={question} number={current + 1} total={questions.length} answer={answers[question.id] ?? null} isSubmitting={saving} onAnswer={(answer)=>dispatch(keepAnswer({attemptId:attempt.id , questionId:question.id , answer}))} onMove={handleMove} onHandIn={()=>setAsking(true)}></QuizQuestion>
                             <FailNote message={sendError} onRetry={handleSubmit}></FailNote>
-                            {current < questions.length - 1 && <div className="hidden max-lg:block"><Button label="Hand in now" icon="fa-solid fa-paper-plane" variant="tap-link" isLoading={saving} onClick={()=>setAsking(true)}></Button></div>}
+                            {current < questions.length - 1 && <div className="hidden max-lg:block"><Button label="Hand in" icon="fa-solid fa-paper-plane" variant="tap-link" isLoading={saving} onClick={()=>setAsking(true)}></Button></div>}
                         </div>
                     </div>
                 }

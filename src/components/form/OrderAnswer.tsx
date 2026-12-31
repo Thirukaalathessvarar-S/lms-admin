@@ -18,12 +18,12 @@ export function OrderAnswer({question , answer , onAnswer} : AnswerFieldProps){
                 <div key={item} className="w-[80%] max-lg:w-[100%] row-card row-card-nowrap">
                     <span className="label wrap-anywhere">{index + 1}. {item}</span>
                     <span className="flex">
-                        <Button label="" icon="fa-solid fa-arrow-up" title={`Move ${item} up`} variant="btn-icon" isDisabled={index===0} onClick={()=>handleMove(index , -1)}></Button>
-                        <Button label="" icon="fa-solid fa-arrow-down" title={`Move ${item} down`} variant="btn-icon" isDisabled={index===order.length - 1} onClick={()=>handleMove(index , 1)}></Button>
+                        <Button label="" icon="fa-solid fa-arrow-up" title={`Move ${item} up`} variant={index===0 ? 'btn-icon invisible' : 'btn-icon'} isDisabled={index===0} onClick={()=>handleMove(index , -1)}></Button>
+                        <Button label="" icon="fa-solid fa-arrow-down" title={`Move ${item} down`} variant={index===order.length - 1 ? 'btn-icon invisible' : 'btn-icon'} isDisabled={index===order.length - 1} onClick={()=>handleMove(index , 1)}></Button>
                     </span>
                 </div>
             ))}
-            {!answer && <div><Button label="Keep this order" icon="fa-solid fa-check" variant="btn-quiet btn-small" onClick={()=>onAnswer({items:order})}></Button></div>}
+            {!answer && <div><Button label="Keep this order" icon="fa-solid fa-check" variant="btn-line" onClick={()=>onAnswer({items:order})}></Button></div>}
         </div>
     )
 }

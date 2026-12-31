@@ -54,7 +54,7 @@ export function StudentDashboard(){
     return(
         <div className="student-page">
             <WelcomeHead></WelcomeHead>
-            {items.length===0 && <EmptyState icon="fa-solid fa-compass" title="You Have Not Joined a Course Yet" text="Pick one that fits you. Courses open at once."><LinkButton to="/courses" label="Explore courses" variant="btn btn-main"></LinkButton></EmptyState>}
+            {items.length===0 && <EmptyState icon="fa-solid fa-compass" title="You Have Not Joined a Course Yet" text="Pick one that fits you. Courses open at once."><LinkButton to="/courses" label="Browse courses" variant="btn btn-main"></LinkButton></EmptyState>}
             {items.length > 0 && isSplit &&
                 <div className="flex max-lg:flex-col justify-between items-start gap-y-[32px]">
                     <div data-aos="fade-right" data-aos-once={true} data-aos-duration={1600} className="w-[63%] max-lg:w-[100%]"><ComingUp></ComingUp></div>
@@ -63,7 +63,7 @@ export function StudentDashboard(){
             }
             {idList!=='' && <CourseList hasMain={!hasComing}></CourseList>}
             {items.length > 0 && !isSplit && <MyNumbers isWide={true}></MyNumbers>}
-            {items.length > 0 && idList==='' && <div><LinkButton to="/courses" label="Explore courses" variant="btn btn-main"></LinkButton></div>}
+            {items.length > 0 && idList==='' && <div><LinkButton to="/courses" label="Browse courses" variant="btn btn-main"></LinkButton></div>}
             <RecentNews></RecentNews>
         </div>
     )

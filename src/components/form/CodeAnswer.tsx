@@ -56,7 +56,7 @@ export function CodeAnswer({question , answer , onAnswer} : AnswerFieldProps){
             <CodeEditor label="Your code" name={question.id} value={code} onChange={handleCode}></CodeEditor>
             <div className="flex flex-wrap justify-between items-center gap-[12px]">
                 <p className="small-text">{isRunning && settings.language==='python' ? 'Getting Python ready, the first run takes a moment' : ranCode!==code && answer?.passedTests?.length===0 ? 'Run the tests, only the last run counts' : ''}</p>
-                <Button label="Run the tests" icon="fa-solid fa-play" variant="btn-secondary btn-small" isLoading={isRunning} onClick={handleRun}></Button>
+                <Button label="Run the tests" icon="fa-solid fa-play" variant="btn-line" isLoading={isRunning} onClick={handleRun}></Button>
             </div>
             {run && ranCode===code && <CodeResult run={run} isSql={settings.language==='sql'}></CodeResult>}
         </div>

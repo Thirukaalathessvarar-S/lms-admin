@@ -6,6 +6,10 @@ const EARLY = 3000;     // the page hands in a moment before the server closes t
 // can the student start this exam now , as a status word of statusProps
 export function examState(exam:StudentExam){
     const now = Date.now();
+    // a batch exam without a time is not open , even when the lessons are done
+    if(exam.mode==='batch' && !exam.opensAt){
+        return 'not_open';
+    }
     if(exam.closesAt && new Date(exam.closesAt).getTime() <= now){
         return 'closed';
     }
@@ -49,5 +53,5 @@ export function examStep(exam:StudentExam , attempts:ExamAttempt[]){
 
 // where the student goes after the exam
 export function examExit(courseId:string){
-    return courseId ? {to:`/learn/${courseId}?panel=work` , label:'Back to the course'} : {to:'/my-courses' , label:'My courses'};
+    return courseId ? {to:`/learn/${courseId}?panel=work` , label:'Back to Course Work'} : {to:'/my-courses' , label:'Back to My Courses'};
 }

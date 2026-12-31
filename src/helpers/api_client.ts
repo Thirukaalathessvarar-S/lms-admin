@@ -74,8 +74,9 @@ const uploadClient = axios.create();
 export const putFile = (
   url: string,
   file: File,
-  contentType: string
-) => uploadClient.put(url, file, { headers: { 'Content-Type': contentType } });
+  contentType: string,
+  onProgress?: (percent: number) => void
+) => uploadClient.put(url, file, { headers: { 'Content-Type': contentType }, onUploadProgress: (event) => onProgress?.(Math.round((event.progress ?? 0) * 100)) });
 
 // GET a signed link as text (a csv table)
 export const getText = async (

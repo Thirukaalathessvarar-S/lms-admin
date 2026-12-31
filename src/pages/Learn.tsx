@@ -1,4 +1,4 @@
-import {useEffect} from 'react'
+import {useEffect , useRef} from 'react'
 import {useParams , useSearchParams} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../store/store.ts'
@@ -25,6 +25,7 @@ export function Learn(){
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {detail:course , error:courseError} = useSelector((state:RootState)=>state.studentCourse);
     const {items:lessons , loading , error} = useSelector((state:RootState)=>state.studentLesson);
+    const shownRef = useRef<string>('');
     const enrollmentState = useSelector((state:RootState)=>state.studentEnrollment);
     const enrollment = enrollmentState.items.find((item)=>item.courseId===courseId);
     const isOut = !enrollmentState.loading && enrollmentState.error==='' && enrollment?.status!=='active' && enrollment?.status!=='completed';
@@ -33,8 +34,12 @@ export function Learn(){
     const lessonId = searchParams.get('lesson') ?? findNextLesson(lessons)?.id ?? lessons[0]?.id ?? '';
     usePageTitle(isReady ? course?.title ?? '' : 'Learn');
 
+    function loadCourse(){
+        return [dispatch(fetchCourse({id:courseId , token})) , dispatch(studentFetchLessons({id:courseId , token})) , dispatch(fetchMyEnrollments({skip:0 , limit:50 , token})) , dispatch(fetchMyCertificates({skip:0 , limit:50 , token}))];
+    }
+
     useEffect(()=>{
-        const requests = [dispatch(fetchCourse({id:courseId , token})) , dispatch(studentFetchLessons({id:courseId , token})) , dispatch(fetchMyEnrollments({skip:0 , limit:50 , token})) , dispatch(fetchMyCertificates({skip:0 , limit:50 , token}))];
+        const requests = loadCourse();
         return ()=>{
             requests.forEach((request)=>request.abort());
         };
@@ -47,13 +52,23 @@ export function Learn(){
         }
     },[isReady , loading , panel , lessonId])
 
+    // a picked lesson or panel starts under the bar , also when the list was far below it
+    useEffect(()=>{
+        const target = document.getElementById('stage');
+        const shown = panel || lessonId;
+        if(shownRef.current!=='' && shownRef.current!==shown){
+            target?.scrollIntoView();
+            target?.focus({preventScroll:true});
+        }
+        shownRef.current = shown;
+    },[panel , lessonId])
+
     function handlePick(id:string){
         setSearchParams({lesson:id});
-        window.scrollTo(0 , 0);
     }
 
     if(courseError!=='' || (error!=='' && lessons.length===0)){
-        return <div className="container page"><ErrorState message={courseError || error}><LinkButton to="/my-courses" label="My courses" variant="btn btn-main"></LinkButton></ErrorState></div>
+        return <div className="container page"><ErrorState message={courseError || error} onRetry={loadCourse}><LinkButton to="/my-courses" label="Back to My Courses" variant="btn btn-main"></LinkButton></ErrorState></div>
     }
     if(!isReady || (enrollmentState.loading && !enrollment) || (loading && lessons.length===0)){
         return <div className="container page"><Loader kind="page"></Loader></div>
@@ -63,10 +78,11 @@ export function Learn(){
     }
     return(
         <div className="container page flex max-lg:flex-col justify-between items-start gap-y-[32px]">
-            <section id="stage" className="w-[66%] max-lg:w-[100%]">
+            <section id="stage" tabIndex={-1} className="w-[66%] max-lg:w-[100%]">
                 {panel==='work' && <CourseWork courseId={courseId}></CourseWork>}
                 {panel==='batch' && <MyBatch courseId={courseId}></MyBatch>}
                 {panel==='review' && <MyReview courseId={courseId}></MyReview>}
+                {panel==='' && lessons.length===0 && <h1>{course?.title}</h1>}
                 {panel==='' && lessons.length===0 && <EmptyState icon="fa-solid fa-hourglass-half" title="Lessons Are Being Prepared" text="Your teacher has not added a lesson yet. Look again soon."><LinkButton to={`/courses/${course?.slug}`} label="Course page" variant="btn btn-main"></LinkButton></EmptyState>}
                 {panel==='' && lessonId!=='' && <LessonStage key={lessonId} lessonId={lessonId} onPick={handlePick}></LessonStage>}
             </section>

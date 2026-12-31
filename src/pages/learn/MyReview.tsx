@@ -71,11 +71,8 @@ export function MyReview({courseId} : CoursePanelProps){
         }
     }
 
-    if(loading){
-        return <Loader kind="panel"></Loader>
-    }
-    if(error!==''){
-        return <FailNote message={`Your review did not load: ${error}.`} onRetry={()=>dispatch(fetchMyReview({id:courseId , token}))}></FailNote>
+    if(loading || error!==''){
+        return <div className="flex flex-col gap-[28px]"><h1>Your Review</h1>{loading ? <Loader kind="panel"></Loader> : <FailNote message={`Your review did not load: ${error}.`} onRetry={()=>dispatch(fetchMyReview({id:courseId , token}))}></FailNote>}</div>
     }
     return(
         <div className="flex flex-col gap-[28px]">

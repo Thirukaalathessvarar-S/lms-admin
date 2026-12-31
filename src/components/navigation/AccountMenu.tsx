@@ -28,7 +28,7 @@ export function AccountMenu(){
             <Button label="" title="Your account" variant="account-button" onClick={()=>setOpen(!isOpen)}>
                 <Avatar name={fullName(user)} url={user?.avatarUrl}></Avatar>
                 <span className="text-left max-sm:hidden"><span className="block label">{fullName(user)}</span><span className="block small-text">{roleLabel(user?.role)}</span></span>
-                <i className="fa-solid fa-chevron-down small-text"></i>
+                <span className="max-sm:hidden"><i className="fa-solid fa-chevron-down small-text"></i></span>
             </Button>
             {isOpen &&
                 <div className="menu-panel on-dark">

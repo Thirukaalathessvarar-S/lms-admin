@@ -18,6 +18,8 @@ export function LessonOutline({lessonId , onPick} : LessonOutlineProps){
         return lesson.durationSeconds ?? 0;
     }
 
+    const totalSeconds = counted.reduce((sum , lesson)=>sum + lengthOf(lesson) , 0);
+
     function rowIcon(lesson:StudentLesson){
         if(lesson.cancelledAt){
             return 'fa-solid fa-ban';
@@ -53,6 +55,7 @@ export function LessonOutline({lessonId , onPick} : LessonOutlineProps){
         <div className="flex flex-col gap-[16px]">
             <div>
                 <div className="flex flex-wrap items-center gap-[10px]"><h3>Lessons</h3><span className="count-pill">{counted.filter((lesson)=>lesson.isCompleted).length}&nbsp;of&nbsp;{counted.length} done</span></div>
+                {totalSeconds > 0 && <p className="small-text mt-[4px]">{formatLength(totalSeconds)} in all</p>}
                 {hasLocked && <p className="small-text mt-[4px]">Lessons open one by one, each when you finish the one before.</p>}
             </div>
             {groupBySection(lessons , (lesson)=>lesson.section).map((group)=>(

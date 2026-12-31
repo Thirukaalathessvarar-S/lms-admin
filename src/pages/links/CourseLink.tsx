@@ -37,7 +37,7 @@ export function CourseLink({courseId} : CoursePanelProps){
         return <Navigate to={`/courses/${detail.slug}`} replace={true}></Navigate>
     }
     if(error!==''){
-        return <div className="container page"><ErrorState message={error==='Course not found' ? 'This course is not available' : error}><LinkButton to="/courses" label="Browse courses"></LinkButton></ErrorState></div>
+        return <div className="container page"><ErrorState message={error==='Course not found' ? 'This course is not available' : error}><LinkButton to="/courses" label="Browse courses" variant="btn btn-main"></LinkButton></ErrorState></div>
     }
     return <div className="container page"><Loader kind="page"></Loader></div>
 }

@@ -1,5 +1,5 @@
-import {examStep} from './examState.ts'
-import {isPast} from './format.ts'
+import {examStep , retryTime} from './examState.ts'
+import {formatDay , isPast} from './format.ts'
 import type {ExamAttempt , LessonQuiz , QuizAttempt , StudentAssignment , StudentExam , StudentQuiz , Submission , WorkState} from '../interfaces/types.ts'
 
 export function roundPercent(percent:number | null){
@@ -18,14 +18,15 @@ export function assignmentWork(assignment:StudentAssignment , submission:Submiss
     if(isPast(assignment.cutOffAt)){
         return {...work , step:'closed'};
     }
-    return isPast(assignment.dueAt) ? {...work , step:'overdue'} : work;
+    const text = submission ? 'Your draft is saved, not handed in yet' : '';
+    return {...work , text , step:isPast(assignment.dueAt) ? 'overdue' : 'open'};
 }
 
 // the last try comes first in the list
 export function examWork(exam:StudentExam , tries:ExamAttempt[]): WorkState{
     const step = examStep(exam , tries);
     const shown = tries.find((attempt)=>attempt.isPassed) ?? tries[0];
-    return {id:exam.id , step , text:shown?.scorePercent!=null ? `${roundPercent(shown.scorePercent)}%` : '' , deadlineAt:step==='running' ? tries[0].deadlineAt : '' , attemptId:tries[0]?.id ?? ''};
+    return {id:exam.id , step , text:step==='waiting' ? `Next try opens on ${formatDay(retryTime(exam , tries[0]) , true)}` : shown?.scorePercent!=null ? `${roundPercent(shown.scorePercent)}%` : '' , deadlineAt:step==='running' ? tries[0].deadlineAt : '' , attemptId:tries[0]?.id ?? ''};
 }
 
 export function lessonQuiz(quiz:StudentQuiz , tries:QuizAttempt[]): LessonQuiz{

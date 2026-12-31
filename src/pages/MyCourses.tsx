@@ -11,6 +11,7 @@ import {FilterSelect} from '../components/common/FilterSelect.tsx'
 import {Tabs} from '../components/common/Tabs.tsx'
 import {countWord} from '../utils/format.ts'
 import {Pagination} from '../components/common/Pagination.tsx'
+import {Button} from '../components/common/Button.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
 import {EmptyState} from '../components/common/EmptyState.tsx'
@@ -20,7 +21,7 @@ import type {StudentEnrollment} from '../interfaces/types.ts'
 const PAGE_SIZE = 12;
 
 export function MyCourses(){
-    usePageTitle('My courses');
+    usePageTitle('My Courses');
     const dispatch = useDispatch<AppDispatch>();
     const [searchParams , setSearchParams] = useSearchParams();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
@@ -87,18 +88,18 @@ export function MyCourses(){
                 <div className="flex flex-wrap items-center gap-[10px]"><h1>My Courses</h1>{!loading && error==='' && total > 0 && <span className="count-pill">{countWord(total , 'course')}</span>}</div>
                 <p className="mt-[4px]">{friendlyLine()}</p>
             </div>
-            {(loading || error!=='' || total===0) && <div><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-line"></LinkButton></div>}
+            {(loading || error!=='') && <div><LinkButton to="/courses" label="Browse courses" icon="fa-solid fa-compass" variant="btn-line"></LinkButton></div>}
             {loading && <Loader kind="cards" count={6}></Loader>}
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchMyEnrollments(query))}></ErrorState>}
-            {!loading && error==='' && total===0 && <EmptyState icon="fa-solid fa-book-open" title="No Course Yet" text="The courses you join show up here with your progress."><LinkButton to="/courses" label="Explore courses" variant="btn btn-main"></LinkButton></EmptyState>}
+            {!loading && error==='' && total===0 && <EmptyState icon="fa-solid fa-book-open" title="No Course Yet" text="The courses you join show up here with your progress."><LinkButton to="/courses" label="Browse courses" variant="btn btn-main"></LinkButton></EmptyState>}
             {!loading && error==='' && total > 0 &&
                 <>
                     <div className="flex flex-col gap-[8px]">
-                        <div className="max-sm:hidden"><Tabs items={filters} activeId={tab} onPick={setTab}><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-line"></LinkButton></Tabs></div>
-                        <div className="hidden max-sm:flex flex-wrap justify-between items-end gap-[12px]"><div className="w-[44%]"><FilterSelect items={filters} activeId={tab} onPick={setTab}></FilterSelect></div><LinkButton to="/courses" label="Find a course" icon="fa-solid fa-compass" variant="btn-line whitespace-nowrap"></LinkButton></div>
+                        <div className="max-sm:hidden"><Tabs items={filters} activeId={tab} onPick={setTab}><LinkButton to="/courses" label="Browse courses" icon="fa-solid fa-compass" variant="btn-line"></LinkButton></Tabs></div>
+                        <div className="hidden max-sm:flex flex-wrap justify-between items-end gap-[12px]"><div className="w-[44%]"><FilterSelect items={filters} activeId={tab} onPick={setTab}></FilterSelect></div><LinkButton to="/courses" label="Browse courses" icon="fa-solid fa-compass" variant="btn-line whitespace-nowrap"></LinkButton></div>
                         {total > PAGE_SIZE && <p className="small-text">The counts are for the courses on this page.</p>}
                     </div>
-                    {shown.length===0 && <EmptyState icon="fa-solid fa-book-open" title={`No ${levelTitle(tab)} Course Here`} text="Pick another filter or find something new."></EmptyState>}
+                    {shown.length===0 && <EmptyState icon="fa-solid fa-book-open" title={`No ${levelTitle(tab)} Course Here`} text="Courses show up here when their state changes."><Button label="Show all my courses" variant="btn-line" onClick={()=>setTab('all')}></Button></EmptyState>}
                     <div className="card-row">{shown.map((enrollment)=><EnrolledCard key={enrollment.id} enrollment={enrollment} course={courses[enrollment.courseId]} isMain={enrollment.id===mainId} onLeave={()=>setLeaving(enrollment)}></EnrolledCard>)}</div>
                     <Pagination currentPage={page} pageSize={PAGE_SIZE} total={total} onPage={(next)=>setSearchParams({page:String(next)})}></Pagination>
                 </>

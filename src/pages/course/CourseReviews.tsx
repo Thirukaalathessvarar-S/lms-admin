@@ -6,6 +6,7 @@ import {countWord , formatDate} from '../../utils/format.ts'
 import {Avatar} from '../../components/common/Avatar.tsx'
 import {Rating} from '../../components/common/Rating.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {FailNote} from '../../components/common/FailNote.tsx'
 import {ListHead} from '../../components/common/ListHead.tsx'
@@ -13,6 +14,7 @@ import {ListHead} from '../../components/common/ListHead.tsx'
 export function CourseReviews(){
     const dispatch = useDispatch<AppDispatch>();
     const {detail , reviews , reviewTotal , loadingReviews} = useSelector((state:RootState)=>state.public);
+    const isIn = useSelector((state:RootState)=>state.studentEnrollment.items.some((item)=>item.courseId===detail?.id && (item.status==='active' || item.status==='completed')));
     const [moreError , setMoreError] = useState<string>('');
 
     async function handleMore(){
@@ -28,7 +30,7 @@ export function CourseReviews(){
     return(
         <div className="flex flex-col gap-[20px]">
             <ListHead title="Reviews" count={reviewTotal > 0 ? countWord(reviewTotal , 'review') : undefined}></ListHead>
-            {reviews.length===0 && <EmptyState icon="fa-solid fa-star" title="No Reviews Yet" text="Students can write one from inside the course."></EmptyState>}
+            {reviews.length===0 && <EmptyState icon="fa-solid fa-star" title="No Reviews Yet" text={isIn ? 'Be the first to say what this course is like.' : 'Students of this course write them. Join, then write the first one.'}>{isIn && <LinkButton to={`/learn/${detail?.id}?panel=review`} label="Write a review" variant="btn-line"></LinkButton>}</EmptyState>}
             <div className="flex flex-col gap-[28px]">
                 {reviews.map((review)=>(
                     <div key={`${review.reviewerName}-${review.createdAt}`} className="flex items-start gap-[14px]">

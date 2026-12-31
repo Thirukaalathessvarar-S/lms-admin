@@ -1,4 +1,5 @@
 import {useEffect , useRef , useState} from 'react'
+import {FailNote} from './FailNote.tsx'
 import {VideoControls} from './VideoControls.tsx'
 import type {VideoPlayerProps} from '../../interfaces/types.ts'
 
@@ -17,6 +18,7 @@ export function VideoPlayer({url , title , startSeconds , poster , onStretch , o
     const [duration , setDuration] = useState<number>(0);
     const [speed , setSpeed] = useState<number>(1);
     const [isBroken , setBroken] = useState<boolean>(false);
+    const [isReady , setReady] = useState<boolean>(false);
 
     function sendStretch(){
         const fromSeconds = Math.floor(startRef.current);
@@ -68,6 +70,7 @@ export function VideoPlayer({url , title , startSeconds , poster , onStretch , o
 
     function handleLoaded(length:number){
         setDuration(length);
+        setReady(true);
         onLength?.(length);
         if(videoRef.current && startSeconds > 0 && startSeconds < length - 2){
             videoRef.current.currentTime = startSeconds;
@@ -104,19 +107,26 @@ export function VideoPlayer({url , title , startSeconds , poster , onStretch , o
         boxRef.current?.requestFullscreen();
     }
 
+    // only the video loads again , the page stays as it is
+    function handleAgain(){
+        setReady(false);
+        setBroken(false);
+    }
+
     if(isBroken){
         return(
-            <div className="cover cover-dark on-dark">
-                <i className="fa-solid fa-triangle-exclamation cover-icon"></i>
-                <p className="card-title on-dark-title">This video cannot play here</p>
-                <a href={url} target="_blank" rel="noreferrer" className="btn-cream"><i className="fa-solid fa-arrow-up-right-from-square"></i>Open the video</a>
+            <div className="flex flex-col gap-[4px]">
+                <div className="video-wait"><i className="fa-solid fa-film cover-icon"></i><p className="card-title on-dark-title">No video to show</p></div>
+                <FailNote message="The video did not load. Check your connection." onRetry={handleAgain}></FailNote>
+                <div><a href={url} target="_blank" rel="noreferrer" className="tap-link"><i className="fa-solid fa-arrow-up-right-from-square"></i>Open the video in a new tab</a></div>
             </div>
         )
     }
     return(
         <div ref={boxRef} className="video-box on-dark">
             <video ref={videoRef} src={url} poster={poster || undefined} title={title} preload="metadata" playsInline={true} muted={isMuted} onClick={handleToggle} onError={()=>{setBroken(true);onBroken?.()}} onLoadedMetadata={(event)=>handleLoaded(event.currentTarget.duration)} onPlay={(event)=>{startRef.current = event.currentTarget.currentTime;lastRef.current = event.currentTarget.currentTime;setPlaying(true)}} onTimeUpdate={(event)=>handleTime(event.currentTarget.currentTime)} onPause={(event)=>{lastRef.current = event.currentTarget.currentTime;handleStop()}} onEnded={handleEnd}></video>
-            <VideoControls isPlaying={isPlaying} isMuted={isMuted} time={time} duration={duration} speed={speed} onToggle={handleToggle} onSeek={handleSeek} onMute={()=>setMuted(!isMuted)} onSpeed={handleSpeed} onFull={handleFull}></VideoControls>
+            {!isReady && <div className="video-wait video-cover"><i className="fa-solid fa-film cover-icon"></i><p className="card-title on-dark-title">Loading video</p></div>}
+            <div className={isReady ? '' : 'invisible'}><VideoControls isPlaying={isPlaying} isMuted={isMuted} time={time} duration={duration} speed={speed} onToggle={handleToggle} onSeek={handleSeek} onMute={()=>setMuted(!isMuted)} onSpeed={handleSpeed} onFull={handleFull}></VideoControls></div>
         </div>
     )
 }

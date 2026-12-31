@@ -1384,6 +1384,7 @@ export type SelectOption = {
 
 export type SelectProps = {
     label:string;
+    isInline?:boolean;                  // the label sits before the field , not above it
     name:string;
     options:SelectOption[];
     defaultValue?:string;
@@ -2012,6 +2013,7 @@ export type MenuAction = {
 
 export type RowMenuProps = {
     title:string;
+    label?:string;                      // a word beside the dots
     actions:MenuAction[];
 }
 
@@ -2291,6 +2293,8 @@ export type StudentCommentState = {
     replies:Comment[];
     loading:boolean;
     error:string;
+    repliesLoading:boolean;
+    repliesError:string;
     saving:boolean;
 }
 
@@ -2376,6 +2380,7 @@ export type SaveSubmissionQuery = {
     files:StoredFile[];         // already uploaded and kept
     newFiles:File[];            // uploaded by the thunk before the save
     isSubmit:boolean;           // false = save a draft only
+    onProgress:(percent:number)=>void;
     token:string;
 }
 
@@ -2661,7 +2666,12 @@ export type StudentSectionHeadProps = {
     text?:string;
 }
 
+export type StarProps = {
+    fill:string;                        // the solid icon in the outline , empty for an empty star
+}
+
 export type CourseFilterProps = {
+    isNoMatch:boolean;                  // the empty state under it has the button that clears the filters
     title:string;
     count?:string;                      // the pill beside the title
     text:string;
@@ -2846,6 +2856,7 @@ export type ExamStepsProps = {
 }
 
 export type ExamQuestionProps = {
+    title:string;                       // of the exam , the bar cuts it on a phone
     question:StudentQuestion;
     number:number;
     total:number;
@@ -2877,9 +2888,27 @@ export type SubmissionStateProps = {
     isClosed:boolean;
 }
 
-export type WorkDueProps = {
-    dueAt:string;
-    marks:number;
+// one row of course work , ready to show
+export type WorkRowItem = {
+    id:string;
+    icon:string;
+    title:string;
+    state:string;                       // a status word of statusProps
+    isRequired:boolean;
+    note:string;                        // why it is in this state , '' for none
+    facts:{icon:string; text:string}[];
+    label:string;                       // the next step with the name of the work
+    to:string;
+}
+
+export type WorkRowProps = {
+    row:WorkRowItem;
+    isMain:boolean;
+}
+
+export type StepMovesProps = {
+    onPrevious?:()=>void;               // left out on the first step
+    children:React.ReactNode;           // the one way on
 }
 
 export type QuizIntroProps = {
@@ -2894,6 +2923,7 @@ export type QuizTriesProps = {
 }
 
 export type QuizQuestionProps = {
+    title:string;                       // of the quiz , the bar cuts it on a phone
     question:StudentQuestion;
     number:number;
     total:number;
@@ -3222,10 +3252,6 @@ export type AnnouncementErrors = {
 export type AnnouncementDraft = {
     body:AnnouncementBody;
     recipientCount:number;
-}
-
-export type PriceNoteProps = {
-    price:number;
 }
 
 export type RemoveStudentQuery = ListQuery & {

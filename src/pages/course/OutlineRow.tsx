@@ -15,12 +15,12 @@ export function OutlineRow({item} : OutlineRowProps){
             <span className="list-body">
                 <span className="list-text">
                     <span className="card-title group-hover:underline underline-offset-4">{item.title}</span>
+                    {item.state==='next' && <Badge label="Up next" icon="fa-solid fa-play" variant="badge-slate"></Badge>}
+                    {item.state==='overdue' && <Badge label={item.note} icon="fa-solid fa-xmark" variant="badge-error"></Badge>}
+                    {isWork && item.state!=='overdue' && <StudentStatusBadge status={item.state}></StudentStatusBadge>}
                     <span className="small-text">{item.text}</span>
                     {item.note!=='' && item.state!=='overdue' && <span className="label">{item.note}</span>}
                 </span>
-                {item.state==='next' && <Badge label="Up next" icon="fa-solid fa-play" variant="badge-slate"></Badge>}
-                {item.state==='overdue' && <Badge label={item.note} icon="fa-solid fa-xmark" variant="badge-error"></Badge>}
-                {isWork && item.state!=='overdue' && <StudentStatusBadge status={item.state}></StudentStatusBadge>}
             </span>
         </>
     );

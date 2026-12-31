@@ -3,6 +3,7 @@ import {Toaster} from 'react-hot-toast'
 import {ScrollToTop} from './utils/ScrollToTop.tsx'
 import {ProtectedRoute} from './utils/ProtectedRoute.tsx'
 import {AdminLayout} from './layout/AdminLayout.tsx'
+import {StudentLayout} from './layout/StudentLayout.tsx'
 import {AuthLayout} from './layout/AuthLayout.tsx'
 import {Dashboard} from './pages/Dashboard.tsx'
 import {Courses} from './pages/Courses.tsx'
@@ -67,7 +68,7 @@ export default function App(){
                 </Route>
                 {user?.role==='student' ?
                     <Route element={<ProtectedRoute minimum="student"></ProtectedRoute>}>
-                        <Route element={<AdminLayout></AdminLayout>}>
+                        <Route element={<StudentLayout></StudentLayout>}>
                             <Route path="/" element={<StudentDashboard></StudentDashboard>}></Route>
                             <Route path="/dashboard" element={<StudentDashboard></StudentDashboard>}></Route>
                             <Route path="/courses" element={<StudentCourses></StudentCourses>}></Route>

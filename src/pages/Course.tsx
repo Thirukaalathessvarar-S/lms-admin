@@ -76,7 +76,7 @@ export function Course(){
         return <CourseLink courseId={slug}></CourseLink>
     }
     if(error!==''){
-        return <div className="container page"><ErrorState message={error==='Course not found' ? 'This course is not available' : error} onRetry={error==='Course not found' ? undefined : ()=>dispatch(fetchPublicCourse(slug ?? ''))}><LinkButton to="/courses" label="Browse courses"></LinkButton></ErrorState></div>
+        return <div className="container page"><ErrorState message={error==='Course not found' ? 'This course is not available' : error} onRetry={error==='Course not found' ? undefined : ()=>dispatch(fetchPublicCourse(slug ?? ''))}><LinkButton to="/courses" label="Browse courses" variant="btn btn-main"></LinkButton></ErrorState></div>
     }
     // the page waits for the student's own state , so the join button never flashes on a joined course
     if(!isShown || (isStudent && loading && items.length===0)){

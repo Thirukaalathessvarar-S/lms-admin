@@ -19,7 +19,7 @@ export function EnrollCard({course} : EnrollCardProps){
     const liveCount = lessons.filter((lesson)=>lesson.type==='live').length;
     const facts = [
         {icon:'fa-solid fa-signal' , label:'Level' , value:levelWord(course.level)},
-        {icon:'fa-solid fa-clock' , label:'Video length' , value:formatLength(course.totalDurationSeconds)},
+        ...(course.totalDurationSeconds > 0 ? [{icon:'fa-solid fa-clock' , label:'Video length' , value:formatLength(course.totalDurationSeconds)}] : []),
         ...(liveCount > 0 ? [{icon:'fa-solid fa-video' , label:'Live' , value:liveCount===1 ? '1\u00a0class' : `${liveCount}\u00a0classes`}] : []),
         {icon:'fa-solid fa-comments' , label:'Questions' , value:'Ask under every lesson'},
         {icon:'fa-solid fa-award' , label:'Certificate' , value:'After the final step'}

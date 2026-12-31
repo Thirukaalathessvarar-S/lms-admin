@@ -20,5 +20,5 @@ export function CertificateDownload({certificate , variant = 'btn btn-small'} : 
         }
     }
 
-    return <Button label="Download" icon="fa-solid fa-download" variant={variant} isLoading={savingId===certificate.id} onClick={handleDownload}></Button>
+    return <Button label="Download certificate" icon="fa-solid fa-download" variant={variant} isLoading={savingId===certificate.id} onClick={handleDownload}></Button>
 }

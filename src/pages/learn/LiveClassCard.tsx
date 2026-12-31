@@ -4,6 +4,7 @@ import {studentFetchLesson} from '../../store/asyncThunk/lessonThunk.ts'
 import useCountdown from '../../hooks/UseCountdown.ts'
 import {formatDay , formatLeft , formatLength} from '../../utils/format.ts'
 import {StudentStatusBadge} from '../../components/common/StudentStatusBadge.tsx'
+import {Button} from '../../components/common/Button.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
 import {VideoPlayer} from '../../components/common/VideoPlayer.tsx'
 import type {StudentLessonProps} from '../../interfaces/types.ts'
@@ -35,7 +36,7 @@ export function LiveClassCard({lesson} : StudentLessonProps){
         if(untilOpen > 0){
             return <p className="body-text">The join link opens 15&nbsp;minutes before the start{untilOpen < DAY && `, in\u00a0${formatLeft(untilOpen).replace('\u00a0left' , '')}`}.</p>
         }
-        return <p className="body-text">Your teacher has not added the join link yet. Load the page again in a minute.</p>
+        return <div className="flex flex-col items-start gap-[12px]"><p className="body-text">Your teacher has not added the join link yet.</p><Button label="Look for the link again" icon="fa-solid fa-rotate-right" variant="btn-line" onClick={()=>dispatch(studentFetchLesson({id:lesson.id , token}))}></Button></div>
     }
 
     return(

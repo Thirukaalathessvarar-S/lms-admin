@@ -30,14 +30,14 @@ export function ExamTries({shownId , openError , onOpen} : ExamTriesProps){
                     <div className="list-body">
                         <div className="list-text">
                             <p className="card-title">Try {attempts.length - index}{attempt.scorePercent!==null && `, ${roundPercent(attempt.scorePercent)}%`}</p>
+                            <StudentStatusBadge status={attempt.scorePercent===null ? attempt.status : attempt.isPassed ? 'passed' : 'failed'}></StudentStatusBadge>
                             <p className="meta-line">
                                 <span><i className="fa-solid fa-calendar meta-icon"></i> {formatDay(attempt.startedAt , true)}</span>
                                 {timeTaken(attempt)!=='' && <span><i className="fa-solid fa-clock meta-icon"></i> Took {timeTaken(attempt)}</span>}
                             </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-[12px]">
-                            <StudentStatusBadge status={attempt.scorePercent===null ? attempt.status : attempt.isPassed ? 'passed' : 'failed'}></StudentStatusBadge>
-                            {attempt.id===shownId ? <span className="label">Shown above</span> : attempt.status!=='in_progress' && <Button label="Open" variant="btn-line" onClick={()=>onOpen(attempt.id)}></Button>}
+                        <div className="list-action">
+                            {attempt.id===shownId ? <span className="label">Shown above</span> : attempt.status!=='in_progress' && <Button label={`See try ${attempts.length - index}`} variant="btn-line" onClick={()=>onOpen(attempt.id)}></Button>}
                         </div>
                     </div>
                 </div>
