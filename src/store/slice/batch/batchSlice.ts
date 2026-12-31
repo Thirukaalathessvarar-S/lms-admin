@@ -7,6 +7,8 @@ const initialState: BatchState = {
     items:[],
     students:[],
     openId:'',
+    studentsLoading:false,
+    studentsError:'',
     loading:false,
     error:'',
     saving:false,
@@ -78,14 +80,28 @@ const batchSlice = createSlice({
                 state.saving = false;
             })
             .addCase(fetchBatchStudents.pending , (state , action)=>{
+                // the same batch read again keeps its students on screen
+                if(state.openId!==action.meta.arg.id || state.studentsError!==''){
+                    state.students = [];
+                    state.studentsLoading = true;
+                }
                 state.openId = action.meta.arg.id;
+                state.studentsError = '';
             })
             .addCase(fetchBatchStudents.fulfilled , (state , action)=>{
+                if(state.openId!==action.meta.arg.id){
+                    return;      // another batch was opened meanwhile
+                }
+                state.studentsLoading = false;
                 state.students = action.payload.students;
                 state.items = state.items.map((item)=>item.id===action.payload.batch.id ? action.payload.batch : item);
             })
             .addCase(fetchBatchStudents.rejected , (state , action)=>{
-                state.error = action.payload ?? 'something went wrong';
+                if(action.meta.aborted){
+                    return;      // a newer request is already loading
+                }
+                state.studentsLoading = false;
+                state.studentsError = action.payload ?? 'something went wrong';
             })
             .addCase(addBatchStudent.pending , (state , action)=>{
                 state.savingId = action.meta.arg.studentId;

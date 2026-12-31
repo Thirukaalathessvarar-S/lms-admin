@@ -13,7 +13,7 @@ export function ChangeCard({icon , title , status , live , content} : ChangeCard
     const fields = Object.entries(content).filter(([field , value])=>fieldLabels[field] && (live===null ? value!==null && value!=='' : live[field]===undefined || !isSameValue(value , live[field])));
 
     return(
-        <Accordion head={<><p className="card-title"><i className={icon}></i> {title}</p><StatusBadge status={status}></StatusBadge></>} isOpenAtStart>
+        <Accordion head={<><p className="card-title"><i className={`${icon} mr-[8px]`}></i>{title}</p><StatusBadge status={status}></StatusBadge></>} isOpenAtStart>
             {fields.map(([field , value])=>(
                 <div key={field} className="flex max-md:flex-col items-start gap-x-[2%] gap-y-[4px]">
                     <p className="label w-[20%] max-md:w-[100%]">{fieldLabels[field]}</p>

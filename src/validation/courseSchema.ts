@@ -35,6 +35,9 @@ export const liveClassSchema = yup.object({
     recordingUrl:yup.string().trim().url('Recording link must be a full link').matches(/^(https:|$)/i , 'Recording link must start with https://')
 })
 
+// a saved class whose link the server keeps back until it starts
+export const savedClassSchema = liveClassSchema.omit(['meetingUrl'])
+
 export const assignmentSchema = yup.object({
     title:textRule('Title' , 1 , 120),
     instructions:textRule('Instructions' , 1 , 50000),

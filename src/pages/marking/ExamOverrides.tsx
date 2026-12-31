@@ -63,7 +63,7 @@ export function ExamOverrides({examId} : ExamProps){
             {error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchOverrides(query))}></ErrorState>}
             {error==='' && overrides.length===0 && <EmptyState icon="fa-solid fa-clock" title="Everyone Has the Same Time" text="Use this when a student was ill or needs longer."></EmptyState>}
             <div className="flex flex-col gap-[10px]">
-                {overrides.map((override)=><ContentRow key={override.id} icon="fa-solid fa-user-clock" title={studentName(names , override.studentId)} text={rowText(override)} statuses={[]} actions={[{label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>handleOpen('edit' , override)} , {label:'Take back' , icon:'fa-solid fa-trash' , onPick:()=>handleOpen('delete' , override)}]}></ContentRow>)}
+                {overrides.map((override)=><ContentRow key={override.id} icon="fa-solid fa-user-clock" title={studentName(names , override.studentId)} facts={[{icon:'fa-solid fa-clock' , text:rowText(override)}]} statuses={[]} actions={[{label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>handleOpen('edit' , override)} , {label:'Take back' , icon:'fa-solid fa-trash' , onPick:()=>handleOpen('delete' , override)}]}></ContentRow>)}
             </div>
             <Pagination currentPage={page} pageSize={PAGE_SIZE} total={overrideTotal} onPage={setPage}></Pagination>
             {openModal==='edit' && <OverrideModal examId={examId} override={picked} onClose={()=>setOpenModal('')}></OverrideModal>}

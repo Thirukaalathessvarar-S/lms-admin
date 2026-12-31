@@ -1,8 +1,7 @@
-import {useEffect , useRef , useState} from 'react'
+import {useEffect} from 'react'
 import {createPortal} from 'react-dom'
 import useScrollLock from '../../hooks/UseScrollLock.ts'
-import useLeaveGuard from '../../hooks/UseLeaveGuard.ts'
-import {formText} from '../../utils/formText.ts'
+import useFormSave from '../../hooks/UseFormSave.ts'
 import {FailNote} from '../common/FailNote.tsx'
 import {Button} from '../common/Button.tsx'
 import {ConfirmModal} from './ConfirmModal.tsx'
@@ -11,55 +10,8 @@ import type {FormModalProps} from '../../interfaces/types.ts'
 // a dialog around a form : one save at a time , and no edit is dropped without a question
 export function FormModal({title , saveLabel , saveVariant = 'btn' , isWide , isChanged , problems = [] , onSubmit , onClose , children} : FormModalProps){
     useScrollLock();
-    const formRef = useRef<HTMLFormElement | null>(null);
-    const startRef = useRef<string | null>(null);
-    const leaveRef = useRef<()=>void>(onClose);
-    const [isBusy , setBusy] = useState<boolean>(false);
-    const [isAsking , setAsking] = useState<boolean>(false);
-    const [failText , setFailText] = useState<string>('');
+    const {formRef , isBusy , isAsking , failText , setAsking , handleTouch , handleClose , handleSubmit , leave} = useFormSave({isChanged , onSubmit , onClose});
     const shown = problems.filter((problem)=>problem!=='');
-
-    function hasChanges(){
-        return Boolean(isChanged) || (startRef.current!==null && formText(formRef.current)!==startRef.current);
-    }
-
-    // the values before the first touch , lists that load late are in by then
-    function handleTouch(){
-        if(startRef.current===null){
-            startRef.current = formText(formRef.current);
-        }
-    }
-
-    function handleClose(){
-        if(isBusy){
-            return;
-        }
-        if(hasChanges()){
-            leaveRef.current = onClose;
-            setAsking(true);
-            return;
-        }
-        onClose();
-    }
-
-    async function handleSubmit(){
-        if(isBusy || !formRef.current){
-            return;
-        }
-        setBusy(true);
-        setFailText('');
-        const message = await onSubmit(formRef.current);
-        setBusy(false);
-        setFailText(message);
-        requestAnimationFrame(()=>formRef.current?.querySelector('.error-text')?.scrollIntoView({block:'center'}));
-    }
-
-    useLeaveGuard({isDialog:true , mustHold:()=>isBusy || hasChanges() , onHeld:(leave)=>{
-        if(!isBusy){
-            leaveRef.current = leave;
-            setAsking(true);
-        }
-    }});
 
     useEffect(()=>{
         function handleKey(event:KeyboardEvent){
@@ -93,7 +45,7 @@ export function FormModal({title , saveLabel , saveVariant = 'btn' , isWide , is
                     </div>
                 </div>
             , document.body)}
-            {isAsking && <ConfirmModal icon="fa-pen" title="Discard Changes?" text="What you changed here is not saved." label="Discard" actionIcon="fa-solid fa-trash" variant="btn btn-error" action={()=>leaveRef.current()} onClose={()=>setAsking(false)}></ConfirmModal>}
+            {isAsking && <ConfirmModal icon="fa-pen" title="Discard Changes?" text="What you changed here is not saved." label="Discard" actionIcon="fa-solid fa-trash" variant="btn btn-error" action={leave} onClose={()=>setAsking(false)}></ConfirmModal>}
         </>
     )
 }

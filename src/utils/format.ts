@@ -84,7 +84,7 @@ export function formatClock(seconds:number){
 }
 
 export function countWord(count:number , word:string){
-    return `${count}\u00a0${word}${count===1 ? '' : word.endsWith('z') ? 'zes' : 's'}`;
+    return `${count}\u00a0${word}${count===1 ? '' : word.endsWith('z') ? 'zes' : /(ch|s)$/.test(word) ? 'es' : 's'}`;
 }
 
 export function levelWord(level:string){
@@ -94,6 +94,11 @@ export function levelWord(level:string){
 // a date inside a backend message comes as an iso time , shown here as a local one
 export function readableDates(message:string){
     return message.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g , (value)=>formatDateTime(value));
+}
+
+// the time from now to a date
+export function timeLeft(date:string | null | undefined){
+    return formatLeft(Math.floor((new Date(date ?? 0).getTime() - Date.now()) / 1000));
 }
 
 export function isPast(date:string | null | undefined){

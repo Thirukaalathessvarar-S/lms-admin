@@ -1,35 +1,33 @@
-import {useEffect , useState} from 'react'
-import toast from 'react-hot-toast'
+import {useEffect} from 'react'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchAssignments , fetchDeletedAssignments} from '../../store/asyncThunk/assignmentThunk.ts'
-import {fetchCourse} from '../../store/asyncThunk/courseThunk.ts'
 import {fetchDeletedExams , fetchExams} from '../../store/asyncThunk/examThunk.ts'
-import {fetchLessons} from '../../store/asyncThunk/lessonThunk.ts'
-import {discardRevision , fetchCourseRevision , setRevisionStatus} from '../../store/asyncThunk/reviewThunk.ts'
+import useAsk from '../../hooks/UseAsk.ts'
+import {headAsks} from '../../constants/courseAsks.ts'
 import {hasRole} from '../../utils/roles.ts'
 import {ChangeCard} from '../../components/card/ChangeCard.tsx'
 import {Button} from '../../components/common/Button.tsx'
+import {ListHead} from '../../components/common/ListHead.tsx'
 import {RowMenu} from '../../components/common/RowMenu.tsx'
-import {SectionHead} from '../../components/common/SectionHead.tsx'
 import {StatusBadge} from '../../components/common/StatusBadge.tsx'
-import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
-import {NoteModal} from '../../components/modal/NoteModal.tsx'
+import {ChangesAsk} from './ChangesAsk.tsx'
 import type {ChangesTabProps , RevisionItem} from '../../interfaces/types.ts'
 
 export function ChangesTab({course , revision} : ChangesTabProps){
     const dispatch = useDispatch<AppDispatch>();
     const {accessToken , user} = useSelector((state:RootState)=>state.auth);
-    const savingId = useSelector((state:RootState)=>state.revision.savingId);
     const lessons = useSelector((state:RootState)=>state.lesson.items);
     const assignment = useSelector((state:RootState)=>state.assignment);
     const exam = useSelector((state:RootState)=>state.exam);
-    const [openModal , setOpenModal] = useState<'discard' | 'reject' | 'request-changes' | ''>('');
     const token = accessToken ?? '';
-    const isAdmin = hasRole(user?.role , 'admin');
     const isPending = revision.status==='pending';
-    const isBusy = savingId===revision.id;
+    const canJudge = isPending && hasRole(user?.role , 'admin');
+    // on a live course the head of the page has this button
+    const canSendHere = !isPending && course.status!=='approved';
     const courseContent = Object.fromEntries(Object.entries(revision.course).filter((entry)=>entry[1]!==null));
+    const allowed = canJudge ? ['approve-changes' , 'reject-changes' , 'note-changes'] : isPending ? [] : ['discard' , 'send'];
+    const {ask , openAsk , closeAsk} = useAsk(true , (name)=>headAsks.includes(name) || allowed.includes(name));
     const groups = [
         {icon:'fa-solid fa-circle-play' , word:'Lesson' , items:revision.lessons , live:lessons},
         {icon:'fa-solid fa-circle-question' , word:'Quiz' , items:revision.quizzes , live:[]},
@@ -55,49 +53,24 @@ export function ChangesTab({course , revision} : ChangesTabProps){
         return item.isNew ? 'new_waiting' : 'change_waiting';
     }
 
-    async function handleDecide(action:'submit' | 'approve' | 'reject' | 'request-changes' , reviewNote?:string){
-        try{
-            await dispatch(setRevisionStatus({id:revision.id , action , reviewNote , token})).unwrap();
-            toast.success(action==='submit' ? 'changes sent, an admin looks at them next' : action==='approve' ? 'the changes are live' : 'note sent to the teacher');
-        }
-        catch(err){
-            toast.error(typeof err==='string' ? err : 'could not save the decision');
-        }
-        dispatch(fetchCourse({id:course.id , token}));
-        dispatch(fetchLessons({id:course.id , token}));
-        dispatch(fetchCourseRevision({id:course.id , token , isMissingFine:true}));
-    }
-
-    async function handleDiscard(){
-        try{
-            await dispatch(discardRevision({id:revision.id , token})).unwrap();
-            toast.success('changes thrown away');
-        }
-        catch(err){
-            toast.error(typeof err==='string' ? err : 'could not throw the changes away');
-        }
-    }
-
     return(
         <section id="changes" className="flex flex-col gap-[24px]">
-            <SectionHead title="Changes" text="Students still see the old version until an admin approves this.">
-                <div className="flex flex-wrap items-center gap-[10px]">
+            <ListHead title="Changes" text="Students still see the old version until an admin approves this.">
+                <div className="btn-group">
                     <StatusBadge status={revision.status}></StatusBadge>
-                    {isPending && isAdmin && <Button label="Approve changes" icon="fa-solid fa-check" isLoading={isBusy} onClick={()=>handleDecide('approve')}></Button>}
-                    {isPending && isAdmin && <RowMenu title="More decisions" actions={[{label:'Ask for changes' , icon:'fa-solid fa-comment-dots' , onPick:()=>setOpenModal('request-changes')} , {label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>setOpenModal('reject')}]}></RowMenu>}
-                    {!isPending && <Button label="Throw away" icon="fa-solid fa-trash" variant="btn-quiet" isDisabled={isBusy} onClick={()=>setOpenModal('discard')}></Button>}
-                    {!isPending && <Button label="Send for approval" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={()=>handleDecide('submit')}></Button>}
+                    {canJudge && <Button label="Approve changes" icon="fa-solid fa-check" onClick={()=>openAsk('approve-changes')}></Button>}
+                    {canJudge && <RowMenu title="More for these changes" label="More for these changes" actions={[{label:'Ask for changes' , icon:'fa-solid fa-comment-dots' , onPick:()=>openAsk('note-changes')} , {label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>openAsk('reject-changes')}]}></RowMenu>}
+                    {canSendHere && <Button label="Send changes" icon="fa-solid fa-paper-plane" variant="btn-line" onClick={()=>openAsk('send')}></Button>}
                 </div>
-            </SectionHead>
-            {revision.reviewNote && !isPending && <div className="fact-panel"><p className="label">Note from the admin</p><p className="wrap-anywhere whitespace-pre-line">{revision.reviewNote}</p></div>}
+            </ListHead>
+            {revision.reviewNote && !isPending && <div className="flex items-start gap-[14px]"><span className="icon-box"><i className="fa-solid fa-comment-dots"></i></span><div className="flex-1"><p className="label">Note from the admin</p><p className="wrap-anywhere whitespace-pre-line">{revision.reviewNote}</p></div></div>}
             {Object.keys(courseContent).length > 0 && <ChangeCard icon="fa-solid fa-book-open" title="Course details" status="change_waiting" live={{...course}} content={courseContent}></ChangeCard>}
             {groups.map((group)=>group.items.map((item)=>{
                 const live = group.live.find((row)=>row.id===item.id);
                 return <ChangeCard key={item.id} icon={group.icon} title={`${group.word}: ${item.content.title ?? live?.title ?? 'saved item'}`} status={itemStatus(item)} live={item.isNew ? null : {...live}} content={item.content}></ChangeCard>
             }))}
-            {openModal==='discard' && <ConfirmModal icon="fa-trash" title="Throw These Changes Away?" text="The live course stays as it is. The changes cannot be brought back." label="Throw away" variant="btn-danger" action={handleDiscard} onClose={()=>setOpenModal('')}></ConfirmModal>}
-            {openModal==='reject' && <NoteModal title="Reject These Changes?" text="The teacher reads this note, so say why." label="Reject" action={(note)=>handleDecide('reject' , note)} onClose={()=>setOpenModal('')}></NoteModal>}
-            {openModal==='request-changes' && <NoteModal title="Ask for Changes" text="The teacher reads this note, so say what has to change." label="Send note" action={(note)=>handleDecide('request-changes' , note)} onClose={()=>setOpenModal('')}></NoteModal>}
+            {!isPending && <div><Button label="Discard changes" icon="fa-solid fa-trash" variant="tap-link tap-link-error" onClick={()=>openAsk('discard')}></Button></div>}
+            <ChangesAsk ask={ask} course={course} revision={revision} onClose={closeAsk}></ChangesAsk>
         </section>
     )
 }

@@ -1527,6 +1527,18 @@ body .toast {
     rounded-[8px];
 }
 
+/* the calendar over a form : its month stays small , and it fits a phone */
+.form-card .react-datepicker__current-month {
+    @apply
+    text-[length:var(--small-size)]
+    leading-[calc(var(--small-size)+8px)];
+}
+@media (max-width:639px){
+    .form-card .react-datepicker { padding:10px 4px; }
+    .form-card .react-datepicker__time-container { width:84px; }
+    .form-card .react-datepicker__navigation--next--with-time:not(.react-datepicker__navigation--next--with-today-button) { right:88px; }
+}
+
 /* the staff frame */
 .admin-width {
     @apply
@@ -2806,6 +2818,12 @@ html:has(.join-bar) {
     py-[12px];
 }
 
+/* room for a thumb , without moving the title */
+@media (max-width:767px){
+    .staff-page nav .link { display:inline-flex; align-items:center; padding:12px 0px; }
+    .staff-page:not(.course-page) nav { margin:-10px 0px; }
+}
+
 /* the path ends with the category , the title stands under it */
 .course-page nav > span:last-child,
 .course-page nav > span:nth-last-child(2) i {
@@ -3280,7 +3298,8 @@ body:has(.staff-page) .modal-card button:active,
     px-[0px]
     py-[10px];
 }
-.staff-page .caption {
+.staff-page .caption,
+.form-card .caption {
     @apply text-[color:var(--paragraph)];
 }
 .staff-page .tile-open {
@@ -3444,9 +3463,160 @@ body:has(.staff-page) .modal-card button:active,
     text-[length:var(--btn-main-size)]
     leading-[calc(var(--btn-main-size)+6px)];
 }
+/* buttons in one row , they wrap when a phone is too narrow */
+.btn-group {
+    @apply
+    flex
+    flex-wrap
+    items-center
+    gap-x-[16px]
+    gap-y-[8px];
+}
+/* a form that fills the page */
+.edit-form {
+    @apply
+    flex
+    flex-col
+    gap-[24px];
+}
+.save-bar {
+    @apply
+    sticky
+    bottom-[0px]
+    z-[5]
+    flex
+    flex-wrap
+    justify-between
+    items-center
+    gap-x-[16px]
+    gap-y-[8px]
+    border-t-[1px]
+    border-transparent
+    bg-(color:--bg)
+    py-[14px];
+}
+.save-bar .btn-group {
+    @apply ml-auto;
+}
+/* links wait until a page form is saved */
+body:has(.form-busy) a,
+body:has(.form-busy) .form-busy .btn-line {
+    cursor:not-allowed;
+}
+/* a tick or a switch with room for a thumb */
+.staff-page .check-option,
+.form-card .check-option {
+    @apply py-[10px];
+}
+/* one question in its editor , kept apart from the list by the field colour's border */
+.question-form {
+    @apply
+    flex
+    flex-col
+    gap-[18px]
+    rounded-[var(--radius)]
+    border-[2px]
+    border-(color:--secondary)
+    p-[20px]
+    max-sm:p-[14px];
+}
+/* what a course still needs */
+.setup-step {
+    @apply
+    flex
+    items-start
+    gap-[10px]
+    text-[color:var(--headline)];
+}
+.setup-step > i {
+    @apply
+    mt-[14px]
+    text-[color:var(--teak)];
+}
+.setup-step > span {
+    @apply py-[10px];
+}
+.setup-step > .setup-done {
+    @apply text-[color:var(--primary)];
+}
+/* a lesson that is dragged , and the place it would take */
+.drag-row {
+    @apply
+    border-y-[3px]
+    border-transparent;
+}
+.drag-row.drag-source {
+    @apply
+    outline-[2px]
+    outline-dashed
+    outline-(color:--secondary);
+}
+.drag-row.drag-before {
+    @apply border-t-(color:--secondary);
+}
+.drag-row.drag-after {
+    @apply border-b-(color:--secondary);
+}
+.staff-page .accordion {
+    @apply
+    rounded-none
+    border-0;
+}
+.staff-page .accordion-head {
+    @apply
+    rounded-[var(--radius)]
+    border-[1px]
+    border-transparent
+    px-[14px]
+    hover:bg-(color:--surface);
+}
+.staff-page .accordion-head-open {
+    @apply bg-transparent;
+}
+.staff-page .accordion-body {
+    @apply px-[14px];
+}
+.staff-page .side-tab {
+    @apply
+    border-[1px]
+    border-transparent
+    text-[color:var(--headline)]
+    hover:bg-(color:--surface);
+}
+.staff-page .side-tab-active {
+    @apply
+    bg-(color:--secondary)
+    text-[color:var(--on-dark)]
+    hover:bg-(color:--headline)
+    hover:text-[color:var(--on-dark)];
+}
+.staff-page .side-tab-active::before {
+    @apply bg-(color:--on-dark);
+}
+.list-head {
+    @apply
+    flex
+    flex-wrap
+    justify-between
+    items-center
+    gap-[12px];
+}
+.list-body:has(> .list-action-stack) {
+    @apply items-start;
+}
+/* the course page brings its first row onto a phone's first screen */
+.course-page {
+    @apply
+    max-sm:gap-[10px]
+    max-sm:mt-[-14px];
+}
+@media (max-width:639px){
+    .tab-head h2,
+    .tab-head .small-text { display:none; }
+}
 @media (forced-colors: active) {
     .form-card, .tile-open, .wait-box, .wait-tile { border:1px solid ButtonText; }
-    .line-tab-active, .side-tab-active, .frame .menu-link-active { border:3px solid SelectedItem; }
+    .line-tab-active, .staff-page .side-tab-active, .frame .menu-link-active { border:3px solid SelectedItem; }
 }
 html:has(.staff-page) {
     scroll-padding-top:84px;

@@ -12,7 +12,7 @@ function pageAddress(){
 }
 
 // holds Back , and the links of a page , while something is not saved or is being saved
-export default function useLeaveGuard({isDialog , mustHold , onHeld} : LeaveGuard){
+export default function useLeaveGuard({isDialog , hasLinks , mustHold , onHeld} : LeaveGuard){
     const navigate = useNavigate();
     const guardRef = useRef({mustHold , onHeld});
     const placeRef = useRef({step:0 , address:''});
@@ -48,7 +48,7 @@ export default function useLeaveGuard({isDialog , mustHold , onHeld} : LeaveGuar
 
         backStep.isAllowed = false;
         backStep.guards.push(holdBack);
-        if(!isDialog){
+        if(!isDialog || hasLinks){
             document.addEventListener('click' , handleLink , true);
         }
         return ()=>{

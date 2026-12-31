@@ -2,15 +2,17 @@ import {useEffect , useRef , useState} from 'react'
 
 const STILL_MS = 500;
 
-// a row went away : for a moment the list takes no press , so none lands on the row that moved up
-export default function useStillList(count:number){
+// a row went away or changed places : for a moment the list takes no press , so none lands on the row that moved up
+export default function useStillList(count:number , order = ''){
     const countRef = useRef<number>(count);
+    const orderRef = useRef<string>(order);
     const [isStill , setStill] = useState<boolean>(false);
 
     useEffect(()=>{
-        const isShorter = count < countRef.current;
+        const isMoved = count < countRef.current || (count===countRef.current && orderRef.current!=='' && order!==orderRef.current);
         countRef.current = count;
-        if(!isShorter){
+        orderRef.current = order;
+        if(!isMoved){
             return;
         }
         setStill(true);
@@ -18,7 +20,7 @@ export default function useStillList(count:number){
         return ()=>{
             clearTimeout(timer);
         };
-    },[count])
+    },[count , order])
 
     return isStill ? 'work-list still-list' : 'work-list';
 }

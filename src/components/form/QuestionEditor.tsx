@@ -1,20 +1,22 @@
-import {useState} from 'react'
+import {useRef , useState} from 'react'
 import * as yup from 'yup'
 import {examTypeOptions , quizTypeOptions} from '../../constants/menuProps.ts'
 import {questionSchema} from '../../validation/questionSchema.ts'
 import {collectErrors} from '../../utils/collectErrors.ts'
+import {formText} from '../../utils/formText.ts'
 import {filledOptions , questionProblem , settingsOf , startOptions} from '../../utils/questionCheck.ts'
 import {CheckOption} from '../button/CheckOption.tsx'
 import {Button} from '../common/Button.tsx'
 import {ErrorText} from '../common/ErrorText.tsx'
 import {Input} from '../common/Input.tsx'
 import {Select} from '../common/Select.tsx'
+import {ConfirmModal} from '../modal/ConfirmModal.tsx'
 import {ChoiceFields} from './ChoiceFields.tsx'
 import {CodeFields} from './CodeFields.tsx'
 import {LineFields} from './LineFields.tsx'
 import {SpotFields} from './SpotFields.tsx'
 import {UploadFields} from './UploadFields.tsx'
-import type {OptionContent , QuestionEditorProps , QuestionErrors , QuestionField , QuestionSettings , QuestionType , QuestionValues} from '../../interfaces/types.ts'
+import type {OptionContent , QuestionEditorProps , QuestionErrors , QuestionField , QuestionSettings , QuestionStart , QuestionType , QuestionValues} from '../../interfaces/types.ts'
 
 const startSettings: QuestionSettings = {language:'python' , sampleDatabase:'trades' , testCases:[{input:'' , expectedOutput:'' , isHidden:false}] , area:{leftPercent:35 , topPercent:35 , widthPercent:30 , heightPercent:30} , allowedFileTypes:['pdf'] , maxFileSizeBytes:5 * 1024 * 1024};
 
@@ -24,7 +26,26 @@ export function QuestionEditor({kind , courseId , question , onSave , onCancel} 
     const [settings , setSettings] = useState<QuestionSettings>(question ? {...startSettings , ...question.settings , sampleDatabase:question.settings.csvFile ? undefined : question.settings.sampleDatabase ?? 'trades'} : startSettings);
     const [options , setOptions] = useState<OptionContent[]>(question && question.options.length > 0 ? question.options : startOptions('single'));
     const [errors , setErrors] = useState<QuestionErrors>({});
+    const [isAsking , setAsking] = useState<boolean>(false);
+    const formRef = useRef<HTMLFormElement | null>(null);
+    const startRef = useRef<QuestionStart | null>(null);
     const isTrue = options[0]?.isCorrect ?? true;
+
+    // the values before the first touch
+    function handleTouch(){
+        if(startRef.current===null){
+            startRef.current = {text:formText(formRef.current) , settings , options};
+        }
+    }
+
+    function handleCancel(){
+        const start = startRef.current;
+        if(start!==null && (start.text!==formText(formRef.current) || start.settings!==settings || start.options!==options)){
+            setAsking(true);
+            return;
+        }
+        onCancel();
+    }
 
     function clearError(field:QuestionField){
         setErrors((prev)=>({...prev , [field]:''}));
@@ -66,28 +87,27 @@ export function QuestionEditor({kind , courseId , question , onSave , onCancel} 
     }
 
     return(
-        <form noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="card">
-            <div className="card-head"><p className="card-title">{question ? 'Edit question' : 'New question'}</p></div>
-            <div className="card-body">
-                <div className="flex justify-between items-start">
-                    <div className="w-[62%]"><Select label="Type" name="questionType" options={kind==='quiz' ? quizTypeOptions : examTypeOptions} defaultValue={type} isRequired={true} onChange={handleType}></Select></div>
-                    {kind==='exam' && <div className="w-[32%]"><Input label="Marks" name="marks" inputMode="decimal" defaultValue={question?.marks ?? 1} isRequired={true} error={errors.marks} onChange={()=>clearError('marks')}></Input></div>}
-                </div>
-                <Input label="Question" name="body" placeholder={type==='fill_blank' ? 'When buyers win, the price ___' : ''} help={type==='fill_blank' ? 'Write ___ where a blank goes.' : undefined} defaultValue={question?.body} isRequired={true} isTextarea={true} error={errors.body} onChange={()=>clearError('body')}></Input>
-                {(type==='single' || type==='multiple') && <ChoiceFields isSingle={type==='single'} options={options} onChange={(changed)=>{setOptions(changed);clearError('settings')}}></ChoiceFields>}
-                {type==='true_false' && <div className="flex flex-col gap-[10px]"><span className="label">The right answer is *</span><div className="flex gap-[24px]">{[true , false].map((value)=><CheckOption key={String(value)} label={value ? 'True' : 'False'} type="radio" name="rightAnswer" isChecked={isTrue===value} onChange={()=>setOptions([{body:'True' , isCorrect:value} , {body:'False' , isCorrect:!value}])}></CheckOption>)}</div></div>}
-                {(type==='fill_blank' || type==='matching' || type==='ordering') && <LineFields key={type} type={type} settings={settings} onChange={changeSettings}></LineFields>}
-                {type==='hotspot' && <SpotFields courseId={courseId} settings={settings} onChange={changeSettings}></SpotFields>}
-                {type==='code' && <CodeFields courseId={courseId} settings={settings} onChange={changeSettings}></CodeFields>}
-                {type==='file_upload' && <UploadFields settings={settings} onChange={changeSettings}></UploadFields>}
-                {type==='essay' && <p className="small-text">Students write a text. You mark it by hand after the exam.</p>}
-                <ErrorText message={errors.settings}></ErrorText>
-                <Input label="Why is this right?" name="explanation" help="Students read it after the attempt." defaultValue={question?.explanation ?? ''} isTextarea={true} error={errors.explanation} onChange={()=>clearError('explanation')}></Input>
-                <div className="flex flex-wrap justify-end gap-[12px]">
-                    <Button label="Cancel" variant="btn-quiet" onClick={onCancel}></Button>
-                    <Button label={question ? 'Keep changes' : 'Add to the list'} type="submit" variant="btn-secondary"></Button>
-                </div>
+        <form ref={formRef} noValidate onFocusCapture={handleTouch} onPointerDownCapture={handleTouch} onSubmit={(event)=>{event.preventDefault();event.stopPropagation();handleSubmit(event.currentTarget)}} className="question-form">
+            <h3>{question ? 'Edit Question' : 'New Question'}</h3>
+            <div className="flex justify-between items-start">
+                <div className="w-[62%]"><Select label="Type" name="questionType" options={kind==='quiz' ? quizTypeOptions : examTypeOptions} defaultValue={type} isRequired={true} onChange={handleType}></Select></div>
+                {kind==='exam' && <div className="w-[32%]"><Input label="Marks" name="marks" inputMode="decimal" defaultValue={question?.marks ?? 1} isRequired={true} error={errors.marks} onChange={()=>clearError('marks')}></Input></div>}
             </div>
+            <Input label="Question" name="body" placeholder={type==='fill_blank' ? 'When buyers win, the price ___' : ''} help={type==='fill_blank' ? 'Write ___ where a blank goes.' : undefined} defaultValue={question?.body} isRequired={true} isTextarea={true} error={errors.body} onChange={()=>clearError('body')}></Input>
+            {(type==='single' || type==='multiple') && <ChoiceFields isSingle={type==='single'} options={options} onChange={(changed)=>{setOptions(changed);clearError('settings')}}></ChoiceFields>}
+            {type==='true_false' && <div className="flex flex-col"><span className="label">The right answer is *</span><div className="flex gap-[24px]">{[true , false].map((value)=><CheckOption key={String(value)} label={value ? 'True' : 'False'} type="radio" name="rightAnswer" isChecked={isTrue===value} onChange={()=>setOptions([{body:'True' , isCorrect:value} , {body:'False' , isCorrect:!value}])}></CheckOption>)}</div></div>}
+            {(type==='fill_blank' || type==='matching' || type==='ordering') && <LineFields key={type} type={type} settings={settings} onChange={changeSettings}></LineFields>}
+            {type==='hotspot' && <SpotFields courseId={courseId} settings={settings} onChange={changeSettings}></SpotFields>}
+            {type==='code' && <CodeFields courseId={courseId} settings={settings} onChange={changeSettings}></CodeFields>}
+            {type==='file_upload' && <UploadFields settings={settings} onChange={changeSettings}></UploadFields>}
+            {type==='essay' && <p className="small-text">Students write a text. You mark it by hand after the exam.</p>}
+            <ErrorText message={errors.settings}></ErrorText>
+            <Input label="Why is this right?" name="explanation" help="Students read it after the attempt." defaultValue={question?.explanation ?? ''} isTextarea={true} error={errors.explanation} onChange={()=>clearError('explanation')}></Input>
+            <div className="btn-group">
+                <Button label="Cancel question" variant="btn-quiet" onClick={handleCancel}></Button>
+                <Button label={question ? 'Keep changes' : 'Add to the list'} type="submit" variant="btn-secondary"></Button>
+            </div>
+            {isAsking && <ConfirmModal icon="fa-pen" title="Discard Changes?" text="What you wrote for this question is not kept." label="Discard" actionIcon="fa-solid fa-trash" variant="btn btn-error" action={onCancel} onClose={()=>setAsking(false)}></ConfirmModal>}
         </form>
     )
 }

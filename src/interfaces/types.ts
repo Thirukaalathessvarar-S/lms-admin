@@ -253,7 +253,7 @@ export type LessonBody = {
 export type LiveClassBody = {
     title:string;
     order:number;
-    meetingUrl:string;
+    meetingUrl?:string;         // left out = the saved link stays
     startsAt:string;
     durationMinutes:number;
     notes?:string;
@@ -864,6 +864,8 @@ export type BatchState = {
     items:Batch[];
     students:BatchStudent[];
     openId:string;                      // the batch whose students are shown
+    studentsLoading:boolean;
+    studentsError:string;
     loading:boolean;
     error:string;
     saving:boolean;
@@ -1183,7 +1185,7 @@ export type LessonField = 'title' | 'order' | 'videoUrl' | 'durationSeconds' | '
 export type LiveClassValues = {
     title:string;
     order:number;
-    meetingUrl:string;
+    meetingUrl?:string;
     durationMinutes:number;
     notes?:string;
     recordingUrl?:string;
@@ -1413,6 +1415,7 @@ export type DateInputProps = {
     value:string;                       // yyyy-mm-ddThh:mm , empty when not picked
     hasTime?:boolean;
     isRequired?:boolean;
+    isTyped?:boolean;                   // reads a typed date too
     error?:string;
     onChange:(value:string)=>void;
 }
@@ -1471,8 +1474,52 @@ export type BackStep = {
 
 export type LeaveGuard = {
     isDialog:boolean;                  // false = a page with a form , its links are held too
+    hasLinks?:boolean;                 // a form that fills the page but opens like a dialog
     mustHold:()=>boolean;
     onHeld:(leave:()=>void)=>void;     // leave goes where the user was going
+}
+
+export type FormSaveProps = {
+    isChanged?:boolean;                // edits that are not fields of the form
+    hasLinks?:boolean;
+    onSubmit:(formElement:HTMLFormElement)=>Promise<string>;     // an empty text , or what went wrong
+    onClose:()=>void;
+}
+
+export type EditFormProps = {
+    title:string;
+    text?:string;
+    badges?:React.ReactNode;
+    saveLabel:string;
+    isChanged?:boolean;
+    problems?:string[];                // the field errors , the first one shows beside Save too
+    beside?:React.ReactNode;           // what is edited next to the form , outside of it
+    onSubmit:(formElement:HTMLFormElement)=>Promise<string>;
+    onClose:()=>void;
+    children:React.ReactNode;
+}
+
+export type FailToastProps = {
+    message:string;
+    onRetry:()=>void;
+    onClose:()=>void;
+}
+
+export type ListToolsProps = {
+    search?:string;
+    placeholder?:string;
+    filterLabel:string;
+    filters:TabItem[];
+    filter:string;
+    onSearch?:(text:string)=>void;     // left out for a list without a search
+    onFilter:(id:string)=>void;
+}
+
+export type PartPickerProps = {
+    label:string;
+    items:TabItem[];
+    activeId:string;
+    onPick:(id:string)=>void;
 }
 
 export type NoteModalProps = {
@@ -1496,6 +1543,13 @@ export type QuestionPoolProps = {
     courseId:string;
     questions:QuestionContent[];
     onChange:(questions:QuestionContent[])=>void;
+    onWriting:(isOpen:boolean)=>void;   // a question is open in its editor
+}
+
+export type QuestionStart = {
+    text:string;
+    settings:QuestionSettings;
+    options:OptionContent[];
 }
 
 export type CodeEditorProps = {
@@ -1677,6 +1731,24 @@ export type LatestNewsProps = {
 
 export type CourseTabProps = {
     course:Course;
+    addLook:string;                     // the look of the tab's Add button , filled when the head has no next step
+}
+
+export type CourseProps = {
+    course:Course;
+}
+
+export type HeadStep = {
+    ask:string;
+    label:string;
+    icon:string;
+}
+
+export type CourseHeadAskProps = {
+    ask:string;
+    course:Course;
+    revision:RevisionDetail | null;
+    onClose:()=>void;
 }
 
 export type ChangesTabProps = {
@@ -1687,23 +1759,97 @@ export type ChangesTabProps = {
 export type CourseHeadProps = {
     course:Course;
     revision:RevisionDetail | null;     // the open changes of a live course
+    isStepMain:boolean;                 // the next step is the one filled button of the page
+}
+
+export type RowFact = {
+    icon:string;
+    text:string;
 }
 
 export type ContentRowProps = {
     icon:string;
     title:string;
+    name?:string;                       // a short name for the menu , the title when it has none
     to?:string;
-    text:string;
+    facts:RowFact[];
     statuses:string[];
+    action?:React.ReactNode;
     actions:MenuAction[];
     children?:React.ReactNode;
+}
+
+export type LiveClassRowProps = {
+    lesson:Lesson;
+    view:string;
+    onAsk:(ask:string , item?:string)=>void;
+}
+
+export type LiveDeletedProps = {
+    courseId:string;
+    items:Lesson[];
+}
+
+export type LiveAskProps = {
+    ask:string;
+    courseId:string;
+    lesson:Lesson | null;
+    nextOrder:number;
+    onClose:()=>void;
+}
+
+export type QuizRowProps = {
+    quiz:Quiz;
+    changes?:RevisionItem[];
+    onAsk:(ask:string , item?:string)=>void;
+}
+
+export type AssignmentRowProps = {
+    assignment:Assignment;
+    changes?:RevisionItem[];
+    onAsk:(ask:string , item?:string)=>void;
+}
+
+export type ExamRowProps = {
+    exam:Exam;
+    changes?:RevisionItem[];
+    onAsk:(ask:string , item?:string)=>void;
+}
+
+export type StudentRowProps = {
+    student:CourseStudent;
+    onRemove:(studentId:string)=>void;
+}
+
+export type BatchStudentsProps = {
+    course:Course;
+    batch:Batch;
+    onAsk:(ask:string , item?:string)=>void;
+}
+
+export type BatchAskProps = {
+    ask:string;
+    courseId:string;
+    batch:Batch | null;
+    openId:string;                      // the batch on screen , its students load again
+    onClose:()=>void;
+}
+
+export type EditorPageProps = {
+    course:Course;
+    tab:string;
+    tabLabel:string;
+    title:string;
+    isLoading:boolean;
+    failText:string;
+    onRetry:()=>void;
+    children:React.ReactNode;
 }
 
 export type DeletedListProps = {
     items:{id:string; title:string}[];
     waitingIds:string[];                // restored , but an admin has to approve first
-    savingId:string | null;
-    onRestore:(id:string)=>void;
+    onRestore:(id:string)=>Promise<string>;      // an empty text , or what went wrong
 }
 
 export type ChangeCardProps = {
@@ -1747,7 +1893,7 @@ export type QuizFormProps = {
 }
 
 export type QuizEditorProps = {
-    courseId:string;
+    course:Course;
     lesson:LessonRef;
     quizId:string;                      // '' = a new one
     change?:RevisionItem;
@@ -1761,7 +1907,7 @@ export type ExamFormProps = {
 }
 
 export type ExamEditorProps = {
-    courseId:string;
+    course:Course;
     examId:string;
     change?:RevisionItem;
     onClose:()=>void;
@@ -1952,6 +2098,7 @@ export type FailNoteProps = {
 
 export type ListHeadProps = {
     title:string;
+    isTab?:boolean;                     // a phone hides the title , the select above it has the same word
     count?:string;                      // a small pill beside the title
     text?:string;
     children?:React.ReactNode;          // a search box or a button at the right end
@@ -2078,7 +2225,7 @@ export type CourseCoverProps = {
 }
 
 export type LoaderProps = {
-    kind:'cards' | 'rows' | 'page' | 'panel' | 'tiles' | 'list' | 'form';
+    kind:'cards' | 'rows' | 'page' | 'panel' | 'tiles' | 'list' | 'form' | 'record';
     count?:number;
 }
 

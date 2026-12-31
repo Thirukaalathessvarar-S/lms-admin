@@ -1,79 +1,68 @@
-import {useState} from 'react'
-import toast from 'react-hot-toast'
-import {useDispatch , useSelector} from 'react-redux'
-import type {AppDispatch , RootState} from '../../store/store.ts'
-import {setCourseStatus} from '../../store/asyncThunk/courseThunk.ts'
-import {setRevisionStatus} from '../../store/asyncThunk/reviewThunk.ts'
-import {formatPrice , levelWord} from '../../utils/format.ts'
 import {useNavigate} from 'react-router'
+import {useSelector} from 'react-redux'
+import type {RootState} from '../../store/store.ts'
+import useAsk from '../../hooks/UseAsk.ts'
+import {headAsks} from '../../constants/courseAsks.ts'
+import {formatDate , formatPrice , levelWord} from '../../utils/format.ts'
+import {headStep} from '../../utils/headStep.ts'
 import {hasRole} from '../../utils/roles.ts'
 import {Breadcrumb} from '../../components/common/Breadcrumb.tsx'
 import {Button} from '../../components/common/Button.tsx'
-import {EditorHead} from '../../components/common/EditorHead.tsx'
 import {CourseCover} from '../../components/common/CourseCover.tsx'
 import {RowMenu} from '../../components/common/RowMenu.tsx'
 import {StatusBadge} from '../../components/common/StatusBadge.tsx'
-import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
-import {CourseModal} from '../../components/modal/CourseModal.tsx'
-import {NoteModal} from '../../components/modal/NoteModal.tsx'
-import type {CourseAction , CourseHeadProps , MenuAction} from '../../interfaces/types.ts'
+import {CourseHeadAsk} from './CourseHeadAsk.tsx'
+import type {CourseHeadProps , MenuAction} from '../../interfaces/types.ts'
 
-const doneMessages : {[action:string]:string} = {submit:'sent, an admin looks at it next' , publish:'sent for review' , unpublish:'course unpublished' , approve:'course is live' , reject:'note sent to the teacher' , 'request-changes':'note sent to the teacher'};
-
-export function CourseHead({course , revision} : CourseHeadProps){
-    const dispatch = useDispatch<AppDispatch>();
-    const {accessToken , user} = useSelector((state:RootState)=>state.auth);
-    const isBusy = useSelector((state:RootState)=>state.course.savingId===course.id || (revision!==null && state.revision.savingId===revision.id));
-    const [openModal , setOpenModal] = useState<'edit' | 'unpublish' | 'reject' | 'request-changes' | ''>('');
+export function CourseHead({course , revision , isStepMain} : CourseHeadProps){
+    const user = useSelector((state:RootState)=>state.auth.user);
     const navigate = useNavigate();
     const isAdmin = hasRole(user?.role , 'admin');
-    const isOpenForEdit = ['draft' , 'rejected' , 'changes_requested'].includes(course.status);
-    const canSend = revision!==null && ['draft' , 'rejected' , 'changes_requested'].includes(revision.status);
-    const note = course.status!=='approved' ? course.reviewNote : null;
-    const actions: MenuAction[] = [{label:'Edit details' , icon:'fa-solid fa-pen' , onPick:()=>setOpenModal('edit')}];
-    if(course.status==='approved'){
-        actions.push({label:'See it as a student' , icon:'fa-solid fa-arrow-up-right-from-square' , onPick:()=>navigate(`/course-page/${course.slug}`)} , {label:'Unpublish' , icon:'fa-solid fa-eye-slash' , onPick:()=>setOpenModal('unpublish')});
+    const step = headStep(course , revision , isAdmin);
+    const isLive = course.status==='approved';
+    const canJudge = course.status==='pending' && isAdmin;
+    const allowed = ['edit-course' , step?.ask ?? '' , isLive ? 'unpublish-course' : '' , ...(canJudge ? ['reject-course' , 'note-course'] : [])];
+    const {ask , openAsk , closeAsk} = useAsk(true , (name)=>!headAsks.includes(name) || allowed.includes(name));
+    const note = isLive ? null : course.reviewNote;
+    const actions: MenuAction[] = [{label:'Edit details' , icon:'fa-solid fa-pen' , onPick:()=>openAsk('edit-course')}];
+    if(isLive){
+        actions.push({label:'See it as a student' , icon:'fa-solid fa-arrow-up-right-from-square' , onPick:()=>navigate(`/course-page/${course.slug}`)} , {label:'Unpublish' , icon:'fa-solid fa-eye-slash' , onPick:()=>openAsk('unpublish-course')});
     }
-    if(course.status==='pending' && isAdmin){
-        actions.push({label:'Ask for changes' , icon:'fa-solid fa-comment-dots' , onPick:()=>setOpenModal('request-changes')} , {label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>setOpenModal('reject')});
-    }
-
-    async function handleStatus(action:CourseAction , reviewNote?:string){
-        try{
-            await dispatch(setCourseStatus({id:course.id , action , reviewNote , token:accessToken ?? ''})).unwrap();
-            // a teacher publishing again goes to review , an admin makes it live at once
-            toast.success(action==='publish' && isAdmin ? 'the course is live again' : doneMessages[action]);
-        }
-        catch(err){
-            toast.error(typeof err==='string' ? err : 'could not change the course');
-        }
-    }
-
-    async function handleSendChanges(){
-        try{
-            await dispatch(setRevisionStatus({id:revision?.id ?? '' , action:'submit' , token:accessToken ?? ''})).unwrap();
-            toast.success('changes sent, an admin looks at them next');
-        }
-        catch(err){
-            toast.error(typeof err==='string' ? err : 'could not send the changes');
-        }
+    if(canJudge){
+        actions.push({label:'Ask for changes' , icon:'fa-solid fa-comment-dots' , onPick:()=>openAsk('note-course')} , {label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>openAsk('reject-course')});
     }
 
     return(
-        <section id="course-head" className="flex flex-col gap-[16px]">
-            <Breadcrumb links={[{to:'/courses' , label:'Courses'}]} current={course.title}></Breadcrumb>
-            <EditorHead media={<CourseCover title={course.title} category={course.category} url={course.thumbnailUrl} isPlain={true}></CourseCover>} title={course.title} text={`${course.category} · ${levelWord(course.level)} · ${formatPrice(course.price)}`} badges={<StatusBadge status={course.status}></StatusBadge>}>
-                {isOpenForEdit && <Button label="Send for approval" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={()=>handleStatus('submit')}></Button>}
-                {course.status==='pending' && isAdmin && <Button label="Approve" icon="fa-solid fa-check" isLoading={isBusy} onClick={()=>handleStatus('approve')}></Button>}
-                {course.status==='unpublished' && <Button label="Publish again" icon="fa-solid fa-eye" isLoading={isBusy} onClick={()=>handleStatus('publish')}></Button>}
-                {course.status==='approved' && canSend && !isAdmin && <Button label="Send changes" icon="fa-solid fa-paper-plane" isLoading={isBusy} onClick={handleSendChanges}></Button>}
-                <RowMenu title="More actions" actions={actions}></RowMenu>
-            </EditorHead>
-            {note && <div className="fact-panel fact-panel-row"><span className="icon-box"><i className="fa-solid fa-comment-dots"></i></span><div className="w-[88%]"><p className="label">Note from the admin</p><p className="wrap-anywhere whitespace-pre-line">{note}</p></div></div>}
-            {openModal==='edit' && <CourseModal course={course} waiting={revision?.course} onClose={()=>setOpenModal('')}></CourseModal>}
-            {openModal==='unpublish' && <ConfirmModal icon="fa-eye-slash" title="Unpublish This Course?" text="New students cannot find or join it any more. Students who already joined keep their access. You can publish it again later." label="Unpublish" variant="btn-danger" action={()=>handleStatus('unpublish')} onClose={()=>setOpenModal('')}></ConfirmModal>}
-            {openModal==='reject' && <NoteModal title="Reject This Course?" text="The teacher reads this note, so say why." label="Reject" action={(message)=>handleStatus('reject' , message)} onClose={()=>setOpenModal('')}></NoteModal>}
-            {openModal==='request-changes' && <NoteModal title="Ask for Changes" text="The teacher reads this note, so say what has to change." label="Send note" action={(message)=>handleStatus('request-changes' , message)} onClose={()=>setOpenModal('')}></NoteModal>}
+        <section id="course-head" className="flex flex-col gap-[14px] max-sm:gap-[8px]">
+            <div className="flex justify-between items-center">
+                <Breadcrumb links={[{to:'/courses' , label:'Courses'}]} current={course.title}></Breadcrumb>
+                <div className="hidden max-md:block"><RowMenu title="More for this course" label="More for this course" actions={actions}></RowMenu></div>
+            </div>
+            <div className="flex max-md:flex-col justify-between items-center max-md:items-start gap-x-[24px] gap-y-[8px]">
+                <div className="flex-1 flex items-center gap-[20px]">
+                    <div className="thumb w-[18%] max-md:hidden"><CourseCover title={course.title} category={course.category} url={course.thumbnailUrl} isPlain={true}></CourseCover></div>
+                    <div className="flex-1 flex flex-col items-start gap-[6px]">
+                        <h1 className="wrap-anywhere">{course.title}</h1>
+                        <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap items-start max-sm:items-center gap-x-[14px] gap-y-[6px]">
+                            <StatusBadge status={course.status}></StatusBadge>
+                            <p className="meta-line">
+                                <span className="max-sm:hidden"><i className="fa-solid fa-shapes meta-icon"></i> {course.category}</span>
+                                <span><i className="fa-solid fa-signal meta-icon"></i> {levelWord(course.level)}</span>
+                                <span><i className="fa-solid fa-tag meta-icon"></i> {formatPrice(course.price)}</span>
+                                <span className="max-sm:hidden"><i className="fa-solid fa-calendar-plus meta-icon"></i> Created {formatDate(course.createdAt)}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div className="btn-group">
+                    {step && <Button label={step.label} icon={step.icon} variant={isStepMain ? 'btn' : 'btn-line'} onClick={()=>openAsk(step.ask)}></Button>}
+                    <div className="max-md:hidden"><RowMenu title="More for this course" label="More for this course" actions={actions}></RowMenu></div>
+                </div>
+            </div>
+            {course.status==='pending' && !isAdmin && <p className="label"><i className="fa-solid fa-circle-info"></i> An admin looks at it next. You get a message when they decide.</p>}
+            {revision?.status==='pending' && !isAdmin && <p className="label"><i className="fa-solid fa-circle-info"></i> Your changes are with an admin. Students see the course as it was.</p>}
+            {note && <div className="flex items-start gap-[14px]"><span className="icon-box"><i className="fa-solid fa-comment-dots"></i></span><div className="flex-1"><p className="label">Note from the admin</p><p className="wrap-anywhere whitespace-pre-line">{note}</p></div></div>}
+            <CourseHeadAsk ask={ask} course={course} revision={revision} onClose={closeAsk}></CourseHeadAsk>
         </section>
     )
 }

@@ -57,7 +57,7 @@ export function ExamTimes({examId , courseId} : ExamTimesProps){
                     {groups.map((batch)=>{
                         const time = times.find((item)=>item.batchId===batch.id);
                         const edit = {label:time ? 'Change times' : 'Set times' , icon:'fa-solid fa-clock' , onPick:()=>handleOpen('edit' , batch)};
-                        return <ContentRow key={batch.id} icon="fa-solid fa-people-group" title={batch.name} text={time ? `${formatDateTime(time.opensAt)} to ${formatDateTime(time.closesAt)}` : 'This batch cannot take the exam yet'} statuses={[]} actions={time ? [edit , {label:'Remove times' , icon:'fa-solid fa-trash' , onPick:()=>handleOpen('delete' , batch)}] : [edit]}>{!time && <Badge label="No times" icon="fa-solid fa-clock" variant="badge-mustard"></Badge>}</ContentRow>
+                        return <ContentRow key={batch.id} icon="fa-solid fa-people-group" title={batch.name} facts={[{icon:'fa-solid fa-clock' , text:time ? `${formatDateTime(time.opensAt)} to ${formatDateTime(time.closesAt)}` : 'This batch cannot take the exam yet'}]} statuses={[]} actions={time ? [edit , {label:'Remove times' , icon:'fa-solid fa-trash' , onPick:()=>handleOpen('delete' , batch)}] : [edit]}>{!time && <Badge label="No times" icon="fa-solid fa-clock" variant="badge-mustard"></Badge>}</ContentRow>
                     })}
                 </div>
             }

@@ -34,6 +34,15 @@ export function Loader({kind , count = 4} : LoaderProps){
             </div>
         )
     }
+    if(kind==='record'){
+        return(
+            <div className="flex flex-col gap-[36px]">
+                <div className="flex flex-col gap-[14px]"><span className="wait-line w-[30%]"></span><span className="wait-line w-[60%] py-[16px]"></span><span className="wait-line w-[44%]"></span></div>
+                <span className="wait-tile rounded-[10px]"></span>
+                <Loader kind="list" count={4}></Loader>
+            </div>
+        )
+    }
     if(kind==='form'){
         return(
             <div className="flex flex-col gap-[24px]">

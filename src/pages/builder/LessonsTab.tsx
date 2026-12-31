@@ -1,87 +1,84 @@
-import {useState} from 'react'
 import toast from 'react-hot-toast'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {deleteLesson , fetchLessons} from '../../store/asyncThunk/lessonThunk.ts'
-import {formatLength} from '../../utils/format.ts'
+import useAsk from '../../hooks/UseAsk.ts'
+import useListPlace from '../../hooks/UseListPlace.ts'
+import {headAsks} from '../../constants/courseAsks.ts'
+import {failLine} from '../../utils/failLine.ts'
+import {countWord , formatLength} from '../../utils/format.ts'
 import {lessonRows} from '../../utils/lessonRows.ts'
-import {SearchBox} from '../../components/common/SearchBox.tsx'
-import {LinkButton} from '../../components/common/LinkButton.tsx'
-import {SectionHead} from '../../components/common/SectionHead.tsx'
-import {StatBlock} from '../../components/common/StatBlock.tsx'
-import {Tabs} from '../../components/common/Tabs.tsx'
-import {Loader} from '../../components/common/Loader.tsx'
-import {ErrorState} from '../../components/common/ErrorState.tsx'
+import {matchesSearch} from '../../utils/searchText.ts'
+import {Button} from '../../components/common/Button.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
+import {LinkButton} from '../../components/common/LinkButton.tsx'
+import {ListHead} from '../../components/common/ListHead.tsx'
+import {ListTools} from '../../components/common/ListTools.tsx'
+import {Loader} from '../../components/common/Loader.tsx'
 import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
 import {LessonList} from './LessonList.tsx'
 import {SetupCard} from './SetupCard.tsx'
-import {CourseInfo} from './CourseInfo.tsx'
 import type {CourseTabProps , LessonRowItem} from '../../interfaces/types.ts'
 
-const filters: {id:string; label:string; icon:string; keeps:(row:LessonRowItem)=>boolean}[] = [
-    {id:'all' , icon:'fa-solid fa-list' , label:'All' , keeps:()=>true},
-    {id:'video' , icon:'fa-solid fa-circle-play' , label:'Video' , keeps:(row)=>!row.isLive},
-    {id:'live' , icon:'fa-solid fa-video' , label:'Live' , keeps:(row)=>row.isLive},
-    {id:'preview' , icon:'fa-solid fa-eye' , label:'Free preview' , keeps:(row)=>row.isFreePreview},
-    {id:'draft' , icon:'fa-solid fa-pen' , label:'Draft' , keeps:(row)=>row.isDraft}
+const filters: {id:string; label:string; keeps:(row:LessonRowItem)=>boolean}[] = [
+    {id:'' , label:'All' , keeps:()=>true},
+    {id:'video' , label:'Video' , keeps:(row)=>!row.isLive},
+    {id:'live' , label:'Live' , keeps:(row)=>row.isLive},
+    {id:'preview' , label:'Free preview' , keeps:(row)=>row.isFreePreview},
+    {id:'draft' , label:'Draft' , keeps:(row)=>row.isDraft}
 ];
+const places = [{name:'q'} , {name:'show' , values:filters.map((item)=>item.id)}];
 
-export function LessonsTab({course} : CourseTabProps){
+export function LessonsTab({course , addLook} : CourseTabProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {items , loading , error} = useSelector((state:RootState)=>state.lesson);
     const open = useSelector((state:RootState)=>state.revision.open);
-    const [deleteId , setDeleteId] = useState<string>('');
-    const [search , setSearch] = useState<string>('');
-    const [filter , setFilter] = useState<string>('all');
+    const {readPlace , setPlace} = useListPlace(places);
+    const search = readPlace('q');
+    const filter = readPlace('show');
     const rows = lessonRows(items , open?.courseId===course.id ? open.lessons : []);
-    const text = search.trim().toLowerCase();
     const keeps = filters.find((item)=>item.id===filter)?.keeps ?? filters[0].keeps;
-    const shown = rows.filter((row)=>keeps(row) && `${row.title} ${row.section}`.toLowerCase().includes(text));
-    const tiles = [
-        {icon:'fa-solid fa-list' , label:'Lessons' , value:rows.length},
-        {icon:'fa-solid fa-clock' , label:'Video length' , value:formatLength(rows.reduce((total , row)=>total + (row.seconds ?? 0) , 0))},
-        {icon:'fa-solid fa-eye' , label:'Free previews' , value:rows.filter((row)=>row.isFreePreview).length},
-        {icon:'fa-solid fa-eye-slash' , label:'Drafts' , value:rows.filter((row)=>row.isDraft).length}
-    ];
+    const shown = rows.filter((row)=>keeps(row) && matchesSearch(search , [row.title , row.section]));
+    const isReady = !loading && error==='';
+    const seconds = rows.reduce((total , row)=>total + (row.seconds ?? 0) , 0);
+    const {ask , askItem , openAsk , closeAsk} = useAsk(isReady , (name , id)=>headAsks.includes(name) || (name==='delete-lesson' && rows.some((row)=>row.id===id)));
+    const picked = rows.find((row)=>row.id===askItem);
     const addPath = `/courses/${course.id}/lessons/new`;
 
     async function handleDelete(){
         try{
-            await dispatch(deleteLesson({id:deleteId , courseId:course.id , token})).unwrap();
+            await dispatch(deleteLesson({id:askItem , courseId:course.id , token})).unwrap();
             toast.success('lesson deleted');
+            closeAsk();
+            return '';
         }
         catch(err){
-            toast.error(typeof err==='string' ? err : 'could not delete the lesson');
+            return failLine('The lesson is not deleted' , err , 'Delete lesson');
         }
     }
 
     return(
-        <section id="lessons" className="flex flex-col gap-[20px]">
-            <div className="flex flex-wrap justify-between gap-y-[12px]">
-                {tiles.map((tile)=><div key={tile.label} className="w-[24%] max-md:w-[49%] flex flex-col"><StatBlock icon={tile.icon} value={tile.value} label={tile.label} isCompact={true}></StatBlock></div>)}
+        <section id="lessons" className="flex max-lg:flex-col justify-between items-start gap-y-[40px]">
+            <div className="w-[68%] max-lg:w-[100%] flex flex-col gap-[20px] max-sm:gap-[14px]">
+                <ListHead isTab={true} title="Lessons" count={isReady && rows.length > 0 ? countWord(rows.length , 'lesson') : undefined} text={seconds > 0 ? `${formatLength(seconds)} of video, in the order students go through it.` : undefined}>
+                    {rows.length > 0 && <LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus" variant={addLook}></LinkButton>}
+                </ListHead>
+                {rows.length > 0 && <ListTools search={search} filterLabel="Show" filters={filters.map((item)=>({id:item.id , label:item.label , count:rows.filter(item.keeps).length}))} filter={filter} onSearch={(text)=>setPlace('q' , text , true)} onFilter={(id)=>setPlace('show' , id)}></ListTools>}
+                {loading && <Loader kind="list" count={4}></Loader>}
+                {!loading && error!=='' && <FailNote message="The lessons did not load." onRetry={()=>dispatch(fetchLessons({id:course.id , token}))}></FailNote>}
+                {isReady && rows.length===0 && <EmptyState icon="fa-solid fa-circle-play" title="No Lessons Yet" text="Add the first video. A link to an mp4 file is enough."><LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus" variant={addLook}></LinkButton></EmptyState>}
+                {isReady && rows.length > 0 && shown.length===0 &&
+                    <div className="flex flex-col items-start gap-[8px]">
+                        <p className="wrap-anywhere">{search ? `No lesson here matches "${search}".` : 'No lesson is of this kind now.'}</p>
+                        <Button label={search ? 'Clear the search' : 'Show all lessons'} icon="fa-solid fa-rotate-left" variant="tap-link" onClick={()=>setPlace(search ? 'q' : 'show' , '')}></Button>
+                    </div>
+                }
+                {isReady && shown.length > 0 && <LessonList courseId={course.id} rows={rows} shown={shown} canMove={filter==='' && search===''} onDelete={(id)=>openAsk('delete-lesson' , id)}></LessonList>}
             </div>
-            <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
-                <div className="w-[67%] max-lg:w-[100%] flex flex-col gap-[16px]">
-                    <SectionHead title="Lessons" text="Students go through them in this order. Drag a row to move it.">{rows.length > 0 && <LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus" variant="btn-add"></LinkButton>}</SectionHead>
-                    {rows.length > 0 &&
-                        <Tabs items={filters} activeId={filter} onPick={setFilter}>
-                            <div className="w-[24%] max-xl:w-[100%] pb-[6px]"><SearchBox name="lessonSearch" placeholder="Search" isLive={true} onSearch={setSearch}></SearchBox></div>
-                        </Tabs>
-                    }
-                    {loading && <Loader kind="rows" count={4}></Loader>}
-                    {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchLessons({id:course.id , token}))}></ErrorState>}
-                    {!loading && error==='' && rows.length===0 && <EmptyState icon="fa-solid fa-circle-play" title="No Lessons Yet" text="Add the first video. A link to an mp4 file is enough."><LinkButton to={addPath} label="Add lesson" icon="fa-solid fa-plus" variant="btn-add"></LinkButton></EmptyState>}
-                    {!loading && rows.length > 0 && shown.length===0 && <p>No lesson here matches.</p>}
-                    {!loading && <LessonList courseId={course.id} rows={rows} shown={shown} canMove={filter==='all' && text===''} onDelete={setDeleteId}></LessonList>}
-                </div>
-                <div className="w-[30%] max-lg:w-[100%] flex flex-col gap-[20px]">
-                    <SetupCard course={course}></SetupCard>
-                    <CourseInfo course={course}></CourseInfo>
-                </div>
-            </div>
-            {deleteId!=='' && <ConfirmModal icon="fa-trash" title="Delete This Lesson?" text="Its quizzes and questions go with it. On a live course an admin approves this first." label="Delete lesson" variant="btn-danger" action={handleDelete} onClose={()=>setDeleteId('')}></ConfirmModal>}
+            <div data-aos="fade-left" data-aos-once={true} data-aos-duration={1600} className="w-[27%] max-lg:w-[100%]"><SetupCard course={course}></SetupCard></div>
+            {ask==='delete-lesson' && picked && <ConfirmModal icon="fa-trash" title="Delete This Lesson?" text={`"${picked.title}", its quizzes and its questions go away. On a live course an admin approves this first.`} label="Delete lesson" actionIcon="fa-solid fa-trash" variant="btn btn-error" run={handleDelete} onClose={closeAsk}></ConfirmModal>}
         </section>
     )
 }
