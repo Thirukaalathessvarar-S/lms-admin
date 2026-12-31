@@ -53,7 +53,12 @@ const examAccessSlice = createSlice({
             .addCase(removeExamBatch.rejected , (state)=>{
                 state.savingId = null;
             })
+            .addCase(fetchOverrides.pending , (state)=>{
+                state.loading = true;
+                state.error = '';
+            })
             .addCase(fetchOverrides.fulfilled , (state , action)=>{
+                state.loading = false;
                 state.overrides = action.payload.items;
                 state.overrideTotal = action.payload.total;
             })
@@ -61,6 +66,7 @@ const examAccessSlice = createSlice({
                 if(action.meta.aborted){
                     return;
                 }
+                state.loading = false;
                 state.error = action.payload ?? 'something went wrong';
             })
             .addCase(saveOverride.pending , (state)=>{
@@ -69,6 +75,7 @@ const examAccessSlice = createSlice({
             .addCase(saveOverride.fulfilled , (state , action)=>{
                 state.saving = false;
                 const isNew = !state.overrides.some((item)=>item.id===action.payload.id);
+                state.overrideTotal += isNew ? 1 : 0;
                 state.overrides = isNew ? [...state.overrides , action.payload] : state.overrides.map((item)=>item.id===action.payload.id ? action.payload : item);
             })
             .addCase(saveOverride.rejected , (state)=>{
@@ -79,6 +86,7 @@ const examAccessSlice = createSlice({
             })
             .addCase(removeOverride.fulfilled , (state , action)=>{
                 state.savingId = null;
+                state.overrideTotal -= 1;
                 state.overrides = state.overrides.filter((item)=>item.id!==action.payload);
             })
             .addCase(removeOverride.rejected , (state)=>{

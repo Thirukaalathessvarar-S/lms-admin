@@ -42,6 +42,9 @@ export default function useLeaveGuard({isDialog , isPage , hasLinks , mustHold ,
             if(!link || link.target!=='' || link.origin!==window.location.origin || event.ctrlKey || event.metaKey || !guardRef.current.mustHold()){
                 return;
             }
+            if(isPage && link.pathname===window.location.pathname){
+                return;
+            }
             event.preventDefault();
             event.stopImmediatePropagation();
             guardRef.current.onHeld(()=>navigate(`${link.pathname}${link.search}${link.hash}`));

@@ -5,6 +5,8 @@ import type {MarkingState , ReviewAnswer} from '../../../interfaces/types.ts'
 const initialState: MarkingState = {
     answers:[],
     toRerun:[],
+    rerunLoading:true,
+    rerunError:'',
     logs:[],
     logsId:'',
     loading:true,
@@ -88,7 +90,19 @@ const markingSlice = createSlice({
             .addCase(markAnswer.rejected , (state)=>{
                 state.savingId = null;
             })
+            .addCase(fetchRerunList.pending , (state)=>{
+                state.rerunLoading = true;
+                state.rerunError = '';
+            })
+            .addCase(fetchRerunList.rejected , (state , action)=>{
+                if(action.meta.aborted){
+                    return;
+                }
+                state.rerunLoading = false;
+                state.rerunError = action.payload ?? 'something went wrong';
+            })
             .addCase(fetchRerunList.fulfilled , (state , action)=>{
+                state.rerunLoading = false;
                 state.toRerun = action.payload;
             })
             .addCase(rerunAnswers.pending , (state)=>{
@@ -97,9 +111,8 @@ const markingSlice = createSlice({
             .addCase(rerunAnswers.fulfilled , (state)=>{
                 state.isRerunning = false;
             })
-            .addCase(rerunAnswers.rejected , (state , action)=>{
+            .addCase(rerunAnswers.rejected , (state)=>{
                 state.isRerunning = false;
-                state.error = action.payload ?? 'something went wrong';
             })
     },
 })

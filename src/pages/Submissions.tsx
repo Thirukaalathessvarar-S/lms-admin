@@ -1,20 +1,26 @@
-import {useEffect} from 'react'
+import {useEffect , useState} from 'react'
 import {useParams , useSearchParams} from 'react-router'
+import toast from 'react-hot-toast'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../store/store.ts'
 import {fetchAssignment , fetchSubmission , fetchSubmissions} from '../store/asyncThunk/assignmentThunk.ts'
 import {fetchStudentNames} from '../store/asyncThunk/enrollmentThunk.ts'
+import useLeaveGuard from '../hooks/UseLeaveGuard.ts'
 import usePager from '../hooks/UsePager.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
-import {formatDateTime , studentName} from '../utils/format.ts'
-import {PersonRow} from '../components/card/PersonRow.tsx'
-import {Button} from '../components/common/Button.tsx'
-import {PageHead} from '../components/common/PageHead.tsx'
-import {Pagination} from '../components/common/Pagination.tsx'
-import {Loader} from '../components/common/Loader.tsx'
-import {ErrorState} from '../components/common/ErrorState.tsx'
+import {shortTitle} from '../utils/actionLabel.ts'
+import {countWord , formatDateTime , glue , studentName} from '../utils/format.ts'
 import {EmptyState} from '../components/common/EmptyState.tsx'
+import {FailNote} from '../components/common/FailNote.tsx'
+import {LinkButton} from '../components/common/LinkButton.tsx'
+import {ListHead} from '../components/common/ListHead.tsx'
+import {Loader} from '../components/common/Loader.tsx'
+import {ConfirmModal} from '../components/modal/ConfirmModal.tsx'
+import {MarkingHead} from './marking/MarkingHead.tsx'
+import {PageFail} from './marking/PageFail.tsx'
 import {SubmissionPanel} from './marking/SubmissionPanel.tsx'
+import {WorkDesk} from './marking/WorkDesk.tsx'
+import type {GradeDraft , Submission} from '../interfaces/types.ts'
 
 const PAGE_SIZE = 20;
 
@@ -24,16 +30,22 @@ export function Submissions(){
     const [searchParams , setSearchParams] = useSearchParams();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const names = useSelector((state:RootState)=>state.enrollment.names);
-    const {detail , submissions , submissionTotal , loading , error} = useSelector((state:RootState)=>state.assignment);
-    const {page , skip , setPage} = usePager(PAGE_SIZE , submissionTotal , loading);
+    const {detail , submissions , submissionTotal , missingId , loading , error , savingId} = useSelector((state:RootState)=>state.assignment);
+    const {page , skip , setPage} = usePager(PAGE_SIZE , submissionTotal , loading , 'submissions');
+    const [drafts , setDrafts] = useState<{[id:string]:GradeDraft | undefined}>({});      // marks that are typed and not saved
+    const [leave , setLeave] = useState<(()=>void) | null>(null);
     const assignment = detail?.id===assignmentId ? detail : null;
+    const items = submissions.filter((item)=>item.assignmentId===assignmentId);
     const openId = searchParams.get('open') ?? '';
-    const opened = submissions.find((item)=>item.id===openId && item.assignmentId===assignmentId);
-    // a wide screen starts with the first student , a phone with the list
-    const shown = opened ?? submissions[0];
+    const opened = items.find((item)=>item.id===openId);
+    // a wide screen starts with the first work to mark , a phone with the list
+    const shown = openId==='' ? items.find((item)=>item.status==='submitted') ?? items[0] : opened;
+    const next = shown && shown.status!=='submitted' ? items.find((item)=>item.status==='submitted') : undefined;
     const courseId = assignment?.courseId ?? '';
     const query = {id:assignmentId , skip , limit:PAGE_SIZE , token};
-    usePageTitle('Submissions');
+    const isReady = !loading && error==='';
+    usePageTitle(`${assignment?.title ?? 'Assignment'} | Submissions`);
+    useLeaveGuard({isDialog:false , isPage:true , mustHold:()=>savingId===null && items.some(isUnsaved) , onHeld:(go)=>setLeave(()=>go)});
 
     useEffect(()=>{
         const requests = [dispatch(fetchAssignment({id:assignmentId , token})) , dispatch(fetchSubmissions(query))];
@@ -61,44 +73,51 @@ export function Submissions(){
         return ()=>{
             request.abort();
         };
-    },[loading , openId , opened , token])
+    },[loading , openId , opened?.id , token])
 
-    function handleOpen(id:string){
+    useEffect(()=>{
+        if(openId==='' || missingId!==openId){
+            return;
+        }
         const params = new URLSearchParams(searchParams);
-        if(id===''){
-            params.delete('open');
-        }
-        else{
-            params.set('open' , id);
-        }
-        setSearchParams(params);
+        params.delete('open');
+        setSearchParams(params , {replace:true});
+        toast('that work is not here any more, so the list is shown');
+    },[missingId , openId])
+
+    function isUnsaved(item:Submission){
+        const draft = drafts[item.id];
+        return draft!==undefined && (draft.marks!==String(item.marks ?? '') || draft.feedback!==(item.feedback ?? ''));
+    }
+
+    function handleRetry(){
+        dispatch(fetchAssignment({id:assignmentId , token}));
+        dispatch(fetchSubmissions(query));
     }
 
     if(!assignment && error!==''){
-        return <ErrorState message={error} onRetry={()=>dispatch(fetchAssignment({id:assignmentId , token}))}></ErrorState>
+        return <PageFail title="Assignment" reason={error} onRetry={handleRetry}></PageFail>
     }
     if(!assignment){
-        return <Loader kind="panel"></Loader>
+        return <div className="staff-page"><Loader kind="record"></Loader></div>
     }
-    const next = submissions.find((item)=>item.status==='submitted' && item.id!==shown?.id);
     return(
-        <div className="flex flex-col gap-[28px]">
-            <PageHead title={assignment.title} text={`Due ${formatDateTime(assignment.dueAt)} · ${assignment.maxMarks} marks, ${assignment.passMarks} to pass`} links={[{to:'/courses' , label:'Courses'} , {to:`/courses/${courseId}?tab=assignments` , label:'Assignments'}]}></PageHead>
-            {loading && <Loader kind="rows" count={4}></Loader>}
-            {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchSubmissions(query))}></ErrorState>}
-            {!loading && error==='' && submissions.length===0 && <EmptyState icon="fa-solid fa-inbox" title="Nobody Has Handed In Work Yet" text="It shows up here as soon as a student sends it."></EmptyState>}
-            {!loading && submissions.length > 0 &&
-                <div className="flex justify-between items-start">
-                    <div className={`w-[38%] max-lg:w-[100%] flex flex-col gap-[10px] ${opened ? 'max-lg:hidden' : ''}`}>
-                        {submissions.map((item)=><PersonRow key={item.id} name={studentName(names , item.studentId)} text={`${formatDateTime(item.submittedAt)}${item.isLate ? ', late' : ''}${item.marks===null ? '' : ` · ${item.marks} of ${assignment.maxMarks}`}`} status={item.status} isOpen={item.id===shown.id} onOpen={()=>handleOpen(item.id)}></PersonRow>)}
-                        <Pagination currentPage={page} pageSize={PAGE_SIZE} total={submissionTotal} onPage={setPage}></Pagination>
-                    </div>
-                    <div className={`w-[58%] max-lg:w-[100%] flex flex-col gap-[14px] ${opened ? '' : 'max-lg:hidden'}`}>
-                        {opened && <div className="lg:hidden"><Button label="All submissions" icon="fa-solid fa-arrow-left" variant="btn-text" onClick={()=>handleOpen('')}></Button></div>}
-                        <SubmissionPanel key={shown.id} submission={shown} assignment={assignment} name={studentName(names , shown.studentId)} onNext={next ? ()=>handleOpen(next.id) : undefined}></SubmissionPanel>
-                    </div>
-                </div>
-            }
+        <div className="staff-page lesson-page">
+            <MarkingHead title={assignment.title} links={[{to:`/courses/${courseId}?tab=assignments` , label:'Assignments'}]} facts={[{icon:'fa-solid fa-calendar' , text:`Due ${formatDateTime(assignment.dueAt)}`} , {icon:'fa-solid fa-award' , text:glue(`${assignment.maxMarks} marks, ${assignment.passMarks} to pass`)}]}></MarkingHead>
+            <section id="submissions" className="flex flex-col gap-[20px]">
+                <div className={openId==='' ? '' : 'max-lg:hidden'}><ListHead title="Submissions" count={isReady && submissionTotal > 0 ? countWord(submissionTotal , 'student') : undefined} text="Who handed in first stands first."></ListHead></div>
+                {loading && <Loader kind="list" count={4}></Loader>}
+                {!loading && error!=='' && <FailNote message="The submissions did not load." onRetry={handleRetry}></FailNote>}
+                {isReady && items.length===0 && <EmptyState icon="fa-solid fa-inbox" title="Nobody Has Handed In Work Yet" text="Work shows here as soon as a student sends it, and you get a message."><LinkButton to={`/courses/${courseId}?tab=assignments`} label="See the assignments"></LinkButton></EmptyState>}
+                {isReady && items.length > 0 &&
+                    <WorkDesk id="submission-desk" param="open" statuses={['submitted' , 'graded' , 'returned']} shownId={shown?.id ?? ''} backLabel="All submissions" page={page} total={submissionTotal} onPage={setPage} next={next && {id:next.id , label:`Mark next: ${shortTitle(studentName(names , next.studentId))}` , isMain:shown?.status==='returned' && !isUnsaved(shown)}}
+                        rows={items.map((item)=>({id:item.id , name:studentName(names , item.studentId) , status:item.status , isUnsaved:isUnsaved(item) , facts:[{icon:item.isLate ? 'fa-solid fa-clock' : 'fa-solid fa-calendar' , text:`${formatDateTime(item.submittedAt)}${item.isLate ? ', late' : ''}`} , ...(item.marks===null ? [] : [{icon:'fa-solid fa-award' , text:glue(`${item.marks} of ${assignment.maxMarks}`)}])]}))}>
+                        {!shown && <Loader kind="form" count={3}></Loader>}
+                        {shown && <SubmissionPanel key={shown.id} submission={shown} assignment={assignment} name={studentName(names , shown.studentId)} draft={drafts[shown.id]} isUnsaved={isUnsaved(shown)} onDraft={(draft)=>setDrafts((prev)=>({...prev , [shown.id]:draft}))}></SubmissionPanel>}
+                    </WorkDesk>
+                }
+            </section>
+            {leave && <ConfirmModal icon="fa-pen" title="Discard Your Marks?" text="Marks or feedback you typed here are not saved yet." label="Discard" actionIcon="fa-solid fa-trash" variant="btn btn-error" action={leave} onClose={()=>setLeave(null)}></ConfirmModal>}
         </div>
     )
 }

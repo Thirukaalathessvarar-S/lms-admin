@@ -9,6 +9,7 @@ const initialState: AssignmentState = {
     detail:null,
     submissions:[],
     submissionTotal:0,
+    missingId:'',
     loading:true,
     error:'',
     saving:false,
@@ -82,12 +83,18 @@ const assignmentSlice = createSlice({
                 const isListed = state.submissions.some((item)=>item.id===action.payload.id);
                 state.submissions = isListed ? state.submissions.map((item)=>item.id===action.payload.id ? action.payload : item) : [action.payload , ...state.submissions];
             })
+            .addCase(fetchSubmission.rejected , (state , action)=>{
+                state.missingId = action.meta.aborted ? '' : action.meta.arg.id;
+            })
             .addCase(gradeSubmission.pending , (state , action)=>{
                 state.savingId = action.meta.arg.submissionId;
             })
             .addMatcher(isFulfilled(gradeSubmission , returnSubmission) , (state , action)=>{
                 state.savingId = null;
                 state.submissions = state.submissions.map((item)=>item.id===action.payload.id ? action.payload : item);
+            })
+            .addMatcher(isPending(fetchSubmission) , (state)=>{
+                state.missingId = '';
             })
             .addMatcher(isRejected(gradeSubmission) , (state)=>{
                 state.savingId = null;

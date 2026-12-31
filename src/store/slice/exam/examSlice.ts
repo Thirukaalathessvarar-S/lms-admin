@@ -9,6 +9,7 @@ const initialState: ExamState = {
     deleted:[],
     detail:null,
     attempt:null,
+    attemptError:'',
     courseIds:{},
     attempts:[],
     attemptTotal:0,
@@ -82,7 +83,7 @@ const examSlice = createSlice({
                 state.error = action.payload ?? 'something went wrong';
             })
             .addCase(fetchExamAttempt.pending , (state , action)=>{
-                state.error = '';
+                state.attemptError = '';
                 if(state.attempt?.id!==action.meta.arg.id){
                     state.attempt = null;
                 }
@@ -95,7 +96,13 @@ const examSlice = createSlice({
                 if(action.meta.aborted){
                     return;
                 }
-                state.error = action.payload ?? 'something went wrong';
+                state.attemptError = action.payload ?? 'something went wrong';
+            })
+            // looked up and not found , the page then says so
+            .addCase(findExamCourse.rejected , (state , action)=>{
+                if(!action.meta.aborted){
+                    state.courseIds[action.meta.arg.id] = '';
+                }
             })
             .addCase(findExamCourse.fulfilled , (state , action)=>{
                 state.courseIds[action.meta.arg.id] = action.payload;

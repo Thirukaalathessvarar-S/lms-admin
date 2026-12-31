@@ -1,37 +1,44 @@
-import {useEffect , useState} from 'react'
+import {useEffect} from 'react'
 import toast from 'react-hot-toast'
 import {useSearchParams} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
-import {fetchExamAttempt , fetchExamAttempts , publishResults} from '../../store/asyncThunk/examThunk.ts'
+import {fetchExamAttempt , fetchExamAttempts , publishAttempt , publishResults} from '../../store/asyncThunk/examThunk.ts'
+import useAsk from '../../hooks/UseAsk.ts'
 import usePager from '../../hooks/UsePager.ts'
+import {answerAsks} from '../../constants/courseAsks.ts'
+import {failLine} from '../../utils/failLine.ts'
+import {shortTitle} from '../../utils/actionLabel.ts'
 import {countWord , formatDateTime , studentName} from '../../utils/format.ts'
-import {PersonRow} from '../../components/card/PersonRow.tsx'
 import {Button} from '../../components/common/Button.tsx'
-import {Pagination} from '../../components/common/Pagination.tsx'
-import {SectionHead} from '../../components/common/SectionHead.tsx'
-import {Loader} from '../../components/common/Loader.tsx'
-import {ErrorState} from '../../components/common/ErrorState.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
+import {FailNote} from '../../components/common/FailNote.tsx'
+import {ListHead} from '../../components/common/ListHead.tsx'
+import {Loader} from '../../components/common/Loader.tsx'
 import {ConfirmModal} from '../../components/modal/ConfirmModal.tsx'
+import {AnswerAsk} from './AnswerAsk.tsx'
 import {AttemptPanel} from './AttemptPanel.tsx'
+import {WorkDesk} from './WorkDesk.tsx'
 import type {ExamProps} from '../../interfaces/types.ts'
 
 const PAGE_SIZE = 20;
 
 export function ExamAttempts({examId} : ExamProps){
     const dispatch = useDispatch<AppDispatch>();
-    const [searchParams , setSearchParams] = useSearchParams();
+    const [searchParams] = useSearchParams();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const names = useSelector((state:RootState)=>state.enrollment.names);
-    const {attempts , attemptTotal , attempt , loading , error , saving} = useSelector((state:RootState)=>state.exam);
-    const {page , skip , setPage} = usePager(PAGE_SIZE , attemptTotal , loading);
-    const [isConfirming , setConfirming] = useState<boolean>(false);
+    const {attempts , attemptTotal , attempt , attemptError , loading , error} = useSelector((state:RootState)=>state.exam);
+    const {page , skip , setPage} = usePager(PAGE_SIZE , attemptTotal , loading , 'exam-attempts');
     const openId = searchParams.get('attempt') ?? '';
-    // a wide screen starts with the first student , a phone with the list
-    const shownId = openId!=='' ? openId : loading ? '' : attempts[0]?.id ?? '';
+    const isReady = !loading && error==='';
+    const waiting = attempts.filter((item)=>item.status==='submitted' || item.status==='graded');
+    // a wide screen starts with the first student who waits , a phone with the list
+    const shownId = openId!=='' ? openId : loading ? '' : waiting[0]?.id ?? attempts[0]?.id ?? '';
     const opened = attempt?.id===shownId ? attempt : null;
+    const next = waiting.find((item)=>item.id!==shownId);
     const query = {id:examId , skip , limit:PAGE_SIZE , token};
+    const {ask , askItem , openAsk , closeAsk} = useAsk(isReady && (opened!==null || attempts.length===0) , (name , id)=>name==='send-results' || (name==='send-result' && id===opened?.id) || (answerAsks.includes(name) && Boolean(opened?.answers?.some((answer)=>answer.id===id))));
 
     useEffect(()=>{
         const request = dispatch(fetchExamAttempts(query));
@@ -50,55 +57,51 @@ export function ExamAttempts({examId} : ExamProps){
         };
     },[shownId , token])
 
-    function handleOpen(id:string){
-        const params = new URLSearchParams(searchParams);
-        if(id===''){
-            params.delete('attempt');
+    async function handleSend(){
+        try{
+            await dispatch(publishAttempt({id:askItem , token})).unwrap();
+            toast.success(`${studentName(names , opened?.studentId ?? '')} can see the result now`);
+            closeAsk();
+            return '';
         }
-        else{
-            params.set('attempt' , id);
+        catch(err){
+            return failLine('The result is not sent' , err , 'Send result');
         }
-        setSearchParams(params);
     }
 
-    async function handlePublish(){
+    async function handleSendAll(){
         try{
             const {publishedCount , waitingCount} = await dispatch(publishResults({id:examId , token})).unwrap();
             toast.success(`${countWord(publishedCount , 'result')} sent${waitingCount > 0 ? `, ${waitingCount} still open` : ''}`);
+            closeAsk();
         }
         catch(err){
-            toast.error(typeof err==='string' ? err : 'could not send the results');
+            return failLine('The results are not sent' , err , 'Send results');
         }
         dispatch(fetchExamAttempts(query));
         if(shownId!==''){
             dispatch(fetchExamAttempt({id:shownId , token}));
         }
+        return '';
     }
 
-    if(loading && attempts.length===0){
-        return <Loader kind="rows" count={4}></Loader>
-    }
-    if(!loading && error!==''){
-        return <ErrorState message={error} onRetry={()=>dispatch(fetchExamAttempts(query))}></ErrorState>
-    }
-    if(!loading && attempts.length===0){
-        return <EmptyState icon="fa-solid fa-graduation-cap" title="No Attempts Yet" text="They show up here as soon as a student starts the exam."></EmptyState>
-    }
     return(
-        <section id="exam-attempts">
-            <SectionHead title="Attempts" text="Students see their result only after you send it."><Button label="Send all ready results" icon="fa-solid fa-paper-plane" variant="btn-secondary" isLoading={saving} onClick={()=>setConfirming(true)}></Button></SectionHead>
-            <div className="flex justify-between items-start">
-                <div className={`w-[38%] max-lg:w-[100%] flex flex-col gap-[10px] ${openId==='' ? '' : 'max-lg:hidden'}`}>
-                    {attempts.map((item)=><PersonRow key={item.id} name={studentName(names , item.studentId)} text={`${formatDateTime(item.submittedAt ?? item.startedAt)}${item.scorePercent===null ? '' : ` · ${item.scorePercent}%`}`} status={item.status} isOpen={item.id===shownId} onOpen={()=>handleOpen(item.id)}></PersonRow>)}
-                    <Pagination currentPage={page} pageSize={PAGE_SIZE} total={attemptTotal} onPage={setPage}></Pagination>
-                </div>
-                <div className={`w-[58%] max-lg:w-[100%] flex flex-col gap-[16px] ${openId==='' ? 'max-lg:hidden' : ''}`}>
-                    {openId!=='' && <div className="lg:hidden"><Button label="All attempts" icon="fa-solid fa-arrow-left" variant="btn-text" onClick={()=>handleOpen('')}></Button></div>}
-                    {!opened && <Loader kind="rows" count={2}></Loader>}
-                    {opened && <AttemptPanel attempt={opened} name={studentName(names , opened.studentId)}></AttemptPanel>}
-                </div>
-            </div>
-            {isConfirming && <ConfirmModal icon="fa-paper-plane" title="Send All Ready Results?" text="Every student whose exam is fully marked gets the result now. This cannot be undone." label="Send results" action={handlePublish} onClose={()=>setConfirming(false)}></ConfirmModal>}
+        <section id="exam-attempts" className="flex flex-col gap-[20px]">
+            <div className={openId==='' ? '' : 'max-lg:hidden'}><ListHead title="Attempts" count={isReady && attemptTotal > 0 ? countWord(attemptTotal , 'attempt') : undefined}>{isReady && waiting.length > 0 && <Button label="Send all ready results" icon="fa-solid fa-paper-plane" variant="btn-line" onClick={()=>openAsk('send-results')}></Button>}</ListHead></div>
+            {loading && attempts.length===0 && <Loader kind="list" count={4}></Loader>}
+            {!loading && error!=='' && <FailNote message="The attempts did not load." onRetry={()=>dispatch(fetchExamAttempts(query))}></FailNote>}
+            {isReady && attempts.length===0 && <EmptyState icon="fa-solid fa-graduation-cap" title="No Attempts Yet" text="They show here as soon as a student starts the exam."></EmptyState>}
+            {error==='' && attempts.length > 0 &&
+                <WorkDesk id="attempt-desk" param="attempt" statuses={['in_progress' , 'submitted' , 'graded' , 'published']} shownId={shownId} backLabel="All attempts" page={page} total={attemptTotal} onPage={setPage} next={next && opened ? {id:next.id , label:`Next to finish: ${shortTitle(studentName(names , next.studentId))}` , isMain:opened.status==='published'} : undefined}
+                    rows={attempts.map((item)=>({id:item.id , name:studentName(names , item.studentId) , status:item.status , facts:[{icon:'fa-solid fa-calendar' , text:formatDateTime(item.submittedAt ?? item.startedAt)} , ...(item.scorePercent===null ? [] : [{icon:'fa-solid fa-award' , text:`${item.scorePercent}%`}])]}))}>
+                    {!opened && attemptError==='' && <Loader kind="form" count={4}></Loader>}
+                    {!opened && attemptError!=='' && <FailNote message="The answers did not load." onRetry={()=>dispatch(fetchExamAttempt({id:shownId , token}))}></FailNote>}
+                    {opened && <AttemptPanel key={opened.id} attempt={opened} name={studentName(names , opened.studentId)} onAsk={openAsk}></AttemptPanel>}
+                </WorkDesk>
+            }
+            <AnswerAsk key={`${ask}-${askItem}`} kind="exam" ask={ask} answer={opened?.answers?.find((answer)=>answer.id===askItem)} onClose={closeAsk}></AnswerAsk>
+            {ask==='send-result' && opened?.id===askItem && <ConfirmModal icon="fa-paper-plane" title="Send This Result?" text={`${studentName(names , opened.studentId)} sees the score and your feedback now. After that the marks can no longer be changed.`} label="Send result" actionIcon="fa-solid fa-paper-plane" run={handleSend} onClose={closeAsk}></ConfirmModal>}
+            {ask==='send-results' && <ConfirmModal icon="fa-paper-plane" title="Send All Ready Results?" text="Every student whose exam is fully marked gets the result now. This cannot be undone." label="Send results" actionIcon="fa-solid fa-paper-plane" run={handleSendAll} onClose={closeAsk}></ConfirmModal>}
         </section>
     )
 }

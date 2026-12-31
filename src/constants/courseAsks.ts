@@ -3,3 +3,6 @@ export const headAsks = ['edit-course' , 'send-course' , 'approve-course' , 'pub
 
 // these fill the page instead of opening over it
 export const formTitles: {[ask:string]:string} = {'new-quiz':'New Quiz' , 'edit-quiz':'Edit Quiz' , 'new-exam':'New Exam' , 'edit-exam':'Edit Exam'};
+
+// the dialogs of one answer
+export const answerAsks = ['mark' , 'suggest' , 'apply'];

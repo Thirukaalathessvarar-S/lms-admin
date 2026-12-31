@@ -68,6 +68,7 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 
 ## Found and fixed
 
+- Class dates: a typed date was not read when another field was clicked while the calendar was open (fixed with the exam pages).
 - Changing a live class was refused before its start: the API keeps the meeting link back until then, and the form asked for it again. An empty field now keeps the saved link and says so.
 
 ## Colour pairs

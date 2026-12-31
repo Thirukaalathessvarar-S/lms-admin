@@ -7,6 +7,7 @@ const initialState: QuizState = {
     items:[],
     detail:null,
     attempt:null,
+    attemptError:'',
     attempts:[],
     attemptTotal:0,
     loading:true,
@@ -76,7 +77,7 @@ const quizSlice = createSlice({
                 state.error = action.payload ?? 'something went wrong';
             })
             .addCase(fetchQuizAttempt.pending , (state , action)=>{
-                state.error = '';
+                state.attemptError = '';
                 if(state.attempt?.id!==action.meta.arg.id){
                     state.attempt = null;
                 }
@@ -89,7 +90,7 @@ const quizSlice = createSlice({
                 if(action.meta.aborted){
                     return;
                 }
-                state.error = action.payload ?? 'something went wrong';
+                state.attemptError = action.payload ?? 'something went wrong';
             })
             .addMatcher(isPending(saveQuiz) , (state)=>{
                 state.saving = true;

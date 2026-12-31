@@ -6,12 +6,13 @@ import type {AppDispatch , RootState} from '../../store/store.ts'
 import {saveOverride} from '../../store/asyncThunk/examAccessThunk.ts'
 import {overrideSchema} from '../../validation/questionSchema.ts'
 import {collectErrors} from '../../utils/collectErrors.ts'
+import {failLine} from '../../utils/failLine.ts'
 import {studentName} from '../../utils/format.ts'
-import {Modal} from './Modal.tsx'
+import {dateProblem} from '../../utils/readDate.ts'
+import {FormModal} from './FormModal.tsx'
 import {Input} from '../common/Input.tsx'
 import {DateInput} from '../common/DateInput.tsx'
 import {SearchSelect} from '../common/SearchSelect.tsx'
-import {Button} from '../common/Button.tsx'
 import {ErrorText} from '../common/ErrorText.tsx'
 import type {OverrideErrors , OverrideField , OverrideModalProps , OverrideValues} from '../../interfaces/types.ts'
 
@@ -20,7 +21,7 @@ export function OverrideModal({examId , override , onClose} : OverrideModalProps
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const names = useSelector((state:RootState)=>state.enrollment.names);
-    const saving = useSelector((state:RootState)=>state.examAccess.saving);
+    const saveLabel = override ? 'Save extra time' : 'Give extra time';
     const [extendedUntil , setExtendedUntil] = useState<string>(override?.extendedUntil ?? '');
     const [errors , setErrors] = useState<OverrideErrors>({});
 
@@ -32,6 +33,10 @@ export function OverrideModal({examId , override , onClose} : OverrideModalProps
         const data = Object.fromEntries(new FormData(formElement));
         const studentId = String(data.studentId ?? '');
         const stateErrors: OverrideErrors = !override && studentId==='' ? {studentId:'Student is required'} : {};
+        const untilError = extendedUntil==='' ? '' : dateProblem('Stays open until' , extendedUntil , true);
+        if(untilError!==''){
+            stateErrors.until = untilError;
+        }
         try{
             const values: OverrideValues = await overrideSchema.validate(data , {abortEarly:false});
             if(values.extraMinutes===0 && values.extraAttempts===0 && extendedUntil===''){
@@ -39,39 +44,34 @@ export function OverrideModal({examId , override , onClose} : OverrideModalProps
             }
             if(Object.keys(stateErrors).length > 0){
                 setErrors(stateErrors);
-                return;
+                return '';
             }
             setErrors({});
             const body = {extraSeconds:values.extraMinutes * 60 , extendedUntil:extendedUntil || null , extraAttempts:values.extraAttempts , reason:values.reason};
             await dispatch(saveOverride({examId , id:override?.id , body:override ? body : {...body , studentId} , token})).unwrap();
             toast.success(override ? 'extra time changed' : 'extra time given');
             onClose();
+            return '';
         }
         catch(err){
             if(err instanceof yup.ValidationError){
                 setErrors({...collectErrors(err) , ...stateErrors});
-                return;
+                return '';
             }
-            toast.error(typeof err==='string' ? err : 'could not save the extra time');
+            return failLine('The extra time is not saved' , err , saveLabel);
         }
     }
 
     return(
-        <Modal title={override ? 'Edit Extra Time' : 'Give Extra Time'} onClose={onClose}>
-            <form noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="flex flex-col gap-[18px]">
-                {override ? <p>For {studentName(names , override.studentId)}</p> : <SearchSelect label="Student" name="studentId" options={Object.entries(names).map(([value , label])=>({value , label}))} placeholder="Type a name" isRequired={true} error={errors.studentId} onChange={()=>clearError('studentId')}></SearchSelect>}
-                <div className="flex justify-between items-start">
-                    <div className="w-[47%]"><Input label="Extra minutes" name="extraMinutes" inputMode="numeric" defaultValue={override ? Math.round(override.extraSeconds / 60) : 0} isRequired={true} error={errors.extraMinutes} onChange={()=>clearError('extraMinutes')}></Input></div>
-                    <div className="w-[47%]"><Input label="Extra attempts" name="extraAttempts" inputMode="numeric" defaultValue={override?.extraAttempts ?? 0} isRequired={true} error={errors.extraAttempts} onChange={()=>clearError('extraAttempts')}></Input></div>
-                </div>
-                <DateInput label="Stays open until" value={extendedUntil} hasTime={true} onChange={(value)=>{setExtendedUntil(value);clearError('extra')}}></DateInput>
-                <ErrorText message={errors.extra}></ErrorText>
-                <Input label="Reason" name="reason" placeholder="Ill on the exam day" defaultValue={override?.reason} isRequired={true} isTextarea={true} error={errors.reason} onChange={()=>clearError('reason')}></Input>
-                <div className="flex flex-wrap justify-end gap-[12px]">
-                    <Button label="Cancel" variant="btn-quiet" onClick={onClose}></Button>
-                    <Button label="Save" type="submit" isLoading={saving}></Button>
-                </div>
-            </form>
-        </Modal>
+        <FormModal title={override ? 'Edit Extra Time' : 'Give Extra Time'} saveLabel={saveLabel} isChanged={extendedUntil!==(override?.extendedUntil ?? '')} problems={[errors.studentId ?? '' , errors.extraMinutes ?? '' , errors.extraAttempts ?? '' , errors.until ?? '' , errors.extra ?? '' , errors.reason ?? '']} onSubmit={handleSubmit} onClose={onClose}>
+            {override ? <p className="wrap-anywhere">For {studentName(names , override.studentId)}</p> : <SearchSelect label="Student" name="studentId" options={Object.entries(names).map(([value , label])=>({value , label}))} placeholder="Type a name" isRequired={true} error={errors.studentId} onChange={()=>clearError('studentId')}></SearchSelect>}
+            <div className="flex justify-between items-start">
+                <div className="w-[47%]"><Input label="Extra minutes" name="extraMinutes" inputMode="numeric" defaultValue={override ? Math.round(override.extraSeconds / 60) : 0} isRequired={true} error={errors.extraMinutes} onChange={()=>clearError('extraMinutes')}></Input></div>
+                <div className="w-[47%]"><Input label="Extra attempts" name="extraAttempts" inputMode="numeric" defaultValue={override?.extraAttempts ?? 0} isRequired={true} error={errors.extraAttempts} onChange={()=>clearError('extraAttempts')}></Input></div>
+            </div>
+            <div className="w-[62%] max-sm:w-[100%]"><DateInput label="Stays open until" value={extendedUntil} hasTime={true} isTyped={true} error={errors.until} onChange={(value)=>{setExtendedUntil(value);clearError('until')}}></DateInput></div>
+            <ErrorText message={errors.extra}></ErrorText>
+            <Input label="Reason" name="reason" placeholder="Ill on the exam day" defaultValue={override?.reason} isRequired={true} isTextarea={true} error={errors.reason} onChange={()=>clearError('reason')}></Input>
+        </FormModal>
     )
 }

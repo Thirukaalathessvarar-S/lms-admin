@@ -489,6 +489,7 @@ export type QuizState = {
     items:Quiz[];
     detail:Quiz | null;                 // one quiz with its questions , for editing
     attempt:QuizAttempt | null;
+    attemptError:string;
     attempts:QuizAttempt[];
     attemptTotal:number;
     loading:boolean;
@@ -564,6 +565,7 @@ export type AssignmentState = {
     detail:Assignment | null;
     submissions:Submission[];
     submissionTotal:number;
+    missingId:string;                   // a link asked for this work , it did not load
     loading:boolean;
     error:string;
     saving:boolean;
@@ -655,6 +657,7 @@ export type ExamState = {
     deleted:Exam[];
     detail:Exam | null;         // one exam with its pool , for editing
     attempt:ExamAttempt | null;
+    attemptError:string;
     courseIds:{[examId:string]:string};     // looked up for links without a course
     attempts:ExamAttempt[];
     attemptTotal:number;
@@ -985,6 +988,8 @@ export type CodeSelection = 'random' | 'passed_all' | 'flagged'
 export type MarkingState = {
     answers:ReviewAnswer[];             // the code answers picked for a check
     toRerun:ReviewAnswer[];
+    rerunLoading:boolean;
+    rerunError:string;
     logs:PenaltyLog[];
     logsId:string;                      // the answer whose history is shown
     loading:boolean;
@@ -1294,6 +1299,7 @@ export type OverrideValues = {
 }
 
 export type OverrideErrors = {
+    until?:string;
     studentId?:string;
     extraMinutes?:string;
     extraAttempts?:string;
@@ -1301,7 +1307,7 @@ export type OverrideErrors = {
     reason?:string;
 }
 
-export type OverrideField = 'studentId' | 'extra' | 'extraMinutes' | 'extraAttempts' | 'reason'
+export type OverrideField = 'until' | 'studentId' | 'extra' | 'extraMinutes' | 'extraAttempts' | 'reason'
 
 export type BatchValues = {
     name:string;
@@ -1588,6 +1594,20 @@ export type ReviewAnswerCardProps = {
     name?:string;                       // the student , in a list of many
     pickText?:string;                   // what was picked , the api names no options to the staff
     isClosed?:boolean;                  // the result is out , only an admin's penalty can change it
+    number?:number;                     // its place in one student's attempt
+    onAsk:(ask:string , item:string)=>void;
+}
+
+export type AnswerAskProps = {
+    kind:AnswerKind;
+    ask:string;
+    answer?:ReviewAnswer;
+    onClose:()=>void;
+}
+
+export type RerunPanelProps = {
+    examId:string;
+    onDone:()=>void;
 }
 
 export type PenaltyModalProps = {
@@ -1971,19 +1991,67 @@ export type LessonFormProps = {
     nextOrder:number;
 }
 
-export type PersonRowProps = {
+// one student's work in the list of a marking page
+export type WorkRow = {
+    id:string;
     name:string;
-    text:string;
     status:string;
+    facts:RowFact[];
+    isUnsaved?:boolean;                 // marks are typed and not saved
+}
+
+export type PersonRowProps = {
+    row:WorkRow;
+    to:string;
     isOpen:boolean;
-    onOpen:()=>void;
+    isPicked:boolean;                   // false = open because it is the first , a phone shows only the list then
+}
+
+export type NextWork = {
+    id:string;
+    label:string;
+    isMain?:boolean;                    // the open work is done , this is the next step
+}
+
+export type WorkDeskProps = {
+    id:string;
+    param:string;                       // the open work in the address
+    rows:WorkRow[];
+    statuses:string[];
+    shownId:string;
+    next?:NextWork;
+    backLabel:string;
+    page:number;
+    total:number;
+    onPage:(page:number)=>void;
+    children:React.ReactNode;           // the open work
+}
+
+export type MarkingHeadProps = {
+    title:string;
+    links:NavLink[];
+    facts:RowFact[];
+}
+
+export type PageFailProps = {
+    title:string;
+    reason:string;
+    onRetry:()=>void;
+}
+
+// marks as they are typed
+export type GradeDraft = {
+    marks:string;
+    feedback:string;
 }
 
 export type SubmissionPanelProps = {
     submission:Submission;
     assignment:Assignment;
     name:string;
-    onNext?:()=>void;                   // another one still waits
+    draft?:GradeDraft;
+    isUnsaved:boolean;
+    onDraft:(draft:GradeDraft | undefined)=>void;
 }
 
 export type AnswerNotesProps = {
@@ -2011,6 +2079,7 @@ export type ExamTimesProps = {
 export type AttemptPanelProps = {
     attempt:ExamAttempt;
     name:string;
+    onAsk:(ask:string , item:string)=>void;
 }
 
 export type BatchTimeErrors = {

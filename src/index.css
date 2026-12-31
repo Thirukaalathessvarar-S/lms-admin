@@ -3600,6 +3600,29 @@ body:has(.form-busy) .form-busy .btn-line {
 .staff-page .side-tab-active::before {
     @apply bg-(color:--on-dark);
 }
+.staff-page .side-tab-active .card-title,
+.staff-page .side-tab-active .meta-line,
+.staff-page .side-tab-active .meta-icon {
+    color:var(--on-dark);
+}
+.staff-page .side-tab-active .avatar {
+    @apply
+    border-[2px]
+    border-(color:--on-dark);
+}
+.staff-page .side-tab-active .badge-slate {
+    @apply border-(color:--on-dark);
+}
+/* a phone shows the list alone , so no row looks open there */
+@media (max-width:1023px){
+    .staff-page .side-tab-start { padding:12px 8px; background:none; color:var(--headline); }
+    .staff-page .side-tab-start::before { display:none; }
+    .staff-page .side-tab-start .avatar { border:0px; }
+    .staff-page .side-tab-start .badge-slate { border-color:transparent; }
+    .staff-page .side-tab-start .card-title { color:var(--headline); }
+    .staff-page .side-tab-start .meta-line { color:var(--paragraph); }
+    .staff-page .side-tab-start .meta-icon { color:var(--teak); }
+}
 .list-head {
     @apply
     flex

@@ -47,9 +47,9 @@ export function DateInput({label , value , hasTime = false , isRequired , isType
         )
     }
     return(
-        <div onKeyDownCapture={(event)=>{if(event.key==='Enter' && typed!==null){event.preventDefault();event.stopPropagation();handleRead()}}} onKeyDown={(event)=>{if(event.key==='Escape' && isOpen){event.stopPropagation()}}}>
+        <div onBlur={handleRead} onKeyDownCapture={(event)=>{if(event.key==='Enter' && typed!==null){event.preventDefault();event.stopPropagation();handleRead()}}} onKeyDown={(event)=>{if(event.key==='Escape' && isOpen){event.stopPropagation()}}}>
             <span className="block label mb-[6px]">{label}{isRequired && ' *'}</span>
-            <DatePicker selected={value && !isBad ? new Date(value) : null} value={typed ?? dateText(value , hasTime)} onChange={handlePick} onChangeRaw={(event)=>{if(event){event.preventDefault();handleType((event.target as HTMLInputElement).value)}}} onBlur={handleRead} onCalendarOpen={()=>setOpen(true)} onCalendarClose={()=>setOpen(false)} timeFormat="h:mm aaa" showTimeSelect={hasTime} timeIntervals={15} timeCaption="Time" dateFormat={hasTime ? 'd MMM yyyy, h:mm aaa' : 'd MMM yyyy'} placeholderText={hasTime ? 'Date and time' : 'Pick a date'} popperProps={{strategy:'fixed'}} autoComplete="off" className={`input ${message ? 'input-error' : ''}`}></DatePicker>
+            <DatePicker selected={value && !isBad ? new Date(value) : null} value={typed ?? dateText(value , hasTime)} onChange={handlePick} onChangeRaw={(event)=>{if(event){event.preventDefault();handleType((event.target as HTMLInputElement).value)}}} onCalendarOpen={()=>setOpen(true)} onCalendarClose={()=>setOpen(false)} timeFormat="h:mm aaa" showTimeSelect={hasTime} timeIntervals={15} timeCaption="Time" dateFormat={hasTime ? 'd MMM yyyy, h:mm aaa' : 'd MMM yyyy'} placeholderText={hasTime ? 'Date and time' : 'Pick a date'} popperProps={{strategy:'fixed'}} autoComplete="off" className={`input ${message ? 'input-error' : ''}`}></DatePicker>
             <ErrorText message={message}></ErrorText>
         </div>
     )
