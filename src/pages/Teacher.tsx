@@ -5,7 +5,9 @@ import type {AppDispatch , RootState} from '../store/store.ts'
 import {fetchTeacher} from '../store/asyncThunk/publicThunk.ts'
 import {countWord} from '../utils/format.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
+import {hasRole} from '../utils/roles.ts'
 import {Avatar} from '../components/common/Avatar.tsx'
+import {Breadcrumb} from '../components/common/Breadcrumb.tsx'
 import {Rating} from '../components/common/Rating.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {ErrorState} from '../components/common/ErrorState.tsx'
@@ -16,6 +18,7 @@ export function Teacher(){
     const {teacherId} = useParams();
     const dispatch = useDispatch<AppDispatch>();
     const {teacher , error} = useSelector((state:RootState)=>state.public);
+    const isStaff = useSelector((state:RootState)=>hasRole(state.auth.user?.role , 'teacher'));
     usePageTitle(teacher?.name ?? 'Teacher');
 
     useEffect(()=>{
@@ -32,6 +35,7 @@ export function Teacher(){
                 {!teacher && error==='' && <><Loader kind="rows" count={1}></Loader><Loader kind="cards"></Loader></>}
                 {teacher &&
                     <>
+                        {isStaff && <Breadcrumb links={[{to:'/courses' , label:'Courses'}]} current={teacher.name}></Breadcrumb>}
                         <div className="flex max-lg:flex-col justify-between items-start gap-y-[24px]">
                             <div className="w-[58%] max-lg:w-[100%] flex max-sm:flex-col items-start gap-[20px]">
                                 <Avatar name={teacher.name} url={teacher.avatarUrl} isLarge={true}></Avatar>

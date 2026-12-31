@@ -6,8 +6,10 @@ export function NoAccess(){
     usePageTitle('No access');
 
     return(
-        <EmptyState icon="fa-solid fa-lock" title="You Cannot Open This Page" text="It is only for admins. Ask an admin if you need something from it.">
-            <LinkButton to="/" label="Back to the dashboard"></LinkButton>
-        </EmptyState>
+        <div className="staff-page">
+            <EmptyState icon="fa-solid fa-lock" title="You Cannot Open This Page" text="It is only for admins. Ask an admin if you need something from it.">
+                <LinkButton to="/" label="Back to the dashboard"></LinkButton>
+            </EmptyState>
+        </div>
     )
 }

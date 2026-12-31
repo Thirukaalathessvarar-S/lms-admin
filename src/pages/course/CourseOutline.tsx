@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
+import useAsk from '../../hooks/UseAsk.ts'
 import {countWord , formatLength} from '../../utils/format.ts'
 import {groupBySection} from '../../utils/sections.ts'
 import {shortTitle} from '../../utils/actionLabel.ts'
@@ -14,8 +15,8 @@ const SHORT_LIST = 8;
 
 export function CourseOutline(){
     const lessons = useSelector((state:RootState)=>state.public.lessons);
-    const [previewId , setPreviewId] = useState<string>('');
     const [isLong , setLong] = useState<boolean>(false);
+    const {ask , askItem , openAsk , closeAsk} = useAsk(lessons.length > 0 , (name , id)=>name==='preview' && lessons.some((lesson)=>lesson.id===id));
     const shown = isLong ? lessons : lessons.slice(0 , SHORT_LIST);
 
     function sectionText(name:string){
@@ -40,14 +41,14 @@ export function CourseOutline(){
                             <span className="icon-box"><i className={lesson.type==='live' ? 'fa-solid fa-video' : 'fa-solid fa-circle-play'}></i></span>
                             <div className="list-body">
                                 <div className="list-text"><p className="card-title">{lesson.title}</p><p className="small-text">{lessonText(lesson)}</p></div>
-                                {lesson.isFreePreview && lesson.type!=='live' && <div className="list-action"><Button label={`Preview ${shortTitle(lesson.title)}`} icon="fa-solid fa-play" variant="btn-line" onClick={()=>setPreviewId(lesson.id)}></Button></div>}
+                                {lesson.isFreePreview && lesson.type!=='live' && <div className="list-action"><Button label={`Preview ${shortTitle(lesson.title)}`} icon="fa-solid fa-play" variant="btn-line" onClick={()=>openAsk('preview' , lesson.id)}></Button></div>}
                             </div>
                         </div>
                     ))}
                 </div>
             ))}
             {lessons.length > SHORT_LIST && <div><Button label={isLong ? 'Show fewer lessons' : `Show all ${countWord(lessons.length , 'lesson')}`} icon={isLong ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'} variant="tap-link" onClick={()=>setLong(!isLong)}></Button></div>}
-            {previewId!=='' && <PreviewModal lessonId={previewId} onClose={()=>setPreviewId('')}></PreviewModal>}
+            {ask==='preview' && lessons.some((lesson)=>lesson.id===askItem) && <PreviewModal lessonId={askItem} onClose={closeAsk}></PreviewModal>}
         </div>
     )
 }

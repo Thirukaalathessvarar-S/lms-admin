@@ -14,7 +14,7 @@ export function SideMenu({onPick} : SideMenuProps){
     const waiting = useSelector((state:RootState)=>state.course.waiting);
     const isAdmin = hasRole(user?.role , 'admin');
     const waitingCount = waiting.courses + waiting.changes + waiting.reviews + waiting.testimonials;
-    const isCoursePage = ['/exams/' , '/quizzes/' , '/assignments/'].some((start)=>pathname.startsWith(start));     // work of a course , outside /courses
+    const isCoursePage = ['/exams/' , '/quizzes/' , '/assignments/' , '/course-page/' , '/teachers/'].some((start)=>pathname.startsWith(start));     // work of a course , outside /courses
     const menu = user?.role==='student' ? studentSidebarLinks : sidebarLinks;
     const links = menu.filter((link)=>hasRole(user?.role , link.minimum));
     const groups = ['Work' , 'Learn' , 'People' , 'Account'].filter((group)=>links.some((link)=>link.group===group));

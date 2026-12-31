@@ -14,6 +14,11 @@ export function publicLink(path:string){
     return `${PUBLIC_URL}${path}`;
 }
 
+// staff open the student's course page under its own path , /courses/... is where they work on it
+export function coursePagePath(role:string | undefined , slug:string){
+    return role===undefined || role==='student' ? `/courses/${slug}` : `/course-page/${slug}`;
+}
+
 export function registerPath(path:string){
     return `/register?next=${encodeURIComponent(path)}`;
 }
