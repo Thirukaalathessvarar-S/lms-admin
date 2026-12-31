@@ -2551,6 +2551,11 @@ body .toast {
     color:var(--paragraph);
 }
 
+/* the full list has room for the day and the hour too */
+.news-page .notice-time .small-text {
+    display:inline;
+}
+
 /* course page */
 .buy-card {
     @apply
@@ -3241,6 +3246,13 @@ body:has(.staff-page) .modal-card .btn-quiet:disabled {
     text-[color:var(--headline)];
 }
 /* buttons side by side , or in one list , share one label size */
+/* the word stays small , the place to press is a finger wide */
+.staff-page .input-action-button {
+    @apply
+    right-[0px]
+    py-[10px]
+    px-[12px];
+}
 .staff-page .btn-group:has(.btn) .btn-line,
 .staff-page .btn-group:has(.btn) .btn-quiet,
 .staff-page .work-list:has(.btn) .btn-line,

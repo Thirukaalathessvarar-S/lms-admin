@@ -2,7 +2,7 @@
 
 Packs: SKILL.md and packs/learning.md. shop-front.md not loaded.
 Checked in Chromium at 1440 and 360 (320 where a rule names it). The dev data has one finished piece of work per page, so waiting, long and failing cases used replies swapped in the browser ("mocked").
-Extra time was also given and taken back for real in the dev database; nothing is left there. Opened as the dev admin too, who has the penalty actions.
+Extra time was also given and taken back for real in the dev database. The dev student Priya Raj keeps one notification about it ("Reason: Zz test"). Opened as the dev admin too, who has the penalty actions.
 
 ## States
 
