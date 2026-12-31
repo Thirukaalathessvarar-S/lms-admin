@@ -26,9 +26,10 @@ export default function useAsk(isReady:boolean , isKnown:(ask:string , item:stri
         return params;
     }
 
-    function openAsk(nextAsk:string , nextItem = ''){
+    // isSwap puts another question in the place of the open one
+    function openAsk(nextAsk:string , nextItem = '' , isSwap = false){
         checkedRef.current = `${nextAsk}-${nextItem}`;
-        setSearchParams(addressOf(nextAsk , nextItem) , {state:{isAsk:true}});
+        setSearchParams(addressOf(nextAsk , nextItem) , {state:{isAsk:!isSwap || isOwnStep} , replace:isSwap});
     }
 
     function closeAsk(){

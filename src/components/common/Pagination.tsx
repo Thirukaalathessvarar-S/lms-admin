@@ -11,7 +11,7 @@ export function Pagination({currentPage , pageSize , total , onPage} : Paginatio
     }
     return(
         <div className="flex flex-wrap justify-between items-center gap-[16px] mt-[32px]">
-            <p className="small-text">Showing {start + 1} to {Math.min(start + pageSize , total)} of {total}</p>
+            <p className="small-text">Showing {start + 1} to {Math.min(start + pageSize , total)} of {total}<span className="page-words">Page {currentPage} of {totalPages}</span></p>
             <div className="flex flex-wrap items-center gap-[8px] max-sm:w-[100%]">
                 {currentPage > 1 && <Button label="Previous" icon="fa-solid fa-chevron-left" variant="chip page-chip" onClick={()=>onPage(currentPage - 1)}></Button>}
                 {pages.map((page , index)=>(

@@ -1595,6 +1595,7 @@ export type CourseModalProps = {
 
 export type PageHeadProps = {
     title:string;
+    count?:string;                      // in a small pill beside the title
     text?:string;
     links?:NavLink[];
     children?:React.ReactNode;
@@ -1609,12 +1610,33 @@ export type ProtectedRouteProps = {
     minimum?:Role;
 }
 
-export type ManageCardProps = {
+export type CourseLineProps = {
     course:Course;
+    isMain:boolean;                     // the one filled button of the page
+    onAsk:(ask:string , id:string)=>void;
 }
 
-export type CourseAsideProps = {
-    courses:Course[];                   // the loaded list
+export type CourseAskProps = {
+    ask:string;
+    course:Course | null;
+    onAsk:(ask:string , id:string , isSwap?:boolean)=>void;
+    onClose:()=>void;
+}
+
+export type CourseToolsProps = {
+    courses:Course[];                   // the loaded page of the list
+    tab:string;
+    search:string;
+    status:string;
+    sort:string;
+    isPaged:boolean;
+    onPlace:(name:string , value:string , isTyping?:boolean)=>void;
+    onTab:(id:string)=>void;
+}
+
+export type ListPlace = {
+    name:string;
+    values?:string[];                   // what the address may ask for , nothing = free text
 }
 
 export type CourseTileProps = {

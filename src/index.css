@@ -2226,18 +2226,6 @@ body .toast {
 [data-aos] { transform:none; transition:none;}
 }
 
-/* courses page without a side column : the list fills the row , three cards wide */
-@media (width >= 1024px) {
-  .course-main:only-child {
-    width: 100%;
-  }
-
-  .course-main:only-child .manage-card {
-    width: 32%;
-  }
-}
-
-/* an empty state inside a panel needs less room than on a whole page */
 .panel .empty-state {
   padding-top: 8px;
   padding-bottom: 8px;
@@ -3469,4 +3457,49 @@ html:has(.staff-page) {
         transform:none;
         transition:none;
     }
+}
+.staff-page .page-words {
+    @apply
+    inline
+    ml-[14px]
+    font-bold
+    text-[color:var(--headline)];
+}
+.page-words {
+    display:none;
+}
+.still-list {
+    pointer-events:none;
+}
+.list-action-stack {
+    @apply
+    flex-col
+    items-end
+    gap-[4px]
+    max-sm:items-start;
+}
+.staff-page .line-bar {
+    @apply border-b-0;
+}
+.staff-page .line-tab {
+    @apply
+    py-[12px]
+    hover:bg-(color:--surface);
+}
+.staff-page .menu-item {
+    @apply py-[12px];
+}
+@media (max-width:639px){
+    .staff-page .list-action .menu-panel {
+        left:0px;
+        right:auto;
+    }
+}
+.staff-page .input:hover:not(:focus),
+.form-card .input:hover:not(:focus) {
+    @apply border-(color:--secondary);
+}
+.staff-page .input:active,
+.form-card .input:active {
+    border-color:var(--headline);
 }
