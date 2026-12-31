@@ -64,6 +64,7 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - R100: forced colours: borders on buttons, rows, fields; the open tab and the chosen lesson have a 3px border, 1440 and 360.
 - R106: after a save the dialog closes, a toast says what was saved, the row shows the new values.
 - Real writes in the dev database, on a course made for this and deleted after: class added, changed, cancelled, deleted, restored; assignment added, deleted, restored; exam with a question added; batch added, renamed, deleted; course sent for approval. Each list was right without a reload.
+- Real saves, 1440, on the dev course Trade With Python: Unpublish asked, then the head read "Unpublished" with "Publish again"; that asked, then the head read "Waiting for an admin" with "An admin looks at it next."
 - Admin: same page, with "Approve course", "Ask for changes" and "Reject" on a waiting course. A student who opens the address lands on the lesson player, as before.
 
 ## Found and fixed
@@ -89,5 +90,5 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - R18: no course in the dev data has a picture.
 - R92, R117: the API gives no such fact and no action for many rows.
 - R149: a second person changing the course at the same time.
-- A real approve, reject or unpublish: other checks need the dev courses as they are.
+- A real reject or request for changes.
 - The browser console shows one 404 when a course has no open changes. The page asks for them as it did before, and treats that answer as "none".

@@ -17,6 +17,11 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - R103: one filled button on each of them.
 - R121, R123: cream on green 3.54 with 19px bold labels, no other pair under its limit, 1440 and 360.
 
+## Admin side
+
+- The admin-only pages (approvals, reports, announcements, users, a student, categories, certificates, activity) were compared with the original build, 1440 and 360, with the reject, suspend, add staff and category dialogs: no difference in the content. Only the frame around them (top bar and sidebar, shared with the teacher) is new.
+- The shared pages open for an admin with no error and no sideways scroll, 1440 and 360.
+
 ## Found and fixed
 
 - A gone link said "Lesson not found" in red with a Try again that could never work, and no way on.
