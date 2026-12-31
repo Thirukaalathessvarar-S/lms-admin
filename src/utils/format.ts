@@ -4,7 +4,7 @@ export function formatDate(value:string | null){
     if(!value){
         return '-';
     }
-    return new Date(value).toLocaleDateString('en-in' , {year:'numeric' , month:'short' , day:'numeric'});
+    return glue(new Date(value).toLocaleDateString('en-in' , {year:'numeric' , month:'short' , day:'numeric'}));
 }
 
 // a number stays on one line with its unit
@@ -12,17 +12,16 @@ export function glue(text:string){
     return text.replaceAll(' ' , '\u00a0');
 }
 
-// 25 Dec , and 25 Dec, 10:00 am with the time
+// 25 Dec 2026 , and 25 Dec 2026, 6:13 pm with the time
 export function formatDay(value:string , hasTime?:boolean){
-    const day = new Date(value).toLocaleDateString('en-in' , {day:'numeric' , month:'short'});
-    return hasTime ? `${glue(day)}, ${glue(new Date(value).toLocaleTimeString('en-in' , {hour:'numeric' , minute:'2-digit'}))}` : glue(day);
+    return hasTime ? formatDateTime(value) : formatDate(value);
 }
 
 export function formatDateTime(value:string | null){
     if(!value){
         return '-';
     }
-    return new Date(value).toLocaleString('en-in' , {year:'numeric' , month:'short' , day:'numeric' , hour:'2-digit' , minute:'2-digit'}).replace(/ (am|pm)/i , '\u00a0$1');
+    return `${formatDate(value)}, ${glue(new Date(value).toLocaleTimeString('en-in' , {hour:'numeric' , minute:'2-digit'}))}`;
 }
 
 // 12 min ago , 3 days ago

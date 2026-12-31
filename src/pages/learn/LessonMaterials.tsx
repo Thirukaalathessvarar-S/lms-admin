@@ -28,7 +28,7 @@ export function LessonMaterials(){
                     <span className="icon-box"><i className="fa-solid fa-file-lines"></i></span>
                     <div className="list-body">
                         <div className="list-text"><p title={item.name} className="card-title wrap-anywhere">{item.name}</p><p className="small-text whitespace-nowrap">{formatBytes(item.sizeBytes)}</p></div>
-                        <Button label="Download" icon="fa-solid fa-download" variant="btn-line" onClick={()=>handleDownload(item.id)}></Button>
+                        <Button label={`Download ${item.name}`} icon="fa-solid fa-download" variant="btn-line btn-named" onClick={()=>handleDownload(item.id)}></Button>
                     </div>
                 </div>
             ))}

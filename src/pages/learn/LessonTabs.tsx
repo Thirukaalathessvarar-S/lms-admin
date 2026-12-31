@@ -7,6 +7,8 @@ import {Tabs} from '../../components/common/Tabs.tsx'
 import {Select} from '../../components/common/Select.tsx'
 import {LessonQuizzes} from './LessonQuizzes.tsx'
 import {LessonQuestions} from './LessonQuestions.tsx'
+import {EmptyState} from '../../components/common/EmptyState.tsx'
+import {Button} from '../../components/common/Button.tsx'
 import type {StudentLessonProps} from '../../interfaces/types.ts'
 
 export function LessonTabs({lesson} : StudentLessonProps){
@@ -27,7 +29,8 @@ export function LessonTabs({lesson} : StudentLessonProps){
         <div className="flex flex-col gap-[20px]">
             <div className="max-sm:hidden"><Tabs items={tabs} activeId={tab} onPick={setTab}></Tabs></div>
             <div key={tab} className="hidden max-sm:block w-[60%]"><Select label={`Show, ${tabs.length}\u00a0parts`} name="lesson-part" options={tabs.map((item)=>({value:item.id , label:item.label}))} defaultValue={tab} onChange={setTab}></Select></div>
-            {tab==='notes' && <p className="whitespace-pre-line wrap-anywhere body-text">{lesson.notes || 'No notes for this lesson.'}</p>}
+            {tab==='notes' && lesson.notes && <p className="whitespace-pre-line wrap-anywhere body-text">{lesson.notes}</p>}
+            {tab==='notes' && !lesson.notes && <EmptyState icon="fa-solid fa-note-sticky" title="No Notes Yet" text="Your teacher's notes for this lesson show here."><Button label="Ask a question" variant="btn-line" onClick={()=>setTab('questions')}></Button></EmptyState>}
             {tab==='transcript' && <p className="whitespace-pre-line wrap-anywhere body-text">{lesson.transcript}</p>}
             {tab==='files' && <LessonMaterials></LessonMaterials>}
             {tab==='quizzes' && <LessonQuizzes lesson={lesson}></LessonQuizzes>}

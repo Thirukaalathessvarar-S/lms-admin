@@ -67,7 +67,7 @@ export function Learn(){
                 {panel==='work' && <CourseWork courseId={courseId}></CourseWork>}
                 {panel==='batch' && <MyBatch courseId={courseId}></MyBatch>}
                 {panel==='review' && <MyReview courseId={courseId}></MyReview>}
-                {panel==='' && lessons.length===0 && <EmptyState icon="fa-solid fa-hourglass-half" title="Lessons Are Being Prepared" text="Your teacher has not added a lesson yet. Look again soon."></EmptyState>}
+                {panel==='' && lessons.length===0 && <EmptyState icon="fa-solid fa-hourglass-half" title="Lessons Are Being Prepared" text="Your teacher has not added a lesson yet. Look again soon."><LinkButton to={`/courses/${course?.slug}`} label="Course page" variant="btn btn-main"></LinkButton></EmptyState>}
                 {panel==='' && lessonId!=='' && <LessonStage key={lessonId} lessonId={lessonId} onPick={handlePick}></LessonStage>}
             </section>
             <LearnSide lessonId={panel==='' ? lessonId : ''} onPick={handlePick}></LearnSide>

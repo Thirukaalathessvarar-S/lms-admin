@@ -1,4 +1,5 @@
 import type {FileType} from '../interfaces/types.ts'
+import {glue} from './format.ts'
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_COVER_BYTES = 2 * 1024 * 1024;
@@ -25,7 +26,7 @@ export function checkFiles(files:File[] , allowedTypes:FileType[] , maxBytes:num
 }
 
 export function formatBytes(bytes:number){
-    return bytes < 1024 * 1024 ? `${Math.max(1 , Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    return glue(bytes < 1024 * 1024 ? `${Math.max(1 , Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 }
 
 // student side

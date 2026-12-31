@@ -60,9 +60,9 @@ export function StudentCommentCard({comment , isOpen , onToggle} : CommentCardPr
     return(
         <div className="flex flex-col gap-[10px]">
             <StudentCommentBody comment={comment}></StudentCommentBody>
-            <div className="flex flex-wrap items-center gap-[16px] pl-[56px] max-sm:pl-[0px]">
-                {comment.isApproved ? <Button label={isOpen ? 'Hide answers' : 'Show answers'} icon="fa-solid fa-comment" variant="btn-text" onClick={onToggle}></Button> : <Badge label="Waiting for the teacher" icon="fa-solid fa-hourglass-half" variant="badge-mustard"></Badge>}
-                <Button label={String(comment.likesCount)} icon="fa-solid fa-thumbs-up" title="Helpful" variant="btn-text" onClick={handleLike}></Button>
+            <div className="flex flex-wrap items-center gap-[16px] pl-[58px]">
+                {comment.isApproved ? <Button label={`${isOpen ? 'Hide' : 'Show'} answers to ${comment.authorName}`} icon="fa-solid fa-comment" variant="tap-link" onClick={onToggle}></Button> : <Badge label="Waiting for the teacher" icon="fa-solid fa-hourglass-half" variant="badge-mustard"></Badge>}
+                <Button label={`${comment.likesCount}\u00a0found this useful`} icon="fa-solid fa-thumbs-up" title="Useful" variant="tap-link" onClick={handleLike}></Button>
             </div>
             {isOpen &&
                 <div className="flex flex-col gap-[16px] pl-[56px] max-sm:pl-[20px]">
@@ -70,7 +70,7 @@ export function StudentCommentCard({comment , isOpen , onToggle} : CommentCardPr
                     {isMine &&
                         <form ref={formRef} noValidate onSubmit={(event)=>{event.preventDefault();handleReply(event.currentTarget)}} className="flex flex-col gap-[10px]">
                             <Input label="Reply" name="reply" isRequired={true} isTextarea={true} error={bodyError} onChange={()=>setBodyError('')}></Input>
-                            <div className="flex justify-end"><Button label="Send reply" type="submit" variant="btn btn-small" isLoading={saving}></Button></div>
+                            <div className="flex justify-end"><Button label="Send reply" type="submit" variant="btn-line" isLoading={saving}></Button></div>
                         </form>
                     }
                 </div>

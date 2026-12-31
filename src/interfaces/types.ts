@@ -2716,6 +2716,13 @@ export type StudentLessonProps = {
     lesson:StudentLesson;
 }
 
+export type LearnPanel = {
+    id:string;
+    label:string;
+    text:string;
+    icon:string;
+}
+
 export type LessonOutlineProps = {
     lessonId:string;                    // the open lesson , empty when a panel is open
     onPick:(lessonId:string)=>void;

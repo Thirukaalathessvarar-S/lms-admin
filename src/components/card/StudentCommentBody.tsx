@@ -45,7 +45,7 @@ export function StudentCommentBody({comment} : CommentBodyProps){
         <div className="flex items-start gap-[14px]">
             <Avatar name={comment.authorName}></Avatar>
             <div className="flex-1 flex flex-col gap-[4px]">
-                <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px]"><span className="label">{comment.authorName}</span>{comment.authorRole!=='student' && <Badge label="Teacher" icon="fa-solid fa-chalkboard-user" variant="badge-slate"></Badge>}<span className="caption">{formatDateTime(comment.createdAt)}{comment.isEdited && ', edited'}</span></div>
+                <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px]"><span className="label">{comment.authorName}</span>{comment.authorRole!=='student' && <Badge label="Teacher" icon="fa-solid fa-chalkboard-user" variant="badge-slate"></Badge>}<span className="small-text">{formatDateTime(comment.createdAt)}{comment.isEdited && ', edited'}</span></div>
                 <p className="wrap-anywhere whitespace-pre-line">{comment.body}</p>
             </div>
             {isMine && <RowMenu title="Change or delete" actions={[{label:'Edit' , icon:'fa-solid fa-pen' , onPick:()=>setModal('edit')} , {label:'Delete' , icon:'fa-solid fa-trash' , onPick:()=>setModal('delete')}]}></RowMenu>}

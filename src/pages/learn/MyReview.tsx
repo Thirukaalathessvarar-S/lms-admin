@@ -84,10 +84,10 @@ export function MyReview({courseId} : CoursePanelProps){
             <form key={`${mine?.id}-${mine?.status}`} noValidate onSubmit={(event)=>{event.preventDefault();handleSubmit(event.currentTarget)}} className="flex flex-col gap-[20px]">
                 <StarInput name="rating" defaultValue={mine?.rating ?? 0} error={errors.rating} onChange={()=>clearError('rating')}></StarInput>
                 <Input label="Review" name="body" defaultValue={mine?.body ?? ''} placeholder="What helped you? What could be better?" isRequired={true} isTextarea={true} error={errors.body} onChange={()=>clearError('body')}></Input>
-                <div className="flex flex-wrap justify-between items-center gap-[12px]">
-                    {mine ? <Button label="Delete review" icon="fa-solid fa-trash" variant="btn-line" onClick={()=>setDeleting(true)}></Button> : <span></span>}
+                <div className="flex justify-end">
                     <Button label={mine ? 'Send again' : 'Send review'} icon="fa-solid fa-paper-plane" type="submit" variant="btn btn-main" isLoading={saving}></Button>
                 </div>
+                {mine && <div><Button label="Delete review" icon="fa-solid fa-trash" variant="tap-link tap-link-error" onClick={()=>setDeleting(true)}></Button></div>}
             </form>
             {isDeleting && <ConfirmModal icon="fa-trash" title="Delete Your Review?" text="It disappears from the course page. You can write a new one later." label="Delete review" variant="btn btn-error" action={handleDelete} onClose={()=>setDeleting(false)}></ConfirmModal>}
         </div>

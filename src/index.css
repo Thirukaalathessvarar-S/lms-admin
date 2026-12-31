@@ -1013,7 +1013,8 @@ h3 {
     font-semibold
     text-[color:var(--on-dark)]
     hover:bg-(color:--secondary)
-    disabled:cursor-not-allowed;
+    disabled:cursor-not-allowed
+    max-sm:py-[12px];
 }
 
 .modal-overlay {
@@ -1122,7 +1123,9 @@ h3 {
     [&::-moz-range-thumb]:w-[16px]
     [&::-moz-range-thumb]:py-[8px]
     [&::-moz-range-thumb]:rounded-full
-    [&::-moz-range-thumb]:bg-(color:--on-dark);
+    [&::-moz-range-thumb]:bg-(color:--on-dark)
+    max-sm:py-[19px]
+    max-sm:bg-clip-content;
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -2072,12 +2075,10 @@ body .toast {
     items-start
     gap-[12px]
     w-[100%]
-    py-[8px]
-    px-[10px]
+    py-[10px]
+    px-[12px]
     cursor-pointer
     rounded-[10px]
-    border-[2px]
-    border-transparent
     text-left
     text-[color:var(--headline)]
     hover:bg-(color:--surface);
@@ -2089,7 +2090,6 @@ body .toast {
 
 .lesson-row-active, .lesson-row-active:hover {
     @apply
-    border-(color:--headline)
     bg-(color:--secondary)
     text-[color:var(--on-dark)];
 }
@@ -2104,7 +2104,9 @@ body .toast {
     cursor-pointer
     text-[length:var(--h2-size)]
     leading-[var(--h2-size)]
-    text-[color:var(--accent)];
+    text-[color:var(--accent)]
+    max-sm:py-[10px]
+    max-sm:px-[9px];
 }
 
 .number-chip {
@@ -2282,6 +2284,19 @@ body .toast {
     disabled:border-(color:--surface);
 }
 
+.btn-line-main {
+    @apply
+    py-[10px]
+    px-[20px]
+    text-[length:var(--btn-main-size)]
+    leading-[calc(var(--btn-main-size)+6px)];
+}
+
+.btn-named {
+    @apply
+    wrap-anywhere;
+}
+
 /* a text link with room for a thumb */
 .tap-link {
     @apply
@@ -2300,6 +2315,11 @@ body .toast {
     decoration-transparent
     underline-offset-4
     hover:decoration-current;
+}
+
+.tap-link-error {
+    @apply
+    text-[color:var(--error)];
 }
 
 .badge-good {
@@ -2786,7 +2806,9 @@ html:has(.join-bar) {
         border:1px solid ButtonText;
     }
     .meter-bar { background-color:Highlight; forced-color-adjust:none; }
-    .step-chip-current, .exam-choices .choice:has(:checked), .lesson-row-active, .learn-link-active { border-color:SelectedItem; }
+    .step-chip-current, .exam-choices .choice:has(:checked) { border-color:SelectedItem; }
+    .lesson-row, .learn-link { border:1px solid ButtonText; }
+    .lesson-row-active, .learn-link-active { border:3px solid SelectedItem; }
     .learn-bar-track { border:1px solid ButtonText; }
     .learn-bar-fill { background-color:Highlight; forced-color-adjust:none; }
 }
@@ -2901,6 +2923,10 @@ html:has(.join-bar) {
     text-[color:var(--subheadline)];
 }
 
+.lesson-row:hover .lesson-mark-done {
+    color:var(--headline);
+}
+
 .lesson-row-active .lesson-mark {
     border-color:var(--on-dark);
     color:var(--on-dark);
@@ -2912,12 +2938,10 @@ html:has(.join-bar) {
     items-center
     gap-[12px]
     w-[100%]
-    py-[8px]
-    px-[10px]
+    py-[10px]
+    px-[12px]
     cursor-pointer
     rounded-[var(--radius)]
-    border-[2px]
-    border-transparent
     text-left
     hover:bg-(color:--surface);
 }
@@ -2928,7 +2952,6 @@ html:has(.join-bar) {
 
 .learn-link-active, .learn-link-active:hover {
     @apply
-    border-(color:--headline)
     bg-(color:--secondary);
 }
 

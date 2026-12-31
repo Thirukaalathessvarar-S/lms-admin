@@ -1,4 +1,5 @@
 import {useEffect} from 'react'
+import {useSearchParams} from 'react-router'
 import {useDispatch , useSelector} from 'react-redux'
 import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchMyBatch} from '../../store/asyncThunk/batchThunk.ts'
@@ -8,11 +9,13 @@ import {Loader} from '../../components/common/Loader.tsx'
 import {FailNote} from '../../components/common/FailNote.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
 import {StudentStatusBadge} from '../../components/common/StudentStatusBadge.tsx'
+import {Button} from '../../components/common/Button.tsx'
 import type {CoursePanelProps} from '../../interfaces/types.ts'
 
 export function MyBatch({courseId} : CoursePanelProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
+    const [,setSearchParams] = useSearchParams();
     const {mine , loading , error} = useSelector((state:RootState)=>state.studentBatch);
     const exams = useSelector((state:RootState)=>state.studentExam.items).filter((exam)=>exam.mode==='batch');
 
@@ -28,7 +31,7 @@ export function MyBatch({courseId} : CoursePanelProps){
             <div><h1>My Batch</h1><p className="mt-[4px]">A batch is a group that takes its exams at the same time.</p></div>
             {loading && <Loader kind="rows" count={1}></Loader>}
             {!loading && error!=='' && <FailNote message={`Your batch did not load: ${error}.`} onRetry={()=>dispatch(fetchMyBatch({id:courseId , token}))}></FailNote>}
-            {!loading && error==='' && !mine && <EmptyState icon="fa-solid fa-users" title="You Are Not in a Batch" text="Your teacher adds you when the course has one."></EmptyState>}
+            {!loading && error==='' && !mine && <EmptyState icon="fa-solid fa-users" title="You Are Not in a Batch" text="Your teacher adds you when the course has one."><Button label="Open Course Work" variant="btn-line" onClick={()=>setSearchParams({panel:'work'})}></Button></EmptyState>}
             {!loading && mine &&
                 <>
                     <div className="list-row items-center">
@@ -44,13 +47,14 @@ export function MyBatch({courseId} : CoursePanelProps){
                                 <div className="list-body">
                                     <div className="list-text">
                                         <p title={exam.title} className="card-title line-clamp-2">{exam.title}</p>
+                                        <StudentStatusBadge status={exam.opensAt ? 'scheduled' : 'not_open'}></StudentStatusBadge>
                                         <p className="meta-line">{exam.opensAt ? <><span><i className="fa-solid fa-calendar meta-icon"></i> Opens {formatDay(exam.opensAt , true)}</span>{exam.closesAt && <span><i className="fa-solid fa-calendar-xmark meta-icon"></i> Closes {formatDay(exam.closesAt , true)}</span>}</> : <span><i className="fa-solid fa-hourglass-half meta-icon"></i> Your teacher has not set the time yet</span>}</p>
                                     </div>
-                                    <StudentStatusBadge status={exam.opensAt ? 'scheduled' : 'not_open'}></StudentStatusBadge>
                                 </div>
                             </div>
                         ))}
                     </div>
+                    <div><Button label="Open Course Work" variant="btn-line" onClick={()=>setSearchParams({panel:'work'})}></Button></div>
                 </>
             }
         </div>
