@@ -5,6 +5,7 @@ import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchPendingCourses , setCourseStatus} from '../../store/asyncThunk/courseThunk.ts'
 import usePager from '../../hooks/UsePager.ts'
 import {formatDate , formatPrice , levelWord} from '../../utils/format.ts'
+import {failLine} from '../../utils/failLine.ts'
 import {ApprovalRow} from '../../components/card/ApprovalRow.tsx'
 import {Pagination} from '../../components/common/Pagination.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
@@ -35,10 +36,14 @@ export function PendingCourses(){
             toast.success(action==='approve' ? 'course is live' : 'note sent to the teacher');
         }
         catch(err){
+            if(action!=='approve'){
+                return failLine(action==='reject' ? 'The course is not rejected' : 'The note is not sent' , err , action==='reject' ? 'Reject' : 'Send note');     // the dialog shows it
+            }
             toast.error(typeof err==='string' ? err : 'could not save the decision');
         }
         // someone else may have decided it , and a longer list moves up
         dispatch(fetchPendingCourses(query));
+        return '';
     }
 
     return(
@@ -47,7 +52,7 @@ export function PendingCourses(){
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPendingCourses(query))}></ErrorState>}
             {!loading && error==='' && pending.length===0 && <EmptyState icon="fa-solid fa-mug-hot" title="Nothing Waits Here" text="Courses that teachers send for approval show up here."></EmptyState>}
             {error==='' && pending.map((course)=>(
-                <ApprovalRow key={course.id} title={course.title} text={`${course.category} · ${levelWord(course.level)} · ${formatPrice(course.price)} · created ${formatDate(course.createdAt)}`} note={course.description} isBusy={savingId===course.id} canAskChanges={true} onApprove={()=>handleDecide(course.id , 'approve')} onDecide={(action , note)=>handleDecide(course.id , action , note)}>
+                <ApprovalRow key={course.id} title={course.title} text={`${course.category} · ${levelWord(course.level)} · ${formatPrice(course.price)} · created ${formatDate(course.createdAt)}`} note={course.description} isBusy={savingId===course.id} canAskChanges={true} rejectTitle="Reject This Course?" onApprove={()=>handleDecide(course.id , 'approve')} onRefresh={()=>dispatch(fetchPendingCourses(query))} onDecide={(action , note)=>handleDecide(course.id , action , note)}>
                     <LinkButton to={`/courses/${course.id}`} label="Look inside" variant="btn-quiet btn-small"></LinkButton>
                 </ApprovalRow>
             ))}

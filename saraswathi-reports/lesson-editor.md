@@ -19,7 +19,7 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - R97: first question and its button end at 629 px, 360 x 640, real data.
 - R147: `tab`, `q`, `show`, `question` and the open dialog are in the address; Back undid the filter, closed the delete dialog and went back a tab, 1440 and 360.
 - R16, R42, R129: search plus All (4), Waiting (2), Answered (2) as tabs at 1440 and a select at 360. Search found "priya".
-- R17, R94: "4 questions" is the same number as All (4). With 47 questions a line says that search and counts cover the 20 on this page.
+- R17, R94: "4 questions" is the same number as All (4). With more than 20 questions the counts still cover all of them (see Second round).
 - R19: "Showing 1 to 20 of 47", "Page 1 of 3", 1440 and 360.
 - R103, R131: "Answer: <question>", "Show answers: <question>", "Finish answer: <question>", "Download <file>", "Delete <file>". Only the first waiting question has the filled button.
 - R109, form: an empty title and order 0 gave "2 things need fixing. First: Lesson title is required" beside Save, with the title field in view. A failed save said "The lesson is not saved. Press Save lesson to try again." and kept the title, 1440 and 360.
@@ -53,10 +53,17 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 
 - Headline on cream 12.44, paragraph on cream 5.16, slate on cream 6.39, cream on slate 6.39, headline on mustard 7.06, headline on sage 6.77, error red on cream 5.80, cream on green 3.54 (labels 19px bold).
 
+## Second round
+
+Real dev data, 27 questions (25 added for this check).
+
+- R16, R42, Student Questions, 1440 and 360: 27 rows, 20 on page 1 and 7 on page 2. The filter counts cover all of them. "what wick" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No question here matches "zzqq".' with Clear the search, which brought the full list back.
+- A real answer, 360: Waiting went from 1 to 0 and Answered from 0 to 1 at once, with "answer sent".
+- R97, 54-letter name and a 170-letter question (mocked): the first Answer button ends at 602px at 360 and 627px at 320, before 834 and 907. The question shows two lines and dots on phones, and all of it once opened (360).
+
 ## Not met
 
-- R97 with a very long student name and question: the first button is below 640 px at 360. At 320 it ends at 653 px.
-- R16, R42 past 20 questions: search and filter cover the open page, the API has no search for questions. A line says so.
+- None open.
 
 ## Not checked
 

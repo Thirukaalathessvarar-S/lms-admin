@@ -1,14 +1,14 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getCourseReviews , getPendingReviews , deleteReview as deleteReviewRequest , updateReviewStatus , getPendingRevisions , updateRevisionStatus , getCourseRevision , getRevision , deleteRevision} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {PageQuery , ListQuery , Review , ReviewActionQuery , Revision , RevisionDetail , RevisionActionQuery , CourseRevisionQuery , IdQuery , ApiError} from '../../interfaces/types.ts'
+import type {CountedPage , PageQuery , ListQuery , Review , ReviewActionQuery , Revision , RevisionDetail , RevisionActionQuery , CourseRevisionQuery , IdQuery , ApiError} from '../../interfaces/types.ts'
 import {getMyReview , postReview , updateReview} from '../../helpers/backend_helper.ts'
 import type {StudentReview , ReviewBody} from '../../interfaces/types.ts'
 
-export const fetchCourseReviews = createAsyncThunk<{items:Review[]; total:number} , ListQuery , {rejectValue:string}>('review/fetchCourseReviews' , async (query , {rejectWithValue})=>{
+export const fetchCourseReviews = createAsyncThunk<CountedPage<Review> , ListQuery , {rejectValue:string}>('review/fetchCourseReviews' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getCourseReviews(query.id , query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getCourseReviews(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the reviews'));

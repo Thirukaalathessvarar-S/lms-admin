@@ -1,10 +1,12 @@
 import {createSlice} from '@reduxjs/toolkit'
 import {fetchComments , fetchReplies , addComment , deleteComment , likeComment , editComment} from '../../asyncThunk/commentThunk.ts'
+import {openList} from '../../../utils/openList.ts'
 import type {CommentState} from '../../../interfaces/types.ts'
 
 const initialState: CommentState = {
     items:[],
     total:0,
+    mark:{id:'' , key:'' , counts:{} , edits:0},
     replies:[],
     repliesLoading:false,
     repliesError:'',
@@ -19,14 +21,16 @@ const commentSlice = createSlice({
     reducers:{},
     extraReducers:(builder)=>{
         builder
-            .addCase(fetchComments.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchComments.pending , (state , action)=>{
+                const isAgain = openList(state.mark , action.meta.arg.id , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchComments.fulfilled , (state , action)=>{
                 state.loading = false;
                 state.items = action.payload.items;
                 state.total = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchComments.rejected , (state , action)=>{
                 if(action.meta.aborted){
@@ -61,10 +65,12 @@ const commentSlice = createSlice({
                     state.replies.push(action.payload);
                     // an answer from the staff shows the question to the class
                     state.items = state.items.map((item)=>item.id===action.payload.parentId ? {...item , isApproved:true} : item);
+                    state.mark.edits += 1;
                     return;
                 }
                 state.items.unshift(action.payload);
                 state.total += 1;
+                state.mark.edits += 1;
             })
             .addCase(addComment.rejected , (state)=>{
                 state.saving = false;
@@ -73,6 +79,7 @@ const commentSlice = createSlice({
                 state.total -= state.items.some((item)=>item.id===action.payload) ? 1 : 0;
                 state.items = state.items.filter((item)=>item.id!==action.payload);
                 state.replies = state.replies.filter((item)=>item.id!==action.payload);
+                state.mark.edits += 1;
             })
             .addCase(editComment.pending , (state)=>{
                 state.saving = true;

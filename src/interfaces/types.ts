@@ -14,6 +14,7 @@ export type ApiBody = {
     message?:string;
     total?:number;              // paged lists only
     hasMore?:boolean;
+    counts?:FilterCounts;       // lists with filters only
 }
 
 // what the api client needs from the store , set once by store.ts
@@ -35,14 +36,31 @@ export type PageQuery = {
     skip:number;
     limit:number;
     token:string;
+    search?:string;
+    status?:string;
+    sort?:string;
 }
 
 // one page of a list under a course , a lesson , a quiz , an assignment or an exam
-export type ListQuery = {
+export type ListQuery = PageQuery & {
     id:string;
-    skip:number;
-    limit:number;
-    token:string;
+}
+
+export type FilterCounts = {[filter:string]:number}
+
+// a page of a list , the counts cover every row that matches the search
+export type CountedPage<Item> = {
+    items:Item[];
+    total:number;
+    counts:FilterCounts;
+}
+
+// the list that was asked for last
+export type ListMark = {
+    id:string;
+    key:string;
+    counts:FilterCounts;                // no "all" = not known yet
+    edits:number;                       // goes up when a row is changed , the page then reads the list again
 }
 
 // user and auth
@@ -123,6 +141,7 @@ export type CourseState = {
     mineTotal:number;
     pending:Course[];           // waiting for an admin
     pendingTotal:number;
+    mark:ListMark;
     waiting:WaitingCounts;
     detail:Course | null;
     loading:boolean;
@@ -307,6 +326,7 @@ export type Comment = {
 export type CommentState = {
     items:Comment[];
     total:number;
+    mark:ListMark;
     replies:Comment[];
     repliesLoading:boolean;
     repliesError:string;
@@ -492,6 +512,7 @@ export type QuizState = {
     attemptError:string;
     attempts:QuizAttempt[];
     attemptTotal:number;
+    mark:ListMark;
     loading:boolean;
     error:string;
     saving:boolean;
@@ -565,6 +586,7 @@ export type AssignmentState = {
     detail:Assignment | null;
     submissions:Submission[];
     submissionTotal:number;
+    mark:ListMark;
     missingId:string;                   // a link asked for this work , it did not load
     loading:boolean;
     error:string;
@@ -661,6 +683,7 @@ export type ExamState = {
     courseIds:{[examId:string]:string};     // looked up for links without a course
     attempts:ExamAttempt[];
     attemptTotal:number;
+    mark:ListMark;
     loading:boolean;
     error:string;
     saving:boolean;
@@ -701,6 +724,7 @@ export type CourseStudent = {
 export type EnrollmentState = {
     students:CourseStudent[];
     total:number;
+    mark:ListMark;
     names:{[studentId:string]:string};      // the lists of work know only the student id
     savingId:string | null;             // the student being removed
     loading:boolean;
@@ -720,6 +744,7 @@ export type Review = {
 export type ReviewState = {
     items:Review[];
     total:number;
+    mark:ListMark;
     pending:Review[];
     pendingTotal:number;
     loading:boolean;
@@ -1394,7 +1419,7 @@ export type SelectOption = {
 }
 
 export type SelectProps = {
-    label:string;
+    label?:string;                      // left out when the picked option says it itself
     isInline?:boolean;                  // the label sits before the field , not above it
     name:string;
     options:SelectOption[];
@@ -1466,6 +1491,7 @@ export type ConfirmModalProps = {
 export type FormModalProps = {
     title:string;
     saveLabel:string;
+    saveIcon?:string;
     saveVariant?:string;
     isWide?:boolean;
     isChanged?:boolean;                // edits that are not fields of the form , a date or a picked file
@@ -1536,9 +1562,11 @@ export type PartPickerProps = {
 
 export type NoteModalProps = {
     title:string;
+    about?:string;              // the course , where the page under the dialog shows many
     text:string;
     label:string;               // the send button
-    action:(note:string)=>void;
+    isHard?:boolean;            // a no : red with an icon
+    run:(note:string)=>Promise<string>;       // an empty text , or what went wrong
     onClose:()=>void;
 }
 
@@ -1704,12 +1732,12 @@ export type CourseAskProps = {
 }
 
 export type CourseToolsProps = {
-    courses:Course[];                   // the loaded page of the list
+    hasCourses:boolean;
+    counts:FilterCounts;                // of the teacher's own list
     tab:string;
     search:string;
     status:string;
     sort:string;
-    isPaged:boolean;
     onPlace:(name:string , value:string , isTyping?:boolean)=>void;
     onTab:(id:string)=>void;
 }
@@ -1736,10 +1764,11 @@ export type ApprovalRowProps = {
     canAskChanges:boolean;              // a review is only approved or rejected
     person?:string;                     // shows the avatar of who wrote it
     rating?:number;                     // stars a student gave , out of 5
-    rejectTitle?:string;                // asked before a plain reject
+    rejectTitle:string;                 // asked before a plain reject
     rejectText?:string;
     onApprove:()=>void;
-    onDecide:(action:'reject' | 'request-changes' , note:string)=>void;
+    onDecide:(action:'reject' | 'request-changes' , note:string)=>Promise<string>;      // an empty text , or what went wrong
+    onRefresh:()=>void;                 // reads the list again , someone else may have decided
     children?:React.ReactNode;
 }
 
@@ -1799,7 +1828,9 @@ export type ContentRowProps = {
     name?:string;                       // a short name for the menu , the title when it has none
     to?:string;
     facts:RowFact[];
+    moreFacts?:RowFact[];               // on a phone these and the extras stand under the button
     statuses:string[];
+    extras?:React.ReactNode;
     action?:React.ReactNode;
     actions:MenuAction[];
     children?:React.ReactNode;
@@ -2013,11 +2044,24 @@ export type NextWork = {
     isMain?:boolean;                    // the open work is done , this is the next step
 }
 
+// search and status of a list of students
+export type WorkTools = {
+    search:string;
+    find:string;                        // the search once the typing stops
+    view:string;
+    setPlace:(name:string , value:string , isTyping?:boolean)=>void;
+}
+
 export type WorkDeskProps = {
+    tools:WorkTools;
     id:string;
     param:string;                       // the open work in the address
     rows:WorkRow[];
+    counts:FilterCounts;
     statuses:string[];
+    loading:boolean;
+    error:string;
+    onRetry:()=>void;
     shownId:string;
     next?:NextWork;
     backLabel:string;
@@ -2357,6 +2401,7 @@ export type VideoControlsProps = {
 export type CommentBodyProps = {
     comment:Comment;
     isWaiting?:boolean;
+    isShort?:boolean;                   // a phone shows the start , the open question shows it all
 }
 
 export type StudentCommentCardProps = {
@@ -3358,6 +3403,35 @@ export type AttentionCourse = {
     publishedAt:string;
 }
 
+export type DashboardDue = {
+    kind:'assignment' | 'exam';
+    id:string;
+    courseId:string;
+    title:string;
+    courseTitle:string;
+    batchName:string | null;            // an exam closes at its own time for each batch
+    dueAt:string;
+}
+
+// a live class , an assignment or an exam with a date that comes closer
+export type TeacherDate = {
+    id:string;
+    icon:string;
+    title:string;
+    place:string;
+    at:string;
+    when:string;
+    left:string;
+    length:string;
+    to:string;                          // where the button goes , a class opens its meeting
+    label:string;
+    isOutside:boolean;
+}
+
+export type TeacherDateRowProps = {
+    item:TeacherDate;
+}
+
 export type DashboardClass = {
     lessonId:string;
     courseId:string;
@@ -3383,6 +3457,7 @@ export type DashboardSummary = {
     marking:{examAttempts:number; submissions:number; items:MarkingItem[];};
     needsAttention:{total:number; items:AttentionCourse[];} | null;
     upcomingClasses:DashboardClass[];
+    dueDates:DashboardDue[] | null;      // the teacher's own courses , null for an admin
 }
 
 export type CourseCompletion = {

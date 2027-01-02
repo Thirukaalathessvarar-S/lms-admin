@@ -8,7 +8,7 @@ import {ConfirmModal} from './ConfirmModal.tsx'
 import type {FormModalProps} from '../../interfaces/types.ts'
 
 // a dialog around a form : one save at a time , and no edit is dropped without a question
-export function FormModal({title , saveLabel , saveVariant = 'btn' , isWide , isChanged , problems = [] , onSubmit , onClose , children} : FormModalProps){
+export function FormModal({title , saveLabel , saveIcon , saveVariant = 'btn' , isWide , isChanged , problems = [] , onSubmit , onClose , children} : FormModalProps){
     useScrollLock();
     const {formRef , isBusy , isAsking , failText , setAsking , handleTouch , handleClose , handleSubmit , leave} = useFormSave({isChanged , onSubmit , onClose});
     const shown = problems.filter((problem)=>problem!=='');
@@ -38,7 +38,7 @@ export function FormModal({title , saveLabel , saveVariant = 'btn' , isWide , is
                                 <FailNote message={failText}></FailNote>
                                 <div className="flex flex-wrap justify-end gap-[12px]">
                                     <Button label="Cancel" variant="btn-line" onClick={handleClose}></Button>
-                                    <Button label={saveLabel} type="submit" variant={saveVariant} isLoading={isBusy}></Button>
+                                    <Button label={saveLabel} icon={saveIcon} type="submit" variant={saveVariant} isLoading={isBusy}></Button>
                                 </div>
                             </div>
                         </form>

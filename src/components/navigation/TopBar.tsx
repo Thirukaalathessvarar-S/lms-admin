@@ -4,6 +4,7 @@ import {useSelector} from 'react-redux'
 import type {RootState} from '../../store/store.ts'
 import {createPortal} from 'react-dom'
 import {sidebarLinks , studentSidebarLinks} from '../../constants/menuProps.ts'
+import useHeadingGone from '../../hooks/UseHeadingGone.ts'
 import {Logo} from './Logo.tsx'
 import {SideMenu} from './SideMenu.tsx'
 import {BellLink} from './BellLink.tsx'
@@ -19,6 +20,9 @@ export function TopBar(){
     // a page that is not in the menu shows its name in its own heading only
     const menuPath = pathname==='/dashboard' ? '/' : pathname==='/courses/mine' ? '/courses' : pathname;
     const pageName = (isStudent ? studentSidebarLinks : sidebarLinks).find((link)=>link.to===menuPath)?.label ?? '';
+    // the staff pages show their name in the heading , the bar takes over once that is scrolled away
+    const isHeadingGone = useHeadingGone();
+    const isNamed = isStudent || isHeadingGone;
 
     useEffect(()=>{
         if(!isOpen){
@@ -45,7 +49,7 @@ export function TopBar(){
     return(
         <header className="site-header frame on-dark">
             <div className="frame-bar">
-                <div className="flex-1 flex items-center"><div className="frame-logo"><Logo></Logo></div><p className="card-title on-dark-title max-lg:hidden">{pageName}</p></div>
+                <div className="flex-1 flex items-center"><div className="frame-logo"><Logo></Logo></div><p className="card-title on-dark-title max-lg:hidden">{isNamed ? pageName : ''}</p></div>
                 <div className="flex items-center gap-[8px] max-sm:gap-[4px]">
                     <BellLink></BellLink>
                     <AccountMenu></AccountMenu>

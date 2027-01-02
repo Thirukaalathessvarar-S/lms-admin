@@ -2,32 +2,32 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getCourses , getMyCourses , getPendingCourses , getCourse , postCourse , updateCourse , deleteCourse as deleteCourseRequest , updateCourseStatus , postCoverUpload , putStorageFile , getTestimonials , getPendingReviews , getPendingRevisions} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
 import {fileTypeOf} from '../../utils/fileCheck.ts'
-import type {PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts , CoverUploadLink} from '../../interfaces/types.ts'
+import type {CountedPage , PageQuery , Course , SaveCourseQuery , CourseActionQuery , IdQuery , WaitingCounts , CoverUploadLink} from '../../interfaces/types.ts'
 
-export const fetchCourses = createAsyncThunk<{items:Course[]; total:number} , PageQuery , {rejectValue:string}>('course/fetchCourses' , async (query , {rejectWithValue})=>{
+export const fetchCourses = createAsyncThunk<CountedPage<Course> , PageQuery , {rejectValue:string}>('course/fetchCourses' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getCourses(query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getCourses(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the courses'));
     }
 })
 
-export const fetchMyCourses = createAsyncThunk<{items:Course[]; total:number} , PageQuery , {rejectValue:string}>('course/fetchMyCourses' , async (query , {rejectWithValue})=>{
+export const fetchMyCourses = createAsyncThunk<CountedPage<Course> , PageQuery , {rejectValue:string}>('course/fetchMyCourses' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getMyCourses(query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getMyCourses(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load your courses'));
     }
 })
 
-export const fetchPendingCourses = createAsyncThunk<{items:Course[]; total:number} , PageQuery , {rejectValue:string}>('course/fetchPendingCourses' , async (query , {rejectWithValue})=>{
+export const fetchPendingCourses = createAsyncThunk<CountedPage<Course> , PageQuery , {rejectValue:string}>('course/fetchPendingCourses' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getPendingCourses(query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getPendingCourses(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the waiting courses'));
@@ -90,7 +90,7 @@ export const setCourseStatus = createAsyncThunk<Course , CourseActionQuery , {re
 // what waits for an admin , the number next to Approvals
 export const fetchWaiting = createAsyncThunk<WaitingCounts , string , {rejectValue:string}>('course/fetchWaiting' , async (token , {rejectWithValue})=>{
     try{
-        const [courses , changes , reviews , testimonials] = await Promise.all([getPendingCourses(0 , 1 , token) , getPendingRevisions(0 , 1 , token) , getPendingReviews(0 , 1 , token) , getTestimonials('pending' , 0 , 1 , token)]);
+        const [courses , changes , reviews , testimonials] = await Promise.all([getPendingCourses({skip:0 , limit:1 , token}) , getPendingRevisions(0 , 1 , token) , getPendingReviews(0 , 1 , token) , getTestimonials('pending' , 0 , 1 , token)]);
         return {courses:courses.total ?? 0 , changes:changes.total ?? 0 , reviews:reviews.total ?? 0 , testimonials:testimonials.total ?? 0};
     }
     catch(err){

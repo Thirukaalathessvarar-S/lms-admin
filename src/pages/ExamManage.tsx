@@ -6,6 +6,7 @@ import {fetchStudentNames} from '../store/asyncThunk/enrollmentThunk.ts'
 import {fetchExam , findExamCourse} from '../store/asyncThunk/examThunk.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {countWord , formatLength , glue} from '../utils/format.ts'
+import {partOptions} from '../utils/partOptions.ts'
 import {LinkButton} from '../components/common/LinkButton.tsx'
 import {Loader} from '../components/common/Loader.tsx'
 import {Select} from '../components/common/Select.tsx'
@@ -75,7 +76,7 @@ export function ExamManage(){
         <div className="staff-page lesson-page">
             <MarkingHead title={exam.title} links={courseId==='' ? [] : [{to:`/courses/${courseId}?tab=exams` , label:'Exams'}]} facts={[{icon:'fa-solid fa-circle-question' , text:glue(countWord(exam.questionCount , 'question'))} , {icon:'fa-solid fa-clock' , text:formatLength(exam.timeLimitSeconds)} , {icon:'fa-solid fa-award' , text:glue(`Pass at ${exam.passPercent}%`)}]}></MarkingHead>
             <div className="max-md:hidden"><Tabs items={tabs} activeId={tab} onPick={handleTab}></Tabs></div>
-            <div className="hidden max-md:block"><Select key={tab} label={`Part of the exam, ${tabs.length} in all`} name="tab" options={tabs.map((item)=>({value:item.id , label:item.label}))} defaultValue={tab} onChange={handleTab}></Select></div>
+            <div className="hidden max-md:block"><Select key={tab} name="tab" options={partOptions(tabs , tab)} defaultValue={tab} onChange={handleTab}></Select></div>
             {tab==='attempts' && <ExamAttempts examId={examId}></ExamAttempts>}
             {tab==='code' && <CodeCheck kind="exam" id={examId}></CodeCheck>}
             {needsCourse && foundId===undefined && <Loader kind="list" count={2}></Loader>}

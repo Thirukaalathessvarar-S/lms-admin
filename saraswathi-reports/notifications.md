@@ -28,9 +28,13 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - The mustard dot was 1.76:1 on cream, now slate.
 - A list that failed took the whole middle of the page; it is now one line with Try again.
 
+## Second round
+
+- R79, R130, 1440: the top bar is empty while the page title shows, and takes the page's name once the title has scrolled under it. Nothing in the bar under 1024px, as before.
+
 ## Not met
 
-- R79: on wide screens the top bar shows the page name too, as on every page of the menu. The bar is shared with the admin pages.
+- None open.
 
 ## Not checked
 

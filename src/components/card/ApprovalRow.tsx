@@ -7,11 +7,28 @@ import {ConfirmModal} from '../modal/ConfirmModal.tsx'
 import {NoteModal} from '../modal/NoteModal.tsx'
 import type {ApprovalRowProps , MenuAction} from '../../interfaces/types.ts'
 
-export function ApprovalRow({title , text , note , isBusy , canAskChanges , person , rating , rejectTitle , rejectText , onApprove , onDecide , children} : ApprovalRowProps){
+export function ApprovalRow({title , text , note , isBusy , canAskChanges , person , rating , rejectTitle , rejectText , onApprove , onDecide , onRefresh , children} : ApprovalRowProps){
     const [decision , setDecision] = useState<'reject' | 'request-changes' | ''>('');
     const actions: MenuAction[] = [{label:'Reject' , icon:'fa-solid fa-circle-xmark' , onPick:()=>setDecision('reject')}];
     if(canAskChanges){
         actions.unshift({label:'Ask for changes' , icon:'fa-solid fa-comment-dots' , onPick:()=>setDecision('request-changes')});
+    }
+
+    // the dialog stays open and tells what went wrong
+    async function handleDecide(note:string){
+        if(decision===''){
+            return '';
+        }
+        const message = await onDecide(decision , note);
+        if(message===''){
+            setDecision('');
+        }
+        return message;
+    }
+
+    function handleClose(){
+        setDecision('');
+        onRefresh();
     }
 
     return(
@@ -27,8 +44,8 @@ export function ApprovalRow({title , text , note , isBusy , canAskChanges , pers
                 <Button label="Approve" icon="fa-solid fa-check" variant="btn btn-small" isLoading={isBusy} onClick={onApprove}></Button>
                 <RowMenu title={`More for ${title}`} actions={actions}></RowMenu>
             </div>
-            {decision!=='' && canAskChanges && <NoteModal title={decision==='reject' ? 'Reject This?' : 'Ask for Changes'} text="The teacher reads this note, so say what has to change." label={decision==='reject' ? 'Reject' : 'Send note'} action={(message)=>onDecide(decision , message)} onClose={()=>setDecision('')}></NoteModal>}
-            {decision==='reject' && !canAskChanges && <ConfirmModal icon="fa-circle-xmark" title={rejectTitle ?? 'Reject This?'} text={rejectText ?? ''} label="Reject" variant="btn-danger" action={()=>onDecide('reject' , '')} onClose={()=>setDecision('')}></ConfirmModal>}
+            {decision!=='' && canAskChanges && <NoteModal title={decision==='reject' ? rejectTitle : 'Ask for Changes'} about={title} text={decision==='reject' ? 'The teacher reads this note, so say why.' : 'The teacher reads this note, so say what has to change.'} label={decision==='reject' ? 'Reject' : 'Send note'} isHard={decision==='reject'} run={handleDecide} onClose={handleClose}></NoteModal>}
+            {decision==='reject' && !canAskChanges && <ConfirmModal icon="fa-circle-xmark" title={rejectTitle} text={rejectText ?? ''} label="Reject" actionIcon="fa-solid fa-xmark" variant="btn btn-error" run={()=>handleDecide('')} onClose={handleClose}></ConfirmModal>}
         </div>
     )
 }

@@ -852,6 +852,16 @@ h3 {
 }
 
 /* the open list of a select in the theme , browsers without base-select keep their own list */
+/* a long choice stops after two lines in the field , the open list shows it whole */
+@supports (appearance: base-select) {
+    .staff-page .select {
+        display:-webkit-box;
+        -webkit-box-orient:vertical;
+        -webkit-line-clamp:2;
+        overflow:clip;
+        overflow-clip-margin:content-box;
+    }
+}
 @supports (appearance: base-select) {
     .select,
     .select::picker(select){
@@ -3655,6 +3665,12 @@ body:has(.form-busy) .form-busy .btn-line {
 @media (max-width:639px){
     .tab-head h2,
     .tab-head .small-text { display:none; }
+    /* the name keeps its tap room without pushing the button down */
+    .staff-page .list-text > .tile-link { margin:-11px 0px; }
+    .course-page > #course-head > div:first-child { margin-bottom:-12px; }
+    .lesson-page { gap:18px; }
+    /* in a list the button of an answer stands right under the student */
+    .card-listed .card-first { order:-1; }
 }
 @media (forced-colors: active) {
     .form-card, .tile-open, .wait-box, .wait-tile { border:1px solid ButtonText; }

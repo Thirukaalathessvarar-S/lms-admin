@@ -1,7 +1,7 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getCourseStudents , deleteCourseStudent} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {ListQuery , CourseStudent , IdQuery , RemoveStudentQuery} from '../../interfaces/types.ts'
+import type {CountedPage , ListQuery , CourseStudent , IdQuery , RemoveStudentQuery} from '../../interfaces/types.ts'
 import {cancelEnrollment as cancelEnrollmentRequest} from '../../helpers/backend_helper.ts'
 import {getCourse , getLessons , getAssignments , getExams , postEnrollment , getMyEnrollments , getMyExamAttempts , getMySubmission , getQuizzes , getMyQuizAttempts} from '../../helpers/backend_helper.ts'
 import {assignmentWork , examWork , lessonQuiz} from '../../utils/workState.ts'
@@ -9,10 +9,10 @@ import type {StudentEnrollment , EnrollmentQuery , Course , CourseOutlook , IdLi
 
 const MAX_NAMES = 1000;
 
-export const fetchCourseStudents = createAsyncThunk<{items:CourseStudent[]; total:number} , ListQuery , {rejectValue:string}>('enrollment/fetchCourseStudents' , async (query , {rejectWithValue})=>{
+export const fetchCourseStudents = createAsyncThunk<CountedPage<CourseStudent> , ListQuery , {rejectValue:string}>('enrollment/fetchCourseStudents' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getCourseStudents(query.id , query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getCourseStudents(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the students'));
@@ -26,7 +26,7 @@ export const fetchStudentNames = createAsyncThunk<{[studentId:string]:string} , 
         let skip = 0;
         let hasMore = true;
         while(hasMore && skip < MAX_NAMES){
-            const data = await getCourseStudents(query.id , skip , 50 , query.token);
+            const data = await getCourseStudents({id:query.id , skip , limit:50 , token:query.token});
             data.data.forEach((student:CourseStudent)=>{
                 names[student.studentId] = student.studentName;
             });

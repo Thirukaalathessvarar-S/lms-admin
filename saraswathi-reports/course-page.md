@@ -76,12 +76,22 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 
 #F6F1E8 on #3A5A7A 6.38; #1F2D3D on #E0B23A 7.06; #1F2D3D on #F6F1E8 12.43; #3A5A7A on #F6F1E8 6.38; #4A7A26 on #FDFCFA 4.99; #56677A on #F6F1E8 5.16; #1F2D3D on #FDFCFA 13.64; #1F2D3D on #A7B8B3 6.76; #F6F1E8 on #5E8C31 3.54 at 19px bold; #F6F1E8 on #B3261E 5.81.
 
+## Second round
+
+Real dev data, 28 students and 25 reviews (25 of each added for this check).
+
+- R16, R42, Students, 1440 and 360: 28 rows, 20 on page 1 and 8 on page 2. The filter counts cover all of them. "listcheck aarav" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No student here matches "zzqq".' with Clear the search, which brought the full list back.
+- R16, R42, Reviews, 1440 and 360: 25 rows, 20 on page 1 and 5 on page 2. Reviews have no filter, so only the total shows. "wicks helped" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No review here matches "zzqq".' with Clear the search, which brought the full list back.
+- R42: the Removed filter showed the 1 removed student, 1440 and 360.
+- R97, 360, Lessons with a section name, a two-line title and four pills (mocked): "Edit lesson 1" ends at 632px, before 739. Optional and Free preview stand under the button on phones and beside the others on wider screens, 1440.
+- R97, 320, first assignment: real data ends at 631px, before 699 on the same data. The due date stays above the button; marks, late work and "needed" stand under it.
+- R97, 360, Quizzes with a 90-letter lesson name (mocked): the lesson select is 68px high, two lines and dots; the open list shows the whole name. The first button ends at 636px, before 702. Picking another lesson worked.
+- R98, R129: on phones the part and the filter show inside their selects, "Lessons, part 1 of 9" and "Show: All (28)", and both worked, 360.
+- Reject and Ask for changes, as admin, mocked answers, 1440 and 360: the same dialog as the teacher's forms. An empty note says "Note is required" and sends nothing; Cancel with a typed note asks "Discard Changes?" and keeps it; while it is sent the button waits and Esc does nothing; a failed send says "The course is not rejected. Press Reject to try again." with the note still there; a good one closes it with "note sent to the teacher". Reject is red with a cross (R118), Send note is green.
+
 ## Not met
 
-- R16, R42 on Students and Reviews with more than 20: search and counts cover the open page, because the API pages the list. The field says "Search this page" then.
-- R97 at 360 when the first lesson has a section name, a two-line title and four pills: its button ends at about 690px. At 320 the first assignment's button ends at 721px.
-- A lesson name of 90 letters makes the lesson select on Quizzes four lines high at 360.
-- The note dialogs an admin uses here (Reject, Ask for changes) keep their old look, because admin-only pages share them.
+- R97 at 320, long cases only: the lesson row above ends at 666px, a two-line assignment title at 653px, and the first quiz at 670px. Under 640 would need the title, the course head or the Add button cut.
 
 ## Not checked
 
@@ -90,5 +100,5 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 - R18: no course in the dev data has a picture.
 - R92, R117: the API gives no such fact and no action for many rows.
 - R149: a second person changing the course at the same time.
-- A real reject or request for changes.
+- A real reject or request for changes: the dialogs were tried with the answer of the API swapped.
 - The browser console shows one 404 when a course has no open changes. The page asks for them as it did before, and treats that answer as "none".

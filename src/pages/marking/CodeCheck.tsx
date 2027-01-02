@@ -26,7 +26,7 @@ export function CodeCheck({kind , id} : CodeCheckProps){
     const dispatch = useDispatch<AppDispatch>();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const names = useSelector((state:RootState)=>state.enrollment.names);
-    const {answers , loading , error} = useSelector((state:RootState)=>state.marking);
+    const {answers , toRerun , loading , error} = useSelector((state:RootState)=>state.marking);
     const {readPlace , setPlace} = useListPlace(places);
     const selection = (readPlace('code') || 'random') as CodeSelection;
     const query = {kind , id , selection , token};
@@ -48,10 +48,10 @@ export function CodeCheck({kind , id} : CodeCheckProps){
     },[token])
 
     return(
-        <section id="code-check" className="flex flex-col gap-[24px]">
-            <ListHead title="Code Answers" count={isReady && answers.length > 0 ? countWord(answers.length , 'answer') : undefined} text="Read them, run them, and flag one that needs a closer look."></ListHead>
-            {kind==='exam' && <RerunPanel examId={id} onDone={()=>dispatch(fetchCodeAnswers(query))}></RerunPanel>}
-            <div className="w-[30%] max-md:w-[60%] max-sm:w-[100%]"><Select key={selection} label="Show" name="codeSelection" options={codeSelectionOptions} defaultValue={selection} onChange={(value)=>setPlace('code' , value)}></Select></div>
+        <section id="code-check" className="flex flex-col gap-[24px] max-sm:gap-[14px]">
+            <ListHead isTab={true} title="Code Answers" count={isReady && answers.length > 0 ? countWord(answers.length , 'answer') : undefined} text="Read them, run them, and flag one that needs a closer look.">{kind==='exam' && answers.length > 0 && toRerun.length > 0 && <div className="hidden max-sm:block"><Button label={`${toRerun.length} to run again`} icon="fa-solid fa-arrow-down" variant="tap-link" onClick={()=>document.getElementById('second-run')?.scrollIntoView()}></Button></div>}</ListHead>
+            {kind==='exam' && <div id="second-run" className="flex flex-col max-sm:order-last"><RerunPanel examId={id} onDone={()=>dispatch(fetchCodeAnswers(query))}></RerunPanel></div>}
+            <div className="w-[30%] max-md:w-[60%] max-sm:w-[100%]"><Select key={selection} name="codeSelection" options={codeSelectionOptions.map((option)=>option.value===selection ? {...option , label:`Show: ${option.label.charAt(0).toLowerCase()}${option.label.slice(1)}`} : option)} defaultValue={selection} onChange={(value)=>setPlace('code' , value)}></Select></div>
             {loading && <Loader kind="list" count={3}></Loader>}
             {!loading && error!=='' && <FailNote message="The code answers did not load." onRetry={()=>dispatch(fetchCodeAnswers(query))}></FailNote>}
             {isReady && answers.length===0 && selection!=='random' && <div className="flex flex-col items-start gap-[8px]"><p>{selection==='flagged' ? 'No answer is flagged.' : 'No answer passed every test yet.'}</p><Button label="Show a few at random" icon="fa-solid fa-rotate-left" variant="tap-link" onClick={()=>setPlace('code' , '')}></Button></div>}

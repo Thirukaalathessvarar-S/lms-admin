@@ -1,10 +1,12 @@
 import {createSlice} from '@reduxjs/toolkit'
 import {fetchCourseStudents , fetchStudentNames , removeCourseStudent} from '../../asyncThunk/enrollmentThunk.ts'
+import {openList} from '../../../utils/openList.ts'
 import type {EnrollmentState} from '../../../interfaces/types.ts'
 
 const initialState: EnrollmentState = {
     students:[],
     total:0,
+    mark:{id:'' , key:'' , counts:{} , edits:0},
     names:{},
     savingId:null,
     loading:true,
@@ -17,14 +19,16 @@ const enrollmentSlice = createSlice({
     reducers:{},
     extraReducers:(builder)=>{
         builder
-            .addCase(fetchCourseStudents.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchCourseStudents.pending , (state , action)=>{
+                const isAgain = openList(state.mark , action.meta.arg.id , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchCourseStudents.fulfilled , (state , action)=>{
                 state.loading = false;
                 state.students = action.payload.items;
                 state.total = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchCourseStudents.rejected , (state , action)=>{
                 if(action.meta.aborted){

@@ -2,6 +2,7 @@ import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@red
 import {fetchCourses , fetchMyCourses , fetchPendingCourses , fetchCourse , saveCourse , deleteCourse , setCourseStatus , fetchWaiting} from '../../asyncThunk/courseThunk.ts'
 import {fetchPendingReviews , fetchPendingRevisions , setReviewStatus , setRevisionStatus} from '../../asyncThunk/reviewThunk.ts'
 import {fetchPendingTestimonials} from '../../asyncThunk/testimonialThunk.ts'
+import {openList} from '../../../utils/openList.ts'
 import type {CourseState} from '../../../interfaces/types.ts'
 
 const initialState: CourseState = {
@@ -11,6 +12,7 @@ const initialState: CourseState = {
     mineTotal:0,
     pending:[],
     pendingTotal:0,
+    mark:{id:'' , key:'' , counts:{} , edits:0},
     waiting:{courses:0 , changes:0 , reviews:0 , testimonials:0},
     detail:null,
     loading:true,
@@ -25,14 +27,16 @@ const courseSlice = createSlice({
     reducers:{},
     extraReducers:(builder)=>{
         builder
-            .addCase(fetchCourses.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchCourses.pending , (state , action)=>{
+                const isAgain = openList(state.mark , 'live' , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchCourses.fulfilled , (state , action)=>{
                 state.loading = false;
                 state.items = action.payload.items;
                 state.total = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchCourses.rejected , (state , action)=>{
                 if(action.meta.aborted){
@@ -41,14 +45,16 @@ const courseSlice = createSlice({
                 state.loading = false;
                 state.error = action.payload ?? 'something went wrong';
             })
-            .addCase(fetchMyCourses.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchMyCourses.pending , (state , action)=>{
+                const isAgain = openList(state.mark , 'mine' , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchMyCourses.fulfilled , (state , action)=>{
                 state.loading = false;
                 state.mine = action.payload.items;
                 state.mineTotal = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchMyCourses.rejected , (state , action)=>{
                 if(action.meta.aborted){
@@ -57,7 +63,8 @@ const courseSlice = createSlice({
                 state.loading = false;
                 state.error = action.payload ?? 'something went wrong';
             })
-            .addCase(fetchPendingCourses.pending , (state)=>{
+            .addCase(fetchPendingCourses.pending , (state , action)=>{
+                openList(state.mark , 'waiting' , action.meta.arg);
                 state.loading = true;
                 state.error = '';
             })
@@ -144,6 +151,9 @@ const courseSlice = createSlice({
                 if(state.detail?.id===course.id){
                     state.detail = course;
                 }
+            })
+            .addMatcher(isFulfilled(saveCourse , deleteCourse , setCourseStatus) , (state)=>{
+                state.mark.edits += 1;
             })
             .addMatcher(isPending(saveCourse) , (state)=>{
                 state.saving = true;

@@ -5,6 +5,7 @@ import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchPendingTestimonials , setTestimonialStatus} from '../../store/asyncThunk/testimonialThunk.ts'
 import usePager from '../../hooks/UsePager.ts'
 import {formatDate} from '../../utils/format.ts'
+import {failLine} from '../../utils/failLine.ts'
 import {ApprovalRow} from '../../components/card/ApprovalRow.tsx'
 import {Pagination} from '../../components/common/Pagination.tsx'
 import {Loader} from '../../components/common/Loader.tsx'
@@ -33,9 +34,13 @@ export function PendingTestimonials(){
             toast.success(action==='approve' ? 'testimonial is on the website' : 'testimonial rejected');
         }
         catch(err){
+            if(action!=='approve'){
+                return failLine('The testimonial is not rejected' , err , 'Reject');     // the dialog shows it
+            }
             toast.error(typeof err==='string' ? err : 'could not save the decision');
         }
         dispatch(fetchPendingTestimonials(query));
+        return '';
     }
 
     return(
@@ -44,7 +49,7 @@ export function PendingTestimonials(){
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPendingTestimonials(query))}></ErrorState>}
             {!loading && error==='' && pending.length===0 && <EmptyState icon="fa-solid fa-quote-left" title="Nothing Waits Here" text="New testimonials from students show up here first."></EmptyState>}
             {error==='' && pending.map((testimonial)=>(
-                <ApprovalRow key={testimonial.id} title={testimonial.studentName} text={formatDate(testimonial.createdAt)} note={testimonial.body} person={testimonial.studentName} isBusy={savingId===testimonial.id} canAskChanges={false} rejectTitle="Reject This Testimonial?" rejectText="It will not be shown on the website." onApprove={()=>handleDecide(testimonial.id , 'approve')} onDecide={()=>handleDecide(testimonial.id , 'reject')}></ApprovalRow>
+                <ApprovalRow key={testimonial.id} title={testimonial.studentName} text={formatDate(testimonial.createdAt)} note={testimonial.body} person={testimonial.studentName} isBusy={savingId===testimonial.id} canAskChanges={false} rejectTitle="Reject This Testimonial?" rejectText="It will not be shown on the website." onApprove={()=>handleDecide(testimonial.id , 'approve')} onRefresh={()=>dispatch(fetchPendingTestimonials(query))} onDecide={()=>handleDecide(testimonial.id , 'reject')}></ApprovalRow>
             ))}
             <Pagination currentPage={page} pageSize={PAGE_SIZE} total={pendingTotal} onPage={setPage}></Pagination>
         </section>

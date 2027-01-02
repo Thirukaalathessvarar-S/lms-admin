@@ -33,9 +33,13 @@ Saves were mocked, so the dev account keeps its name and password.
 
 The password form is shared with the student profile, so its failure line and its question on leaving are there too.
 
+## Second round
+
+- R79, R130, 1440: the top bar is empty while the page title shows, and takes the page's name once the title has scrolled under it. Nothing in the bar under 1024px, as before.
+
 ## Not met
 
-- R79: the page name is also in the top bar, see notifications.md.
+- None open.
 
 ## Not checked
 

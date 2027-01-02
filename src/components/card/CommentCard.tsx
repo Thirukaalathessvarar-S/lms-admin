@@ -33,7 +33,7 @@ export function CommentCard({comment , isOpen , isNext , draft , onDraft , onTog
         <div className="list-row">
             <Avatar name={comment.authorName}></Avatar>
             <div className="flex-1 flex flex-col items-start gap-[6px]">
-                <CommentBody comment={comment} isWaiting={!comment.isApproved}></CommentBody>
+                <CommentBody comment={comment} isWaiting={!comment.isApproved} isShort={!isOpen}></CommentBody>
                 <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[4px]">
                     <Button label={isOpen ? 'Close answers' : openLabel} icon={isOpen ? 'fa-solid fa-chevron-up' : 'fa-solid fa-comment'} variant={isNext && !isOpen ? 'btn' : 'btn-line'} onClick={onToggle}></Button>
                     <Button label={glue(`${comment.likesCount} found this useful`)} icon="fa-solid fa-thumbs-up" variant="tap-link" onClick={()=>runAction('like' , handleLike)}></Button>

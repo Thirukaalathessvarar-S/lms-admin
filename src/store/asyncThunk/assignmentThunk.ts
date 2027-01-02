@@ -2,7 +2,7 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getAssignments , getAssignment , postAssignment , updateAssignment , deleteAssignment as deleteAssignmentRequest , getDeletedAssignments , updateRestoreAssignment , getSubmissions , getSubmission , getSubmissionFile , updateGrade , updateReturn} from '../../helpers/backend_helper.ts'
 import {changedFields} from '../../utils/changedFields.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {ListQuery , Assignment , Submission , SaveAssignmentQuery , GradeQuery , FileLinkQuery , IdQuery} from '../../interfaces/types.ts'
+import type {CountedPage , ListQuery , Assignment , Submission , SaveAssignmentQuery , GradeQuery , FileLinkQuery , IdQuery} from '../../interfaces/types.ts'
 import {getMySubmission , putSubmission , postSubmissionUpload , postSubmissionSubmit} from '../../helpers/backend_helper.ts'
 import {uploadFile} from './uploadFile.ts'
 import type {StudentAssignment , SaveSubmissionQuery , ApiError} from '../../interfaces/types.ts'
@@ -54,10 +54,10 @@ export const deleteAssignment = createAsyncThunk<string , IdQuery & {courseId:st
     }
 })
 
-export const fetchSubmissions = createAsyncThunk<{items:Submission[]; total:number} , ListQuery , {rejectValue:string}>('assignment/fetchSubmissions' , async (query , {rejectWithValue})=>{
+export const fetchSubmissions = createAsyncThunk<CountedPage<Submission> , ListQuery , {rejectValue:string}>('assignment/fetchSubmissions' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getSubmissions(query.id , query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getSubmissions(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the submissions'));

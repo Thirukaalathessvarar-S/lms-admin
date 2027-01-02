@@ -2,7 +2,7 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getQuizzes , getQuiz , postQuiz , updateQuiz , deleteQuiz as deleteQuizRequest , getQuizAttempts , getQuizAttempt} from '../../helpers/backend_helper.ts'
 import {changedFields} from '../../utils/changedFields.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {ListQuery , Quiz , QuizAttempt , SaveQuizQuery , IdQuery} from '../../interfaces/types.ts'
+import type {CountedPage , ListQuery , Quiz , QuizAttempt , SaveQuizQuery , IdQuery} from '../../interfaces/types.ts'
 import {postQuizAttempt , getMyQuizAttempts , postQuizSubmit} from '../../helpers/backend_helper.ts'
 import {studentFetchLessons} from './lessonThunk.ts'
 import {fetchMyEnrollments} from './enrollmentThunk.ts'
@@ -45,10 +45,10 @@ export const deleteQuiz = createAsyncThunk<string , IdQuery & {lessonId:string} 
     }
 })
 
-export const fetchQuizAttempts = createAsyncThunk<{items:QuizAttempt[]; total:number} , ListQuery , {rejectValue:string}>('quiz/fetchQuizAttempts' , async (query , {rejectWithValue})=>{
+export const fetchQuizAttempts = createAsyncThunk<CountedPage<QuizAttempt> , ListQuery , {rejectValue:string}>('quiz/fetchQuizAttempts' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getQuizAttempts(query.id , query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getQuizAttempts(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the attempts'));

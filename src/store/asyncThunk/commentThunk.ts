@@ -1,13 +1,13 @@
 import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getComments , getReplies , postComment , updateComment , deleteComment as deleteCommentRequest , postCommentLike} from '../../helpers/backend_helper.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {ListQuery , Comment , CommentQuery , IdQuery} from '../../interfaces/types.ts'
+import type {CountedPage , ListQuery , Comment , CommentQuery , IdQuery} from '../../interfaces/types.ts'
 import {studentGetComments , studentGetReplies} from '../../helpers/backend_helper.ts'
 
-export const fetchComments = createAsyncThunk<{items:Comment[]; total:number} , ListQuery , {rejectValue:string}>('comment/fetchComments' , async (query , {rejectWithValue})=>{
+export const fetchComments = createAsyncThunk<CountedPage<Comment> , ListQuery , {rejectValue:string}>('comment/fetchComments' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getComments(query.id , query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getComments(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the questions'));

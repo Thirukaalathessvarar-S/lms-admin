@@ -2,7 +2,7 @@ import {createAsyncThunk} from '@reduxjs/toolkit'
 import {getExams , getExam , postExam , updateExam , deleteExam as deleteExamRequest , getDeletedExams , updateRestoreExam , getExamAttempts , getExamAttempt , postExamAttemptPublish , postExamResults , getCourses , getMyCourses} from '../../helpers/backend_helper.ts'
 import {changedFields} from '../../utils/changedFields.ts'
 import {errorMessage} from '../../utils/errorMessage.ts'
-import type {ListQuery , Exam , ExamAttempt , SaveExamQuery , IdQuery , ApiError , Course} from '../../interfaces/types.ts'
+import type {CountedPage , ListQuery , Exam , ExamAttempt , SaveExamQuery , IdQuery , ApiError , Course} from '../../interfaces/types.ts'
 import {getMyEnrollments , postExamAttempt , getMyExamAttempts , putExamAnswer , studentGetExamAnswerFile , postExamAnswerUpload , postExamSubmit , getLessons , getAssignments , getMySubmission} from '../../helpers/backend_helper.ts'
 import {uploadFile} from './uploadFile.ts'
 import type {StudentExam , ExamAnswerQuery , ExamFileQuery , FileLinkQuery , ExamChecklist , ChecklistItem , StudentLesson , StudentAssignment , Submission} from '../../interfaces/types.ts'
@@ -54,10 +54,10 @@ export const fetchExamAttempt = createAsyncThunk<ExamAttempt , IdQuery , {reject
     }
 })
 
-export const fetchExamAttempts = createAsyncThunk<{items:ExamAttempt[]; total:number} , ListQuery , {rejectValue:string}>('exam/fetchExamAttempts' , async (query , {rejectWithValue})=>{
+export const fetchExamAttempts = createAsyncThunk<CountedPage<ExamAttempt> , ListQuery , {rejectValue:string}>('exam/fetchExamAttempts' , async (query , {rejectWithValue})=>{
     try{
-        const data = await getExamAttempts(query.id , query.skip , query.limit , query.token);
-        return {items:data.data , total:data.total ?? 0};
+        const data = await getExamAttempts(query);
+        return {items:data.data , total:data.total ?? 0 , counts:data.counts ?? {}};
     }
     catch(err){
         return rejectWithValue(errorMessage(err , 'could not load the attempts'));
@@ -138,8 +138,8 @@ async function hasExam(courseId:string , query:IdQuery){
 // an exam does not say its course , a link from a mail therefore looks through the user's courses
 export const findExamCourse = createAsyncThunk<string , IdQuery , {rejectValue:string}>('exam/findExamCourse' , async (query , {rejectWithValue})=>{
     try{
-        const mine = await getMyCourses(0 , 50 , query.token);
-        const live = await getCourses(0 , 50 , query.token);
+        const mine = await getMyCourses({skip:0 , limit:50 , token:query.token});
+        const live = await getCourses({skip:0 , limit:50 , token:query.token});
         const courseIds = [...new Set<string>([...mine.data , ...live.data].map((course:Course)=>course.id))];
         // a few courses at a time , one after the other takes too long
         for(let start = 0; start < courseIds.length; start += 6){

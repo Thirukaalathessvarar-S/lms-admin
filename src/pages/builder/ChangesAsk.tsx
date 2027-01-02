@@ -56,14 +56,6 @@ export function ChangesAsk({ask , course , revision , onClose} : CourseHeadAskPr
         }
     }
 
-    // the note dialog closes by itself , so what went wrong is told in a toast
-    async function handleNote(action:'reject' | 'request-changes' , note:string){
-        const message = await handleDecide(action , 'The note is not sent' , 'the button again' , note);
-        if(message!==''){
-            toast.error(message);
-        }
-    }
-
     if(ask==='discard'){
         return <ConfirmModal key="discard" icon="fa-trash" title="Discard These Changes?" text="The live course stays as it is. The changes cannot be brought back." label="Discard changes" actionIcon="fa-solid fa-trash" variant="btn btn-error" run={handleDiscard} onClose={onClose}></ConfirmModal>
     }
@@ -74,10 +66,10 @@ export function ChangesAsk({ask , course , revision , onClose} : CourseHeadAskPr
         return <ConfirmModal key="approve" icon="fa-check" title="Approve These Changes?" text="Students see the new version at once." label="Approve changes" run={()=>handleDecide('approve' , 'The changes are not approved' , 'Approve changes')} onClose={onClose}></ConfirmModal>
     }
     if(ask==='reject-changes'){
-        return <NoteModal key="reject" title="Reject These Changes?" text="The teacher reads this note, so say why." label="Reject" action={(note)=>handleNote('reject' , note)} onClose={onClose}></NoteModal>
+        return <NoteModal key="reject" title="Reject These Changes?" text="The teacher reads this note, so say why." label="Reject" isHard={true} run={(note)=>handleDecide('reject' , 'The changes are not rejected' , 'Reject' , note)} onClose={onClose}></NoteModal>
     }
     if(ask==='note-changes'){
-        return <NoteModal key="note" title="Ask for Changes" text="The teacher reads this note, so say what has to change." label="Send note" action={(note)=>handleNote('request-changes' , note)} onClose={onClose}></NoteModal>
+        return <NoteModal key="note" title="Ask for Changes" text="The teacher reads this note, so say what has to change." label="Send note" run={(note)=>handleDecide('request-changes' , 'The note is not sent' , 'Send note' , note)} onClose={onClose}></NoteModal>
     }
     return null;
 }

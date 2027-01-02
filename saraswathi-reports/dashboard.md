@@ -7,7 +7,7 @@ Checked in Chromium with the dev teacher, at 1440 and 360 (320 where a rule name
 
 - Welcome: loading, failed, nothing to do, work waiting, no course yet
 - To Mark: loading, empty, five of seven items, long title, long name, failed
-- Next Live Classes: loading, empty, two classes, long title, failed
+- Coming Up: loading, empty, classes with assignments and exams, more than five, long title, failed
 - Courses to Finish: hidden while loading or empty, draft, sent back, rejected, long title, failed
 - Your Numbers: loading, zero, up, down, large number, failed
 - Course Completion: loading, 0%, part, no students, empty, failed
@@ -19,7 +19,7 @@ Checked in Chromium with the dev teacher, at 1440 and 360 (320 where a rule name
 - R1, R2, R102: 1440 and 360, all states: header and sidebar slate #3A5A7A, page cream; header full width with the logo at its left end.
 - R22: Dashboard in the sidebar is a filled cream pill, 1440 and in the phone menu at 320.
 - R84: Dashboard, Courses, Notifications, Profile one click away in the sidebar.
-- R130: header reads "Dashboard" on /, "Courses" on /courses, 1440. No page name on phones.
+- R130, R79: 1440: the header is empty while the page title shows, and reads "Dashboard" once the title has scrolled under it. The same on every menu page for teacher, admin and super admin; a page that is not in the menu shows none. No page name under 1024px.
 - R8, R6, R101: initials MI in a tinted circle, no second picture. Items with no picture: all courses in the dev data; "Courses to Finish" shows the category icon on sage.
 - R10, R94: line changes with the state: "7 answers to mark and 4 courses to finish" (mocked), "Nothing to mark right now" (dev data), "Start with a title" (no course), "Some of this page did not load" (failed). Counts match the pills beside To Mark (7) and Courses to Finish (4).
 - R3, R9, R124: four sage tiles, number, icon, label; 1284 and 2310 on one line at 360 and 320.
@@ -46,7 +46,7 @@ Checked in Chromium with the dev teacher, at 1440 and 360 (320 where a rule name
 - R118, R143: with a changed title, Cancel, cross, Esc and Back each ask "Discard Changes?"; the title stays after Cancel. A click outside does nothing. Unchanged, all close at once.
 - R120: page without the frame: cream 87% and sage 6% at 1440, cream 76% and sage 13% at 360.
 - R121, R123: see the pairs below.
-- R128: empty To Mark and Next Live Classes say what shows there; the class block links to Courses.
+- R128: empty To Mark and Coming Up say what shows there; Coming Up has Pick a course.
 - R134: see the icon pairs below.
 - R138: 1440, hover and held press on a button, tile, title link, news row, text link, menu item and account button: each changes on hover, and moves 1px while held.
 - R144: save slowed to 1.5 s: spinner on the pressed button, same height; a second press, Esc, cross and Back did nothing; one request sent.
@@ -71,9 +71,20 @@ Checked in Chromium with the dev teacher, at 1440 and 360 (320 where a rule name
 Icons: teak on cream 5.18, headline on sage 6.76, cream on green 3.54, slate dot on cream 6.38, slate bar outline on cream 6.38.
 Dates: "1 Jan 2027, 7:32 pm", "1 day ago", "45 min", "1 h 30 min".
 
+## Second round: due dates
+
+- R85, R119, real dev data, 1440 and 360: three rows under Coming Up, soonest first, each with its course, date, time left and one button. View opened that assignment and that exam.
+- R85, R119, mocked with two classes and six due dates, 1440 and 360: classes, assignments and exams in one list by time ("Due 2 Jan 2027, 1:18 pm, 1 h left", "Starts ..., in 3 h", "Closes ..., 5 h left"). Five rows show, "Show 3 more" brought all eight.
+- R124, R126, R107: the dates use the site's formatter; "30 h left" and "2 days left" stay on one line.
+- R78, R123, 1440 and 360: no tap target under 44px on a phone, no text pair under its limit, no cut text, no sideways scroll.
+- R128: no dates ahead: "No class, assignment or exam has a date ahead. You plan them on a course page." with Pick a course, 1440 and 360.
+- R109: failed load: the To Mark block says it did not load with Try again, and Coming Up is hidden, 1440 and 360.
+- An exam students take in their own time is not listed: its last day differs for each student. See backend-api.md.
+- The admin dashboard has no Coming Up block and looks the same as before, pixel for pixel, 1440 and 360.
+
 ## Not met
 
-- R85, R119: the dashboard reply has no assignment or exam due dates for a teacher, so only live classes show with a date. It needs a new API field.
+- None open.
 
 ## Not checked
 

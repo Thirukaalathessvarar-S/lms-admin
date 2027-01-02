@@ -1,5 +1,6 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
 import {fetchQuizzes , fetchQuiz , saveQuiz , deleteQuiz , fetchQuizAttempts , fetchQuizAttempt} from '../../asyncThunk/quizThunk.ts'
+import {openList} from '../../../utils/openList.ts'
 import type {QuizState} from '../../../interfaces/types.ts'
 
 const initialState: QuizState = {
@@ -10,6 +11,7 @@ const initialState: QuizState = {
     attemptError:'',
     attempts:[],
     attemptTotal:0,
+    mark:{id:'' , key:'' , counts:{} , edits:0},
     loading:true,
     error:'',
     saving:false,
@@ -60,14 +62,16 @@ const quizSlice = createSlice({
             .addCase(saveQuiz.fulfilled , (state , action)=>{
                 state.detail = action.payload;
             })
-            .addCase(fetchQuizAttempts.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchQuizAttempts.pending , (state , action)=>{
+                const isAgain = openList(state.mark , action.meta.arg.id , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchQuizAttempts.fulfilled , (state , action)=>{
                 state.loading = false;
                 state.attempts = action.payload.items;
                 state.attemptTotal = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchQuizAttempts.rejected , (state , action)=>{
                 if(action.meta.aborted){
@@ -84,6 +88,8 @@ const quizSlice = createSlice({
             })
             .addCase(fetchQuizAttempt.fulfilled , (state , action)=>{
                 state.attempt = action.payload;
+                const isMoved = state.attempts.some((item)=>item.id===action.payload.id && item.status!==action.payload.status);
+                state.mark.edits += isMoved ? 1 : 0;
                 state.attempts = state.attempts.map((item)=>item.id===action.payload.id ? action.payload : item);
             })
             .addCase(fetchQuizAttempt.rejected , (state , action)=>{

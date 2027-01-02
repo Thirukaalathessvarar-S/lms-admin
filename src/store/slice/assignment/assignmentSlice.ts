@@ -1,5 +1,6 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
 import {fetchAssignments , fetchAssignment , saveAssignment , deleteAssignment , fetchDeletedAssignments , restoreAssignment , fetchSubmissions , fetchSubmission , gradeSubmission , returnSubmission} from '../../asyncThunk/assignmentThunk.ts'
+import {openList} from '../../../utils/openList.ts'
 import type {AssignmentState} from '../../../interfaces/types.ts'
 
 const initialState: AssignmentState = {
@@ -9,6 +10,7 @@ const initialState: AssignmentState = {
     detail:null,
     submissions:[],
     submissionTotal:0,
+    mark:{id:'' , key:'' , counts:{} , edits:0},
     missingId:'',
     loading:true,
     error:'',
@@ -62,14 +64,19 @@ const assignmentSlice = createSlice({
             .addCase(fetchDeletedAssignments.fulfilled , (state , action)=>{
                 state.deleted = action.payload;
             })
-            .addCase(fetchSubmissions.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchSubmissions.pending , (state , action)=>{
+                const isAgain = openList(state.mark , action.meta.arg.id , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchSubmissions.fulfilled , (state , action)=>{
                 state.loading = false;
-                state.submissions = action.payload.items;
+                // work marked just now leaves the list of its old status , but stays open beside it
+                const {id , status} = action.meta.arg;
+                const moved = status ? state.submissions.filter((item)=>item.assignmentId===id && item.status!==status) : [];
+                state.submissions = [...action.payload.items , ...moved];
                 state.submissionTotal = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchSubmissions.rejected , (state , action)=>{
                 if(action.meta.aborted){
@@ -91,6 +98,7 @@ const assignmentSlice = createSlice({
             })
             .addMatcher(isFulfilled(gradeSubmission , returnSubmission) , (state , action)=>{
                 state.savingId = null;
+                state.mark.edits += 1;
                 state.submissions = state.submissions.map((item)=>item.id===action.payload.id ? action.payload : item);
             })
             .addMatcher(isPending(fetchSubmission) , (state)=>{

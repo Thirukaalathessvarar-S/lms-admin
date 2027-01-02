@@ -1,6 +1,7 @@
 import {createSlice , isAnyOf , isFulfilled , isPending , isRejected} from '@reduxjs/toolkit'
 import {fetchExams , fetchExam , saveExam , deleteExam , fetchDeletedExams , restoreExam , fetchExamAttempts , fetchExamAttempt , findExamCourse , publishAttempt , publishResults} from '../../asyncThunk/examThunk.ts'
 import {flagAnswer , savePenalty , removePenalty , markAnswer} from '../../asyncThunk/markingThunk.ts'
+import {openList} from '../../../utils/openList.ts'
 import type {ExamState} from '../../../interfaces/types.ts'
 
 const initialState: ExamState = {
@@ -13,6 +14,7 @@ const initialState: ExamState = {
     courseIds:{},
     attempts:[],
     attemptTotal:0,
+    mark:{id:'' , key:'' , counts:{} , edits:0},
     loading:true,
     error:'',
     saving:false,
@@ -66,14 +68,16 @@ const examSlice = createSlice({
             .addCase(fetchDeletedExams.fulfilled , (state , action)=>{
                 state.deleted = action.payload;
             })
-            .addCase(fetchExamAttempts.pending , (state)=>{
-                state.loading = true;
+            .addCase(fetchExamAttempts.pending , (state , action)=>{
+                const isAgain = openList(state.mark , action.meta.arg.id , action.meta.arg);
+                state.loading = !isAgain || state.loading || state.error!=='';
                 state.error = '';
             })
             .addCase(fetchExamAttempts.fulfilled , (state , action)=>{
                 state.loading = false;
                 state.attempts = action.payload.items;
                 state.attemptTotal = action.payload.total;
+                state.mark.counts = action.payload.counts;
             })
             .addCase(fetchExamAttempts.rejected , (state , action)=>{
                 if(action.meta.aborted){
@@ -90,6 +94,8 @@ const examSlice = createSlice({
             })
             .addCase(fetchExamAttempt.fulfilled , (state , action)=>{
                 state.attempt = action.payload;
+                const isMoved = state.attempts.some((item)=>item.id===action.payload.id && item.status!==action.payload.status);
+                state.mark.edits += isMoved ? 1 : 0;
                 state.attempts = state.attempts.map((item)=>item.id===action.payload.id ? action.payload : item);
             })
             .addCase(fetchExamAttempt.rejected , (state , action)=>{

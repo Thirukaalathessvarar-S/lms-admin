@@ -12,13 +12,11 @@ export default function useListPlace(places:ListPlace[]){
         return wrong.some((place)=>place.name===name) ? '' : searchParams.get(name) ?? '';
     }
 
-    // search and filters work on the open page , another tab is another list and starts on page 1
+    // another search , filter , sort or tab is another list , it starts on page 1
     // typing adds no step to the history
     function setPlace(name:string , value:string , isTyping = false){
         const params = new URLSearchParams(searchParams);
-        if(name==='tab'){
-            params.delete('page');
-        }
+        params.delete('page');
         params.set(name , value);
         if(value===''){
             params.delete(name);

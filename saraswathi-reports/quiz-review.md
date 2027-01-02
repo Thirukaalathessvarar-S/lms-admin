@@ -30,10 +30,16 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it). The dev data ha
 - One attempt that failed to load replaced the whole list.
 - "1 points".
 
+## Second round
+
+Real dev data, 25 attempts (added for this check).
+
+- R16, R42, 1440 and 360: 25 rows, 20 on page 1 and 5 on page 2. The filter counts cover all of them. "aarav" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No student here matches "zzqq".' with Clear the search, which brought the full list back.
+- R97, 54-letter name (mocked): the first row ends at 544px at 320 and 520px at 360, before 638 and more. The full name shows when the row is opened.
+
 ## Not met
 
-- R16, R42 past 20 attempts: search and counts cover the open page. A line says so.
-- R97 at 320 with a three-line name: the first row ends at 672 px.
+- None open.
 
 ## Not checked
 

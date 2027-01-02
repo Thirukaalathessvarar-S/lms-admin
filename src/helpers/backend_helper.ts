@@ -2,7 +2,7 @@ import { get, post, put, patch, del, putFile, getText } from './api_client';
 import * as url from './url_helper';
 import type { CourseBody, LessonBody, LiveClassBody, QuizBody, AssignmentBody, ChangedFields, ExamBody, StaffBody, ProfileBody, PasswordBody, OverrideBody, CodeSelection, AnswerKind } from '../interfaces/types';
 import {getFile} from './api_client'
-import type {ReviewBody , PublicCourseQuery , SubmittedAnswer , AnswerValue , StoredFile , TestimonialBody , AnnouncementBody , ActivityQuery} from '../interfaces/types'
+import type {ListQuery , PageQuery , ReviewBody , PublicCourseQuery , SubmittedAnswer , AnswerValue , StoredFile , TestimonialBody , AnnouncementBody , ActivityQuery} from '../interfaces/types'
 
 const auth = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });
 
@@ -38,9 +38,9 @@ export const deleteCategory = (id: string, token: string) => del(`/${url.CATEGOR
 export const postCategoryCoverUpload = (file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.CATEGORY}/cover-uploads`, file, auth(token));
 
 // Course
-export const getCourses = (skip: number, limit: number, token: string) => get(`/${url.COURSE}`, { ...auth(token), params: { skip, limit } });
-export const getMyCourses = (skip: number, limit: number, token: string) => get(`/${url.COURSE}/mine`, { ...auth(token), params: { skip, limit } });
-export const getPendingCourses = (skip: number, limit: number, token: string) => get(`/${url.COURSE}/pending`, { ...auth(token), params: { skip, limit } });
+export const getCourses = ({ skip, limit, search, sort, token }: PageQuery) => get(`/${url.COURSE}`, { ...auth(token), params: { skip, limit, search, sort } });
+export const getMyCourses = ({ skip, limit, search, status, sort, token }: PageQuery) => get(`/${url.COURSE}/mine`, { ...auth(token), params: { skip, limit, search, status, sort } });
+export const getPendingCourses = ({ skip, limit, search, sort, token }: PageQuery) => get(`/${url.COURSE}/pending`, { ...auth(token), params: { skip, limit, search, sort } });
 export const getCourse = (id: string, token: string) => get(`/${url.COURSE}/${id}`, auth(token));
 export const postCourse = (data: CourseBody, token: string) => post(`/${url.COURSE}`, data, auth(token));
 export const updateCourse = (id: string, data: CourseBody, token: string) => patch(`/${url.COURSE}/${id}`, data, auth(token));
@@ -61,7 +61,7 @@ export const deleteLiveClass = (id: string, token: string) => del(`/${url.LIVE_C
 export const getDeletedLiveClasses = (courseId: string, token: string) => get(`/${url.COURSE}/${courseId}/${url.LIVE_CLASS}/deleted`, auth(token));
 
 // Lesson comments (q&a)
-export const getComments = (lessonId: string, skip: number, limit: number, token: string) => get(`/${url.LESSON}/${lessonId}/comments`, { ...auth(token), params: { skip, limit } });
+export const getComments = ({ id, skip, limit, search, status, token }: ListQuery) => get(`/${url.LESSON}/${id}/comments`, { ...auth(token), params: { skip, limit, search, status } });
 export const getReplies = (commentId: string, skip: number, limit: number, token: string) => get(`/${url.LESSON_COMMENT}/${commentId}/replies`, { ...auth(token), params: { skip, limit } });
 export const postComment = (lessonId: string, body: string, parentId: string | undefined, token: string) => post(`/${url.LESSON}/${lessonId}/comments`, parentId ? { body, parentId } : { body }, auth(token));
 export const deleteComment = (id: string, token: string) => del(`/${url.LESSON_COMMENT}/${id}`, auth(token));
@@ -69,10 +69,10 @@ export const updateComment = (id: string, body: string, token: string) => patch(
 export const postCommentLike = (id: string, token: string) => post(`/${url.LESSON_COMMENT}/${id}/like`, undefined, auth(token));
 
 // Enrollment
-export const getCourseStudents = (courseId: string, skip: number, limit: number, token: string) => get(`/${url.COURSE}/${courseId}/students`, { ...auth(token), params: { skip, limit } });
+export const getCourseStudents = ({ id, skip, limit, search, status, token }: ListQuery) => get(`/${url.COURSE}/${id}/students`, { ...auth(token), params: { skip, limit, search, status } });
 
 // Review
-export const getCourseReviews = (courseId: string, skip: number, limit: number, token: string) => get(`/${url.COURSE}/${courseId}/${url.REVIEW}`, { ...auth(token), params: { skip, limit } });
+export const getCourseReviews = ({ id, skip, limit, search, token }: ListQuery) => get(`/${url.COURSE}/${id}/${url.REVIEW}`, { ...auth(token), params: { skip, limit, search } });
 export const getPendingReviews = (skip: number, limit: number, token: string) => get(`/${url.REVIEW}/pending`, { ...auth(token), params: { skip, limit } });
 export const deleteReview = (id: string, token: string) => del(`/${url.REVIEW}/${id}`, auth(token));
 export const updateReviewStatus = (id: string, action: string, token: string) => patch(`/${url.REVIEW}/${id}/${action}`, undefined, auth(token));
@@ -91,7 +91,7 @@ export const deleteQuiz = (id: string, token: string) => del(`/${url.QUIZ}/${id}
 export const getQuiz = (id: string, token: string) => get(`/${url.QUIZ}/${id}`, auth(token));
 export const updateQuiz = (id: string, data: ChangedFields, token: string) => patch(`/${url.QUIZ}/${id}`, data, auth(token));
 export const getQuizAttempt = (attemptId: string, token: string) => get(`/${url.QUIZ_ATTEMPT}/${attemptId}`, auth(token));
-export const getQuizAttempts = (quizId: string, skip: number, limit: number, token: string) => get(`/${url.QUIZ}/${quizId}/attempts`, { ...auth(token), params: { skip, limit } });
+export const getQuizAttempts = ({ id, skip, limit, search, status, token }: ListQuery) => get(`/${url.QUIZ}/${id}/attempts`, { ...auth(token), params: { skip, limit, search, status } });
 
 // Assignment
 export const getAssignments = (courseId: string, token: string) => get(`/${url.COURSE}/${courseId}/${url.ASSIGNMENT}`, auth(token));
@@ -103,7 +103,7 @@ export const getDeletedAssignments = (courseId: string, token: string) => get(`/
 export const updateRestoreAssignment = (id: string, token: string) => patch(`/${url.ASSIGNMENT}/${id}/restore`, undefined, auth(token));
 export const getSubmission = (id: string, token: string) => get(`/${url.SUBMISSION}/${id}`, auth(token));
 export const getSubmissionFile = (id: string, key: string, token: string) => get(`/${url.SUBMISSION}/${id}/file`, { ...auth(token), params: { key } });
-export const getSubmissions = (assignmentId: string, skip: number, limit: number, token: string) => get(`/${url.ASSIGNMENT}/${assignmentId}/submissions`, { ...auth(token), params: { skip, limit } });
+export const getSubmissions = ({ id, skip, limit, search, status, token }: ListQuery) => get(`/${url.ASSIGNMENT}/${id}/submissions`, { ...auth(token), params: { skip, limit, search, status } });
 export const updateGrade = (submissionId: string, marks: number, feedback: string, token: string) => patch(`/${url.SUBMISSION}/${submissionId}/grade`, { marks, feedback: feedback === '' ? null : feedback }, auth(token));
 export const updateReturn = (submissionId: string, token: string) => patch(`/${url.SUBMISSION}/${submissionId}/return`, undefined, auth(token));
 
@@ -122,7 +122,7 @@ export const getExamOverrides = (examId: string, skip: number, limit: number, to
 export const postExamOverride = (examId: string, data: OverrideBody, token: string) => post(`/${url.EXAM}/${examId}/overrides`, data, auth(token));
 export const updateExamOverride = (id: string, data: OverrideBody, token: string) => patch(`/${url.EXAM_OVERRIDE}/${id}`, data, auth(token));
 export const deleteExamOverride = (id: string, token: string) => del(`/${url.EXAM_OVERRIDE}/${id}`, auth(token));
-export const getExamAttempts = (examId: string, skip: number, limit: number, token: string) => get(`/${url.EXAM}/${examId}/attempts`, { ...auth(token), params: { skip, limit } });
+export const getExamAttempts = ({ id, skip, limit, search, status, token }: ListQuery) => get(`/${url.EXAM}/${id}/attempts`, { ...auth(token), params: { skip, limit, search, status } });
 export const getExamAttempt = (attemptId: string, token: string) => get(`/${url.EXAM_ATTEMPT}/${attemptId}`, auth(token));
 export const getExamAnswerFile = (answerId: string, key: string, token: string) => get(`/${url.EXAM_ANSWER}/${answerId}/file`, { ...auth(token), params: { key } });
 export const getExamRerunList = (examId: string, token: string) => get(`/${url.EXAM}/${examId}/code-answers/to-rerun`, auth(token));

@@ -12,7 +12,7 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 
 ## Met
 
-- R1, R2, R22, R102, R130: frame as in dashboard.md; Courses is the filled pill and the header reads "Courses", 1440.
+- R1, R2, R22, R102, R130: frame as in dashboard.md; Courses is the filled pill, and the header reads "Courses" once the title has scrolled away, 1440.
 - R17: "9 courses" pill beside the title, one line under it, 1440 and 360.
 - R16, R129: one row with search and "Sort by: Newest" as a select with a chevron; at 360 the search takes its own row.
 - R21, R42: 1440: tabs All (9), Draft (1), Waiting for an admin (1), Changes asked for (1), Rejected (1), Live (5); pressing Waiting listed one course. 360 and 320: a Status select with the same counts (R98).
@@ -46,9 +46,18 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it) with the dev tea
 
 #1F2D3D on #F6F1E8 12.43; #56677A on #F6F1E8 5.16; #3A5A7A on #F6F1E8 6.38; #1F2D3D on #A7B8B3 6.76; #1F2D3D on #E0B23A 7.06; #1F2D3D on #FDFCFA 13.64; #4A7A26 on #FDFCFA 4.99; #F6F1E8 on #B3261E 5.81; #F6F1E8 on #5E8C31 3.54 at 19px bold.
 
+## Second round: more than 20 courses
+
+Real dev data, 27 courses of the teacher (21 added for this check).
+
+- R16, R42, 1440 and 360: 27 rows, 20 on page 1 and 7 on page 2. The filter counts cover all of them. "draft 17" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No course here matches "zzqq".' with Clear the search, which brought the full list back.
+- R42: "Draft (21)" opened 21 courses over two pages, 1440 and 360. While a search is on, the counts are those of the courses it found.
+- R129: Newest, A to Z and best rated now sort the whole list, not the open page. A to Z takes no notice of capitals.
+- As the admin this page is the same but for the field, now "Search courses", and 3px less space between the title and the status on phones, 1440 and 360.
+
 ## Not met
 
-- R16, R42 with more than 20 courses: search, sort and the counts cover the page that is open, because the API pages the list and takes no search. The field says "Search this page" then.
+- None open.
 
 ## Not checked
 

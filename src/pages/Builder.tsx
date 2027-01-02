@@ -10,6 +10,7 @@ import usePageTitle from '../hooks/UsePageTitle.ts'
 import {formTitles} from '../constants/courseAsks.ts'
 import {headStep} from '../utils/headStep.ts'
 import {hasRole} from '../utils/roles.ts'
+import {partOptions} from '../utils/partOptions.ts'
 import {EmptyState} from '../components/common/EmptyState.tsx'
 import {FailNote} from '../components/common/FailNote.tsx'
 import {LinkButton} from '../components/common/LinkButton.tsx'
@@ -108,7 +109,7 @@ export function Builder(){
             {!isFormOpen &&
                 <>
                     <div className="max-lg:hidden"><Tabs items={shownTabs} activeId={tab} onPick={(id)=>setSearchParams({tab:id})}></Tabs></div>
-                    <div className="hidden max-lg:block w-[60%] max-sm:w-[100%]"><Select key={tab} label={`Part of the course, ${shownTabs.length} in all`} name="tab" options={shownTabs.map((item)=>({value:item.id , label:item.label}))} defaultValue={tab} onChange={(id)=>setSearchParams({tab:id})}></Select></div>
+                    <div className="hidden max-lg:block w-[60%] max-sm:w-[100%]"><Select key={tab} name="tab" options={partOptions(shownTabs , tab)} defaultValue={tab} onChange={(id)=>setSearchParams({tab:id})}></Select></div>
                 </>
             }
             {tab==='lessons' && <LessonsTab course={course} addLook={addLook}></LessonsTab>}

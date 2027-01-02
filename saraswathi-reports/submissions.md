@@ -42,11 +42,18 @@ Checked in Chromium at 1440 and 360 (320 where a rule names it). The dev data ha
 
 - Headline on cream 12.44, paragraph on cream 5.16, cream on slate 6.39, headline on sage 6.77, headline on mustard 7.06, error red on cream 5.80, cream on green 3.54 (labels 19px bold).
 
+## Second round: more than 20 students
+
+Real dev data, 26 students (25 added for this check).
+
+- R16, R42, 1440 and 360: 26 rows, 20 on page 1 and 6 on page 2. The filter counts cover all of them. "iyer" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No student here matches "zzqq".' with Clear the search, which brought the full list back.
+- A real save and a real send, 1440: 15 marks for a dev student. To mark went from 22 to 21 and Marked, not sent from 2 to 3, with "marks saved, now send them to the student"; the send moved it on to Sent to student (1). No reload was needed.
+- R143, 1440: marks typed on page 1 and not saved, then page 2 opened: leaving by the sidebar still asked "Discard Your Marks?".
+
 ## Not met
 
-- R16, R42 past 20 students: search and counts cover the open page, the API has no search for submissions. A line says so.
+- None open.
 
 ## Not checked
 
-- A real save and send: the dev data has no waiting work, and a new assignment in a live course needs an admin's approval first.
 - R149: no second teacher marking at the same time.

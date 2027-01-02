@@ -5,6 +5,7 @@ import type {AppDispatch , RootState} from '../../store/store.ts'
 import {fetchPendingRevisions , setRevisionStatus} from '../../store/asyncThunk/reviewThunk.ts'
 import usePager from '../../hooks/UsePager.ts'
 import {formatDateTime} from '../../utils/format.ts'
+import {failLine} from '../../utils/failLine.ts'
 import {ApprovalRow} from '../../components/card/ApprovalRow.tsx'
 import {Pagination} from '../../components/common/Pagination.tsx'
 import {LinkButton} from '../../components/common/LinkButton.tsx'
@@ -34,9 +35,13 @@ export function PendingChanges(){
             toast.success(action==='approve' ? 'the changes are live' : 'note sent to the teacher');
         }
         catch(err){
+            if(action!=='approve'){
+                return failLine(action==='reject' ? 'The changes are not rejected' : 'The note is not sent' , err , action==='reject' ? 'Reject' : 'Send note');     // the dialog shows it
+            }
             toast.error(typeof err==='string' ? err : 'could not save the decision');
         }
         dispatch(fetchPendingRevisions(query));
+        return '';
     }
 
     return(
@@ -45,7 +50,7 @@ export function PendingChanges(){
             {!loading && error!=='' && <ErrorState message={error} onRetry={()=>dispatch(fetchPendingRevisions(query))}></ErrorState>}
             {!loading && error==='' && pending.length===0 && <EmptyState icon="fa-solid fa-mug-hot" title="Nothing Waits Here" text="When a teacher changes a live course, the changes wait here."></EmptyState>}
             {error==='' && pending.map((revision)=>(
-                <ApprovalRow key={revision.id} title={revision.courseTitle} text={`Changes started ${formatDateTime(revision.createdAt)}`} isBusy={savingId===revision.id} canAskChanges={true} onApprove={()=>handleDecide(revision.id , 'approve')} onDecide={(action , note)=>handleDecide(revision.id , action , note)}>
+                <ApprovalRow key={revision.id} title={revision.courseTitle} text={`Changes started ${formatDateTime(revision.createdAt)}`} isBusy={savingId===revision.id} canAskChanges={true} rejectTitle="Reject These Changes?" onApprove={()=>handleDecide(revision.id , 'approve')} onRefresh={()=>dispatch(fetchPendingRevisions(query))} onDecide={(action , note)=>handleDecide(revision.id , action , note)}>
                     <LinkButton to={`/courses/${revision.courseId}?tab=changes`} label="See the changes" variant="btn-quiet btn-small"></LinkButton>
                 </ApprovalRow>
             ))}

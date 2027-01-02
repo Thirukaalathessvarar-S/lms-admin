@@ -44,14 +44,6 @@ export function CourseHeadAsk({ask , course , revision , onClose} : CourseHeadAs
         }
     }
 
-    // the note dialog closes by itself , so what went wrong is told in a toast
-    async function handleNote(action:'reject' | 'request-changes' , note:string){
-        const message = await handleStatus(action , 'The note is not sent' , 'the button again' , note);
-        if(message!==''){
-            toast.error(message);
-        }
-    }
-
     if(ask==='edit-course'){
         return <CourseModal course={course} waiting={revision?.course} onClose={onClose}></CourseModal>
     }
@@ -71,10 +63,10 @@ export function CourseHeadAsk({ask , course , revision , onClose} : CourseHeadAs
         return <ConfirmModal key="changes" icon="fa-paper-plane" title="Send These Changes?" text="An admin checks them first. Until then students keep seeing the course as it is now." label="Send changes" run={handleSendChanges} onClose={onClose}></ConfirmModal>
     }
     if(ask==='reject-course'){
-        return <NoteModal key="reject" title="Reject This Course?" text="The teacher reads this note, so say why." label="Reject" action={(note)=>handleNote('reject' , note)} onClose={onClose}></NoteModal>
+        return <NoteModal key="reject" title="Reject This Course?" text="The teacher reads this note, so say why." label="Reject" isHard={true} run={(note)=>handleStatus('reject' , 'The course is not rejected' , 'Reject' , note)} onClose={onClose}></NoteModal>
     }
     if(ask==='note-course'){
-        return <NoteModal key="note" title="Ask for Changes" text="The teacher reads this note, so say what has to change." label="Send note" action={(note)=>handleNote('request-changes' , note)} onClose={onClose}></NoteModal>
+        return <NoteModal key="note" title="Ask for Changes" text="The teacher reads this note, so say what has to change." label="Send note" run={(note)=>handleStatus('request-changes' , 'The note is not sent' , 'Send note' , note)} onClose={onClose}></NoteModal>
     }
     return null;
 }

@@ -115,7 +115,7 @@ export function ReviewAnswerCard({kind , answer , name , number , pickText , isC
     const hasActions = (isByHand && !isClosed) || (isCode && !isCsv) || actions.length > 0;
 
     return(
-        <div className="card">
+        <div className={number ? 'card' : 'card card-listed'}>
             <div className="card-head">
                 <div><p className="card-title wrap-anywhere">{name ?? `Answer ${number}`}</p><p className="small-text">{typeLabel}</p></div>
                 {answer.points===null ? <Badge label="To mark" icon="fa-solid fa-hourglass-half" variant="badge-mustard"></Badge> : <Badge label={pointsText} icon={isRight ? 'fa-solid fa-circle-check' : points > 0 ? 'fa-solid fa-circle-half-stroke' : 'fa-solid fa-circle-xmark'} variant={isRight ? 'badge-green' : points > 0 ? 'badge-slate' : 'badge-dark badge-bad'}></Badge>}
@@ -124,10 +124,10 @@ export function ReviewAnswerCard({kind , answer , name , number , pickText , isC
                 <p className="card-title whitespace-pre-line wrap-anywhere">{answer.questionBody}</p>
                 <div className="flex flex-col gap-[4px]"><p className="label">Student's answer</p><AnswerView type={answer.questionType} answer={answer.answer} pickText={pickText} onFile={kind==='exam' ? (file)=>runAction('file' , ()=>handleFile(file)) : undefined}></AnswerView></div>
                 <AnswerNotes answer={answer}></AnswerNotes>
-                {run && <CodeResult run={run} isSql={settings.language==='sql'}></CodeResult>}
+                {run && <div className="card-first"><CodeResult run={run} isSql={settings.language==='sql'}></CodeResult></div>}
                 {isCsv && <p className="small-text">This one runs on the question's own CSV file, so it cannot run here.</p>}
-                {failId!=='' && <FailNote message={failText}></FailNote>}
-                {hasActions && <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[6px]">
+                {failId!=='' && <div className="card-first"><FailNote message={failText}></FailNote></div>}
+                {hasActions && <div className="card-first flex flex-wrap items-center gap-x-[20px] gap-y-[6px]">
                     {isByHand && !isClosed && <Button label={answer.points===null ? `Mark ${who}` : `Change marks of ${who}`} icon="fa-solid fa-pen" variant={answer.points===null ? 'btn' : 'btn-line'} onClick={()=>onAsk('mark' , answer.id)}></Button>}
                     {isCode && !isCsv && <Button label={`Run ${who}`} icon="fa-solid fa-play" variant="btn-line" isLoading={busyId==='run'} onClick={()=>runAction('run' , handleRun)}></Button>}
                     <RowMenu title={`More for ${name ?? who}`} label={`More for ${who}`} actions={actions}></RowMenu>

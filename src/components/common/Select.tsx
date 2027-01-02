@@ -4,8 +4,8 @@ import type {SelectProps} from '../../interfaces/types.ts'
 export function Select({label , name , options , defaultValue , placeholder = 'Choose' , isAnyAllowed , isRequired , isDisabled , isInline , error , onChange} : SelectProps){
     return(
         <div className={isInline ? 'select-inline' : ''}>
-            <label htmlFor={name} className="block label">{label}{isRequired && ' *'}</label>
-            <select id={name} name={name} defaultValue={defaultValue ?? ''} disabled={isDisabled} onChange={(event)=>onChange?.(event.target.value)} className={`input select mt-[6px] ${error ? 'input-error' : ''}`}>
+            {label && <label htmlFor={name} className="block label">{label}{isRequired && ' *'}</label>}
+            <select id={name} name={name} defaultValue={defaultValue ?? ''} disabled={isDisabled} onChange={(event)=>onChange?.(event.target.value)} className={`input select ${label ? 'mt-[6px]' : ''} ${error ? 'input-error' : ''}`}>
                 <option value="" disabled={!isAnyAllowed}>{placeholder}</option>
                 {options.map((option)=>(
                     <option key={option.value} value={option.value}>{option.label}</option>

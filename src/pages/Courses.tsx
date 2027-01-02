@@ -7,12 +7,11 @@ import useAsk from '../hooks/UseAsk.ts'
 import useListPlace from '../hooks/UseListPlace.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import usePager from '../hooks/UsePager.ts'
+import useSettled from '../hooks/UseSettled.ts'
 import useStillList from '../hooks/UseStillList.ts'
 import {courseStatusOptions} from '../constants/menuProps.ts'
 import {countWord} from '../utils/format.ts'
 import {hasRole} from '../utils/roles.ts'
-import {matchesSearch} from '../utils/searchText.ts'
-import {sortCourses} from '../utils/sortCourses.ts'
 import {CourseLine} from '../components/card/CourseLine.tsx'
 import {PageHead} from '../components/common/PageHead.tsx'
 import {Pagination} from '../components/common/Pagination.tsx'
@@ -32,25 +31,28 @@ export function Courses(){
     const dispatch = useDispatch<AppDispatch>();
     const [searchParams , setSearchParams] = useSearchParams();
     const {accessToken , user} = useSelector((state:RootState)=>state.auth);
-    const {items , total , mine , mineTotal , pending , pendingTotal , loading , error} = useSelector((state:RootState)=>state.course);
+    const {items , total , mine , mineTotal , pending , pendingTotal , mark , loading , error} = useSelector((state:RootState)=>state.course);
     const {readPlace , setPlace} = useListPlace(places);
     const isAdmin = hasRole(user?.role , 'admin');
     const tab = isAdmin ? readPlace('tab') || 'live' : 'mine';
     const search = readPlace('q');
     const status = tab==='mine' ? readPlace('status') : '';
     const sort = readPlace('sort') || 'newest';
+    const find = useSettled(search);
     const list = tab==='mine' ? mine : tab==='waiting' ? pending : items;
     const count = tab==='mine' ? mineTotal : tab==='waiting' ? pendingTotal : total;
     const {page , skip , setPage} = usePager(PAGE_SIZE , count , loading , 'courses');
     const isReady = !loading && error==='';
     const {ask , askItem , openAsk , closeAsk} = useAsk(isReady , (name , id)=>name==='new-course' || (['edit' , 'unpublish' , 'delete'].includes(name) && list.some((course)=>course.id===id)));
-    const shown = sortCourses(list.filter((course)=>(status==='' || course.status===status) && matchesSearch(search , [course.title , course.category])) , sort);
+    // a course with a new status leaves the list of the old one at once
+    const shown = list.filter((course)=>status==='' || course.status===status);
     const mainId = shown.find((course)=>openStatuses.includes(course.status) && course.teacherId===user?.id)?.id;
     const listClass = useStillList(list.length);
-    const isFirst = isReady && tab==='mine' && list.length===0;
+    const hasCourses = search!=='' || (mark.id===tab && (tab==='mine' ? (mark.counts.all ?? 0) > 0 : count > 0));
+    const isEmpty = isReady && find==='' && (tab==='mine' ? mark.counts.all===0 : count===0);
 
     function loadList(){
-        const query = {skip , limit:PAGE_SIZE , token:accessToken ?? ''};
+        const query = {skip , limit:PAGE_SIZE , search:find || undefined , status:status || undefined , sort , token:accessToken ?? ''};
         if(tab==='mine'){
             return dispatch(fetchMyCourses(query));
         }
@@ -62,27 +64,28 @@ export function Courses(){
         return ()=>{
             request.abort();
         };
-    },[tab , page , accessToken])
+    },[tab , page , find , status , sort , mark.edits , accessToken])
 
     function handleClear(){
         const params = new URLSearchParams(searchParams);
         params.delete('q');
         params.delete('status');
+        params.delete('page');
         setSearchParams(params);
     }
 
     return(
         <section id="courses" className="staff-page">
             <PageHead title="Courses" count={isReady && count > 0 ? countWord(count , 'course') : undefined} text={isAdmin ? 'Every live course, what waits, and your own.' : 'Everything you teach.'}><Button label="Create course" icon="fa-solid fa-plus" variant={mainId ? 'btn-line' : 'btn'} onClick={()=>openAsk('new-course')}></Button></PageHead>
-            {(isAdmin || list.length > 0) && <CourseTools courses={isReady ? list : []} tab={tab} search={search} status={status} sort={sort} isPaged={count > PAGE_SIZE} onPlace={setPlace} onTab={(id)=>setSearchParams({tab:id})}></CourseTools>}
+            {(isAdmin || hasCourses) && <CourseTools hasCourses={hasCourses} counts={mark.counts} tab={tab} search={search} status={status} sort={sort} onPlace={setPlace} onTab={(id)=>setSearchParams({tab:id})}></CourseTools>}
             {loading && <Loader kind="list" count={4}></Loader>}
             {!loading && error!=='' && <FailNote message="The courses did not load." onRetry={loadList}></FailNote>}
-            {isReady && list.length===0 && tab!=='mine' && <EmptyState icon="fa-solid fa-mug-hot" title={tab==='waiting' ? 'Nothing Waits Here' : 'No Live Courses Yet'} text={tab==='waiting' ? 'Courses that teachers send for approval show up here.' : 'A course goes live after an admin approves it.'}></EmptyState>}
-            {isFirst && <EmptyState icon="fa-solid fa-seedling" title="Create Your First Course" text="Press Create course and start with a title. Lessons, quizzes and exams come after."></EmptyState>}
-            {isReady && list.length > 0 && shown.length===0 &&
+            {isEmpty && tab!=='mine' && <EmptyState icon="fa-solid fa-mug-hot" title={tab==='waiting' ? 'Nothing Waits Here' : 'No Live Courses Yet'} text={tab==='waiting' ? 'Courses that teachers send for approval show up here.' : 'A course goes live after an admin approves it.'}></EmptyState>}
+            {isEmpty && tab==='mine' && <EmptyState icon="fa-solid fa-seedling" title="Create Your First Course" text="Press Create course and start with a title. Lessons, quizzes and exams come after."></EmptyState>}
+            {isReady && !isEmpty && shown.length===0 &&
                 <div className="flex flex-col items-start gap-[8px]">
-                    <p className="wrap-anywhere">{search ? `No course here matches "${search}".` : 'No course here has this status now.'}</p>
-                    <Button label={search ? 'Clear the search' : 'Show all courses'} icon="fa-solid fa-rotate-left" variant="tap-link" onClick={handleClear}></Button>
+                    <p className="wrap-anywhere">{find ? `No course here matches "${find}".` : 'No course here has this status now.'}</p>
+                    <Button label={find ? 'Clear the search' : 'Show all courses'} icon="fa-solid fa-rotate-left" variant="tap-link" onClick={handleClear}></Button>
                 </div>
             }
             {isReady && shown.length > 0 && <div className={listClass}>{shown.map((course)=><CourseLine key={course.id} course={course} isMain={course.id===mainId} onAsk={openAsk}></CourseLine>)}</div>}

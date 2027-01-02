@@ -6,6 +6,7 @@ import type {AppDispatch , RootState} from '../store/store.ts'
 import {closeCertificate} from '../store/slice/certificate/certificateSlice.ts'
 import {fetchVerifiedCertificate , revokeCertificate} from '../store/asyncThunk/certificateThunk.ts'
 import {codeSchema} from '../validation/courseSchema.ts'
+import {failLine} from '../utils/failLine.ts'
 import usePageTitle from '../hooks/UsePageTitle.ts'
 import {VerifyResult} from '../components/card/VerifyResult.tsx'
 import {NoteModal} from '../components/modal/NoteModal.tsx'
@@ -51,9 +52,11 @@ export function Certificates(){
         try{
             await dispatch(revokeCertificate({code , reason , token})).unwrap();
             toast.success('certificate revoked');
+            setRevoking(false);
+            return '';
         }
         catch(err){
-            toast.error(typeof err==='string' ? err : 'could not revoke the certificate');
+            return failLine('The certificate is not revoked' , err , 'Revoke');
         }
     }
 
@@ -72,7 +75,7 @@ export function Certificates(){
                     {verified.validity==='valid' && <div><Button label="Revoke certificate" icon="fa-solid fa-ban" variant="btn-danger" isLoading={savingId!==null} onClick={()=>setRevoking(true)}></Button></div>}
                 </div>
             }
-            {isRevoking && <NoteModal title="Revoke This Certificate?" text="Anyone who checks the code will see that it no longer counts. This cannot be undone. Say why:" label="Revoke" action={handleRevoke} onClose={()=>setRevoking(false)}></NoteModal>}
+            {isRevoking && <NoteModal title="Revoke This Certificate?" text="Anyone who checks the code will see that it no longer counts. This cannot be undone. Say why:" label="Revoke" isHard={true} run={handleRevoke} onClose={()=>setRevoking(false)}></NoteModal>}
         </section>
     )
 }

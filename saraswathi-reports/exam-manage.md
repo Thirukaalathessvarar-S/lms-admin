@@ -41,13 +41,21 @@ Extra time was also given and taken back for real in the dev database. The dev s
 - A typed date was not read when another field was clicked while the calendar was open. The live class dialog has the same field and is fixed with it.
 - "1 points taken off".
 
+## Second round
+
+Real dev data, 26 attempts (25 added for this check).
+
+- R16, R42, Attempts, 1440 and 360: 26 rows, 20 on page 1 and 6 on page 2. The filter counts cover all of them. "aarav" found a row of page 2 from page 1 with one request, and the typed text stayed in the field. "zzqq" gave 'No student here matches "zzqq".' with Clear the search, which brought the full list back.
+- R97, Attempts, 54-letter name (mocked): the first row ends at 577px at 360 and 320, before 653. The full name shows when the row is opened.
+- R97, Code Answers (mocked), 360 and 320: the first card's Run button ends at 591px with a 54-letter name, before 1075. On phones the second-run panel stands after the answers, and "3 to run again" at the top jumps to it. On wide screens it stays first.
+- A failed run says so above the button on phones, 360, and below the code on wide screens, 1440.
+- R79: on phones the heading under the select is gone, because the select says the same.
+
 ## Not met
 
-- R97, Attempts: with a 54-letter name the first row ends at 653 px at 360.
-- R97, Code Answers: the second-run panel comes first (it has the next step), so the first answer card is below 640 px at 360.
-- R16, R42 past 20 attempts: search and counts cover the open page. A line says so.
+- R135, 360: "3 to run again" brings the second-run panel into full view, but its top stands at 361px and not under the bar (64px). Nothing follows the panel, so the page cannot scroll further; only empty space under it would change that.
 
 ## Not checked
 
-- Real marks, flags, penalties and batch times: the only dev exam is self-paced and its result is out.
+- Real marks, flags, penalties and batch times. Those dialogs were not part of this round.
 - R149: no second teacher marking at the same time.

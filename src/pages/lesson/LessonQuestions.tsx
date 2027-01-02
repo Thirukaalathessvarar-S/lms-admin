@@ -8,10 +8,10 @@ import useAsk from '../../hooks/UseAsk.ts'
 import useLeaveGuard from '../../hooks/UseLeaveGuard.ts'
 import useListPlace from '../../hooks/UseListPlace.ts'
 import usePager from '../../hooks/UsePager.ts'
+import useSettled from '../../hooks/UseSettled.ts'
 import useStillList from '../../hooks/UseStillList.ts'
 import {failLine} from '../../utils/failLine.ts'
 import {countWord} from '../../utils/format.ts'
-import {matchesSearch} from '../../utils/searchText.ts'
 import {CommentCard} from '../../components/card/CommentCard.tsx'
 import {Button} from '../../components/common/Button.tsx'
 import {EmptyState} from '../../components/common/EmptyState.tsx'
@@ -32,7 +32,7 @@ export function LessonQuestions({lesson} : LessonProps){
     const dispatch = useDispatch<AppDispatch>();
     const [searchParams , setSearchParams] = useSearchParams();
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
-    const {items , total , replies , loading , repliesLoading , saving , error} = useSelector((state:RootState)=>state.comment);
+    const {items , total , mark , replies , loading , repliesLoading , saving , error} = useSelector((state:RootState)=>state.comment);
     const {page , skip , setPage} = usePager(PAGE_SIZE , total , loading , 'lesson-questions');
     const {readPlace , setPlace} = useListPlace(places);
     const [drafts , setDrafts] = useState<{[id:string]:string}>({});
@@ -40,9 +40,13 @@ export function LessonQuestions({lesson} : LessonProps){
     const search = readPlace('q');
     const view = readPlace('show');
     const openId = readPlace('question');
-    const query = {id:lesson.id , skip , limit:PAGE_SIZE , token};
+    const find = useSettled(search);
+    const query = {id:lesson.id , skip , limit:PAGE_SIZE , search:find || undefined , status:view || undefined , token};
     const isReady = !loading && error==='';
-    const shown = items.filter((item)=>(view==='' || item.isApproved===(view==='answered')) && matchesSearch(search , [item.authorName , item.body]));
+    const counts = mark.id===lesson.id ? mark.counts : {};
+    const isEmpty = isReady && find==='' && counts.all===0;
+    // a question answered just now leaves the waiting ones at once
+    const shown = items.filter((item)=>view==='' || item.isApproved===(view==='answered'));
     const nextId = openId==='' ? shown.find((item)=>!item.isApproved)?.id : undefined;
     const listClass = useStillList(items.length);
     const {ask , askItem , openAsk , closeAsk} = useAsk(isReady && !(openId!=='' && repliesLoading) , (name , id)=>!name.endsWith('-comment') || [...items , ...replies].some((item)=>item.id===id));
@@ -54,7 +58,7 @@ export function LessonQuestions({lesson} : LessonProps){
         return ()=>{
             request.abort();
         };
-    },[lesson.id , page , token])
+    },[lesson.id , page , find , view , mark.edits , token])
 
     // an answer that is written and not sent
     useLeaveGuard({isDialog:false , isPage:true , mustHold:()=>!saving && Object.values(drafts).some((text)=>text.trim()!=='') , onHeld:(go)=>setLeave(()=>go)});
@@ -84,16 +88,15 @@ export function LessonQuestions({lesson} : LessonProps){
 
     return(
         <section id="lesson-questions" className="w-[76%] max-lg:w-[100%] flex flex-col gap-[20px]">
-            <ListHead title="Student Questions" count={isReady && total > 0 ? countWord(total , 'question') : undefined} text="The class sees a question once answered."></ListHead>
-            {isReady && items.length > 0 && <ListTools search={search} placeholder={total > PAGE_SIZE ? 'Search page' : 'Search'} filterLabel="Show" filters={views.map((item)=>({...item , count:items.filter((comment)=>item.id==='' || comment.isApproved===(item.id==='answered')).length}))} filter={view} onSearch={(text)=>setPlace('q' , text , true)} onFilter={(id)=>setPlace('show' , id)}></ListTools>}
-            {isReady && total > PAGE_SIZE && <p className="small-text">Search and the counts cover the {items.length} questions on this page.</p>}
+            <ListHead isTab={true} title="Student Questions" count={isReady && total > 0 ? countWord(total , 'question') : undefined} text="The class sees a question once answered."></ListHead>
+            {(search!=='' || (counts.all ?? 0) > 0) && <ListTools search={search} filterLabel="Show" filters={views.map((item)=>({...item , count:counts[item.id || 'all']}))} filter={view} onSearch={(text)=>setPlace('q' , text , true)} onFilter={(id)=>setPlace('show' , id)}></ListTools>}
             {loading && <Loader kind="list" count={3}></Loader>}
             {!loading && error!=='' && <FailNote message="The questions did not load." onRetry={()=>dispatch(fetchComments(query))}></FailNote>}
-            {isReady && items.length===0 && <EmptyState icon="fa-solid fa-comments" title="No Questions Yet" text="What students ask under this lesson shows here, and you get a message."></EmptyState>}
-            {isReady && items.length > 0 && shown.length===0 &&
+            {isEmpty && <EmptyState icon="fa-solid fa-comments" title="No Questions Yet" text="What students ask under this lesson shows here, and you get a message."></EmptyState>}
+            {isReady && !isEmpty && shown.length===0 &&
                 <div className="flex flex-col items-start gap-[8px]">
-                    <p className="wrap-anywhere">{search ? `No question here matches "${search}".` : view==='waiting' ? 'Every question here has an answer.' : 'No question here has an answer yet.'}</p>
-                    <Button label={search ? 'Clear the search' : 'Show all questions'} icon="fa-solid fa-rotate-left" variant="tap-link" onClick={()=>setPlace(search ? 'q' : 'show' , '')}></Button>
+                    <p className="wrap-anywhere">{find ? `No question here matches "${find}".` : view==='waiting' ? 'Every question here has an answer.' : 'No question here has an answer yet.'}</p>
+                    <Button label={find ? 'Clear the search' : 'Show all questions'} icon="fa-solid fa-rotate-left" variant="tap-link" onClick={()=>setPlace(find ? 'q' : 'show' , '')}></Button>
                 </div>
             }
             {isReady && shown.length > 0 && <div className={listClass}>{shown.map((comment)=><CommentCard key={comment.id} comment={comment} isOpen={openId===comment.id} isNext={nextId===comment.id} draft={drafts[comment.id] ?? ''} onDraft={(text)=>setDrafts((prev)=>({...prev , [comment.id]:text}))} onToggle={()=>handleToggle(comment.id)} onAsk={openAsk}></CommentCard>)}</div>}
