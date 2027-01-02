@@ -19,6 +19,7 @@ export function Exam(){
     const token = useSelector((state:RootState)=>state.auth.accessToken) ?? '';
     const {detail , attempt , attempts , error , courseId:foundId} = useSelector((state:RootState)=>state.studentExam);
     const [openError , setOpenError] = useState<string>('');
+    const [openedAt] = useState<number>(()=>Date.now());
     const passedId = attempts.find((item)=>item.isPassed)?.id ?? '';
     const attemptId = searchParams.get('attempt') ?? passedId;     // a passed exam opens on its result
     const givenId = searchParams.get('courseId') ?? '';
@@ -59,6 +60,21 @@ export function Exam(){
             request.abort();
         };
     },[attemptId , examId , token])
+
+    // a try whose time ran out while the page could not hand it in , reading it closes it
+    const overdueId = attempts.find((item)=>item.status==='in_progress' && new Date(item.deadlineAt).getTime() <= openedAt)?.id ?? '';
+
+    useEffect(()=>{
+        if(overdueId==='' || attempt?.status==='in_progress'){
+            return;
+        }
+        closeOverdue(overdueId);
+    },[overdueId])
+
+    async function closeOverdue(id:string){
+        await dispatch(fetchExamAttempt({id , token}));
+        dispatch(fetchMyExamAttempts({id:examId , token}));
+    }
 
     async function handleOpen(id:string){
         setOpenError('');

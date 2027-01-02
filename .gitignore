@@ -28,3 +28,6 @@ yarn-error.log*
 
 # the example file has no secrets
 !.env.example
+
+# CodeGraph local index
+.codegraph/
