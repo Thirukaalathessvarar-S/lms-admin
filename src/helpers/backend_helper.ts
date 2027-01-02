@@ -123,7 +123,7 @@ export const postExamOverride = (examId: string, data: OverrideBody, token: stri
 export const updateExamOverride = (id: string, data: OverrideBody, token: string) => patch(`/${url.EXAM_OVERRIDE}/${id}`, data, auth(token));
 export const deleteExamOverride = (id: string, token: string) => del(`/${url.EXAM_OVERRIDE}/${id}`, auth(token));
 export const getExamAttempts = (examId: string, skip: number, limit: number, token: string) => get(`/${url.EXAM}/${examId}/attempts`, { ...auth(token), params: { skip, limit } });
-export const getExamAttempt = (attemptId: string, token: string) => get(`/${url.EXAM_ATTEMPT}/${attemptId}`, auth(token));
+export const getExamAttempt = (attemptId: string, token: string) => get(`/${url.EXAM_ATTEMPT}/${attemptId}`, { ...auth(token), timeout: 10000 });
 export const getExamAnswerFile = (answerId: string, key: string, token: string) => get(`/${url.EXAM_ANSWER}/${answerId}/file`, { ...auth(token), params: { key } });
 export const getExamRerunList = (examId: string, token: string) => get(`/${url.EXAM}/${examId}/code-answers/to-rerun`, auth(token));
 export const putExamRerun = (answerId: string, passedTests: boolean[], token: string) => put(`/${url.EXAM_ANSWER}/${answerId}/rerun`, { passedTests }, auth(token));
@@ -234,7 +234,7 @@ export const studentGetExamAnswerFile = (id: string, key: string, token: string)
 
 export const postExamAnswerUpload = (attemptId: string, questionId: string, file: { name: string; type: string; sizeBytes: number }, token: string) => post(`/${url.EXAM_ATTEMPT}/${attemptId}/answers/${questionId}/uploads`, file, auth(token));
 
-export const postExamSubmit = (attemptId: string, token: string) => post(`/${url.EXAM_ATTEMPT}/${attemptId}/submit`, undefined, auth(token));
+export const postExamSubmit = (attemptId: string, token: string) => post(`/${url.EXAM_ATTEMPT}/${attemptId}/submit`, undefined, { ...auth(token), timeout: 10000 });
 
 // Batches
 export const getMyBatch = (courseId: string, token: string) => get(`/${url.COURSE}/${courseId}/${url.BATCH}/mine`, auth(token));

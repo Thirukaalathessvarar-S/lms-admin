@@ -2773,6 +2773,12 @@ export type ExamRunProps = {
     attempt:ExamAttempt;
 }
 
+export type ExamTimeUpProps = {
+    lostNumbers:number[];
+    hasFailed:boolean;
+    onRetry:()=>void;
+}
+
 export type ResultSummaryProps = {
     percent:number | null;
     passPercent:number;
